@@ -26,7 +26,7 @@ test.describe("어드민: 게스트", () => {
     await pages.getByRole("link", { name: "2 쪽" }).click();
     await expect(page).toHaveURL(/page=2/);
     await expect(pages.getByRole("link", { name: "2 쪽" })).toHaveAttribute("aria-current", "page");
-    await pages.getByRole("link", { name: "1 쪽" }).click();
+    await pages.getByRole("link", { name: "1 쪽", exact: true }).click();
     await page.getByRole("link", { name: "엑스칼리버" }).click();
     await page.getByRole("button", { name: "저장" }).click();
     const toast = page.locator("[data-sonner-toast]").filter({ hasText: /게스트 계정은 둘러보기만/ });
