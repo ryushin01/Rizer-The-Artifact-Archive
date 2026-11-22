@@ -1,5 +1,7 @@
 # Rizer — The Artifact Archive
 
+`next dev`가 넣던 영어 안내 블록은 각 앱의 `next.config.ts`의 `agentRules: false`로 꺼 두었으므로 이 파일은 손으로 관리합니다. 그 블록의 내용은 이렇습니다: 이 저장소의 Next.js 16은 학습 데이터와 API·규칙·파일 구조가 다를 수 있으니, 코드를 쓰기 전에 앱 폴더의 `node_modules/next/dist/docs/`에서 해당 안내를 읽고 지원 중단(deprecation) 안내를 따릅니다.
+
 ## 1. 프로젝트 개요
 
 전설 속 유물을 딥줌으로 확대해 보고 부분마다 달린 해설을 읽는 온라인 전시실(`apps/web`)과, 큐레이터가 유물·해설·주석을 편집하는 관리 화면(`apps/admin`)입니다. 한국어 UI(영어판 `/en`).
