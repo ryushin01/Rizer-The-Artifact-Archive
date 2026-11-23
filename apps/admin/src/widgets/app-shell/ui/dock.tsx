@@ -49,7 +49,7 @@ function CalendarTile() {
   return (
     <Link href="/#recent" className={dockTile("white")}>
       <span aria-hidden className="flex flex-col items-center leading-none">
-        <span className="text-[9px] font-bold text-[#d70015]">{now ? WEEKDAY.format(now) : ""}</span>
+        <span className="text-[9px] font-bold text-[#ff3b30]">{now ? WEEKDAY.format(now) : ""}</span>
         <span className="mt-0.5 text-[18px] font-semibold text-black tabular-nums">{now ? now.getDate() : ""}</span>
       </span>
       <DockLabel>최근 수정한 유물</DockLabel>

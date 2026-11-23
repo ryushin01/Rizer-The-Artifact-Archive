@@ -12,7 +12,7 @@ export function StatTiles({ stats }: { stats: Stats }) {
     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-2">
       {tiles.map((t) => (
         <li key={t.label} className="glass flex min-h-[120px] flex-col justify-between p-4 xl:size-[150px]">
-          <p className="text-[11px] font-bold tracking-[0.06em] text-[#d70015] uppercase">{t.label}</p>
+          <p className="text-[11px] font-bold tracking-[0.06em] text-[#ff3700] uppercase">{t.label}</p>
           <div>
             <p className="text-[34px] leading-none font-semibold tracking-tight tabular-nums">
               {t.value.toLocaleString("ko-KR")}
