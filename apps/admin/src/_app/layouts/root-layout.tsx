@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
-import { SidebarStateScript, SidebarWidthScript } from "@rizer/ui/components/sidebar";
 import { SkipLink } from "@rizer/ui/components/skip-link";
 import { Toaster } from "@rizer/ui/components/sonner";
 
 import "../styles/globals.css";
 
-const sans = Geist({ variable: "--font-sans", subsets: ["latin"] });
+// 글꼴은 빌드 때 받아 함께 내보내므로 실행 중에는 외부 요청이 없다. 한글은 시스템 글꼴(Apple SD Gothic Neo 등)로 이어진다.
+const sans = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -20,11 +20,9 @@ export const metadata: Metadata = {
 export function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko" className={`${sans.variable} ${mono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col bg-white text-[#1e1e1e]">
         <SkipLink />
-        <SidebarWidthScript />
         {children}
-        <SidebarStateScript />
         <Toaster richColors position="top-center" />
       </body>
     </html>

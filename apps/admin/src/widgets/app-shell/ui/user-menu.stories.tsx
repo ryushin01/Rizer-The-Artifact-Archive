@@ -1,8 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
 
-import { SidebarProvider } from "@rizer/ui/components/sidebar";
-
 import { UserMenu } from "./user-menu";
 
 const meta = {
@@ -11,11 +9,9 @@ const meta = {
   args: { user: { id: "usr_curator", email: "curator@rizer.dev", name: "큐레이터", role: "curator" } },
   decorators: [
     (Story) => (
-      <SidebarProvider>
-        <div style={{ width: 260, paddingTop: 160 }}>
-          <Story />
-        </div>
-      </SidebarProvider>
+      <div style={{ display: "flex", justifyContent: "flex-end", width: 260, paddingTop: 200 }}>
+        <Story />
+      </div>
     ),
   ],
 } satisfies Meta<typeof UserMenu>;

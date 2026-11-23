@@ -38,6 +38,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/artifacts">
   return (
     <>
       <PageHeading
+        eyebrow="Collection"
         title="유물"
         description={`전설 속 유물 ${total}점`}
         actions={

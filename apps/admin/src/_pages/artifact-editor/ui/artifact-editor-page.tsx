@@ -36,7 +36,7 @@ async function NewContent() {
   return (
     <>
       {backLink}
-      <PageHeading title="새 유물" description="기본 정보를 저장한 뒤 이미지를 올리고 주석을 답니다." />
+      <PageHeading eyebrow="Curation" title="새 유물" description="기본 정보를 저장한 뒤 이미지를 올리고 주석을 답니다." />
       <ArtifactForm readOnly={false} />
     </>
   );
@@ -66,9 +66,10 @@ async function EditContent({ params, searchParams }: PageProps<"/artifacts/[id]"
     <>
       {backLink}
       <PageHeading
+        eyebrow="Artifact"
         title={artifact.title}
         description={
-          <span className="flex items-center gap-2">
+          <span className="inline-flex items-center gap-2">
             <StatusBadge status={artifact.status} />
             {artifact.titleOriginal}
           </span>

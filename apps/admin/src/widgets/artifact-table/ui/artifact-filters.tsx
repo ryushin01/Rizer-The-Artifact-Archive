@@ -19,7 +19,7 @@ const STATUS_ITEMS = [
 /** 목록 검색. 주소 쿼리로 보내는 GET 폼이라 스크립트 없이도 동작하고, 검색 결과 주소를 공유할 수 있다. */
 export function ArtifactFilters({ q, gallery, status }: { q?: string; gallery?: string; status?: string }) {
   return (
-    <form method="get" role="search" aria-label="유물 검색" className="flex flex-wrap items-end gap-3">
+    <form method="get" role="search" aria-label="유물 검색" className="flex flex-wrap items-end justify-center gap-3">
       <Field className="w-full sm:w-64">
         <FieldLabel htmlFor="filter-q">검색어</FieldLabel>
         <Input id="filter-q" name="q" type="search" defaultValue={q} placeholder="이름, 해설, 주석" />

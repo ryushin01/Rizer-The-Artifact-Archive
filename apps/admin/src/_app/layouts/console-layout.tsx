@@ -1,36 +1,34 @@
 import type { ReactNode } from "react";
 import { Suspense } from "react";
 
-import { SidebarInset, SidebarProvider } from "@rizer/ui/components/sidebar";
-import { TooltipProvider } from "@rizer/ui/components/tooltip";
-
 import { getCurrentUser } from "@/server/auth/current-user";
 import { webUrl } from "@/shared/config";
-import { AppSidebar, PageHeader, UserMenu } from "@/widgets/app-shell";
+import { Dock, MenuBar, UserMenu } from "@/widgets/app-shell";
 
-async function UserFooter() {
+async function Account() {
   return <UserMenu user={await getCurrentUser()} />;
 }
 
-/** 로그인한 화면의 틀: 사이드바, 머리글, 본문 */
+/** 로그인한 화면의 틀: 위쪽 메뉴 막대, 가운데 본문, 아래쪽 Dock(데스크톱 운영체제 모양) */
 export function ConsoleLayout({ children }: { children: ReactNode }) {
   return (
-    <TooltipProvider>
-      <SidebarProvider>
-        <AppSidebar
-          footer={
-            <Suspense fallback={null}>
-              <UserFooter />
-            </Suspense>
-          }
-        />
-        <SidebarInset>
-          <PageHeader siteUrl={webUrl()} />
-          <div id="main" tabIndex={-1} className="flex flex-1 flex-col gap-6 p-4 outline-none md:p-6">
-            {children}
-          </div>
-        </SidebarInset>
-      </SidebarProvider>
-    </TooltipProvider>
+    <>
+      <MenuBar />
+      <main
+        id="main"
+        tabIndex={-1}
+        className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-8 px-4 pt-16 pb-36 outline-none md:px-8"
+      >
+        {children}
+      </main>
+      <Dock
+        siteUrl={webUrl()}
+        account={
+          <Suspense fallback={<span aria-hidden className="size-10 rounded-[24%] bg-black/5" />}>
+            <Account />
+          </Suspense>
+        }
+      />
+    </>
   );
 }

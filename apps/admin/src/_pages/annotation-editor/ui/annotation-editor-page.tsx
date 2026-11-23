@@ -31,6 +31,7 @@ async function Content({ params }: PageProps<"/artifacts/[id]/annotations">) {
         {artifact.title} 정보
       </Link>
       <PageHeading
+        eyebrow="Annotations"
         title={`${artifact.title} 주석`}
         description="이미지의 한 부분을 골라 설명을 답니다. 목록 순서가 공개 사이트 안내 투어의 순서입니다."
       />
