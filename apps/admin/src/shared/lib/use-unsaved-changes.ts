@@ -18,7 +18,7 @@ function leavingLink(event: MouseEvent): HTMLAnchorElement | null {
 /**
  * 저장하지 않은 변경이 있으면 화면을 떠나기 전에 묻는다.
  * - 새로 고침·창 닫기·다른 사이트로 이동: 브라우저의 beforeunload 확인 창.
- * - 사이드바 등 앱 안의 링크(클라이언트 이동): App Router는 이동을 막는 API가 없어, 링크 클릭을 캡처 단계에서 먼저 받아
+ * - Dock 등 앱 안의 링크(클라이언트 이동): App Router는 이동을 막는 API가 없어, 링크 클릭을 캡처 단계에서 먼저 받아
  *   확인 창(window.confirm)으로 묻고 취소하면 이동을 막는다(React·Next의 Link 처리기보다 먼저 돈다).
  * 브라우저의 뒤로 가기는 막지 못한다(App Router가 popstate를 직접 처리).
  */

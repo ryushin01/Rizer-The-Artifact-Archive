@@ -110,8 +110,8 @@ test.describe("어드민: 큐레이터", () => {
 });
 
 test.describe("어드민: 로고", () => {
-  // 파비콘·사이드바와 같은 브랜드 로고(public/brand/logo.png)를 쓴다. 로고를 바꿀 때 로그인 화면에만 예전 아이콘이 남은 적이 있다.
-  test("로그인 화면과 사이드바가 같은 브랜드 로고를 보여 준다", async ({ page }) => {
+  // 파비콘·Dock 홈 아이콘과 같은 브랜드 로고(public/brand/logo.png)를 쓴다. 로고를 바꿀 때 로그인 화면에만 예전 아이콘이 남은 적이 있다.
+  test("로그인 화면과 Dock이 같은 브랜드 로고를 보여 준다", async ({ page }) => {
     const loaded = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
     await page.goto(`${ADMIN_URL}/login`);
     const loginLogo = page.getByRole("main").locator('img[src*="brand"]');
@@ -119,9 +119,9 @@ test.describe("어드민: 로고", () => {
     await expect.poll(() => loginLogo.evaluate(loaded)).toBe(true);
 
     await loginAsCurator(page);
-    const sidebarLogo = page.getByRole("img", { name: "Rizer Archive" });
-    await expect(sidebarLogo).toBeVisible();
-    await expect.poll(() => sidebarLogo.evaluate(loaded)).toBe(true);
+    const dockLogo = page.getByRole("img", { name: "Rizer Archive" });
+    await expect(dockLogo).toBeVisible();
+    await expect.poll(() => dockLogo.evaluate(loaded)).toBe(true);
   });
 });
 
@@ -129,6 +129,9 @@ test.describe("어드민: 접근성", () => {
   test("로그인 화면에 접근성 위반이 없다", async ({ page }) => {
     await page.goto(`${ADMIN_URL}/login`);
     await expect(page.getByRole("heading", { name: "Rizer Archive 관리" })).toBeVisible();
+    // 하이드레이션 전에는 단추가 반투명한 비활성 상태라 전환이 끝난 뒤에 잰다.
+    await expect(page.getByRole("button", { name: "게스트로 둘러보기" })).toBeEnabled();
+    await page.waitForTimeout(500);
     await expectNoA11yViolations(page);
   });
 
@@ -209,7 +212,7 @@ test.describe("어드민: 편집 충돌·실행 취소·미리 보기", () => {
     await title.fill("고친 제목");
     await expect(page.getByRole("button", { name: "저장", exact: true })).toBeEnabled();
 
-    // 사이드바로 떠나려 하면 확인 창이 뜬다. 취소하면 머문다.
+    // Dock으로 떠나려 하면 확인 창이 뜬다. 취소하면 머문다.
     page.once("dialog", (dialog) => void dialog.dismiss());
     await page.getByRole("link", { name: "대시보드" }).click();
     await expect(page).toHaveURL(/\/annotations$/);

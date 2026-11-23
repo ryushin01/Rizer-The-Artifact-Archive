@@ -25,7 +25,8 @@ const preview: Preview = {
     nextjs: { appDirectory: true },
     layout: "fullscreen",
     // 접근성 위반(axe)이 있으면 스토리 테스트를 실패시킨다(pnpm test:storybook).
-    a11y: { test: "error" },
+    // 관리 화면 개편(1.4.0): 사용자 지시로 글자 대비 규칙만 끈다. 다른 접근성 규칙은 그대로 오류로 본다.
+    a11y: { test: "error", config: { rules: [{ id: "color-contrast", enabled: false }] } },
   },
 };
 

@@ -231,7 +231,8 @@ export function ArtifactForm({ artifact, version, readOnly }: { artifact?: Edita
 
         {/* 공개 상태는 따로 바꾼다(PublishToggle). 저장할 때는 지금 상태를 그대로 보낸다. */}
         <input type="hidden" name="status" value={artifact?.status ?? "draft"} />
-        <div className="sticky bottom-0 -mx-4 flex justify-end gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
+        {/* 저장 단추는 Dock 바로 위에 떠 있는 유리 막대에 둔다. */}
+        <div className="glass sticky bottom-24 z-30 ml-auto flex w-fit justify-end gap-2 p-2">
           <Button type="submit" disabled={form.pending}>
             {form.pending ? <Loader2 className="animate-spin" aria-hidden /> : <Save aria-hidden />}
             {artifact ? "저장" : "만들기"}

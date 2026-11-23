@@ -1,7 +1,7 @@
 # Rizer — The Artifact Archive
 
 [![CI](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.3.0-e2283c)
+![version](https://img.shields.io/badge/version-1.4.0-e2283c)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 엑스칼리버, 성배, 묠니르, 여의봉 같은 세계 곳곳의 전설이나 판타지 속에 등장하는 유물 300점을 고해상도 딥줌으로 확대해 보고, 사진의 부분마다 달린 해설을 읽는 온라인 전시실입니다. 큐레이터는 관리 화면에서 유물·해설·이미지 주석을 편집합니다.
@@ -36,7 +36,7 @@
 
 | 주석 편집기                                                                                                            | 대시보드                                                                                |
 | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| ![방패 사진 위에 영역을 그리고 오른쪽 목록에서 제목·설명·좌표를 고치는 주석 편집기](docs/images/admin-annotations.jpg) | ![유물·공개·딥줌 이미지·주석 수와 최근 수정한 유물 표](docs/images/admin-dashboard.jpg) |
+| ![방패 사진 위에 영역을 그리고 오른쪽 목록에서 제목·설명·좌표를 고치는 주석 편집기](docs/images/admin-annotations.jpg) | ![위쪽 메뉴 막대와 아래쪽 Dock 사이에 유리 질감 숫자 위젯, 가운데 큰 인사말, 오른쪽 전시실 폴더가 놓인 대시보드](docs/images/admin-dashboard.jpg) |
 
 ## 주요 기능
 
@@ -56,7 +56,7 @@
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | 공통        | pnpm 워크스페이스 + Turborepo, Next.js 16 (App Router, Cache Components), React 19, TypeScript, zod                                    |
 | 공개 사이트 | styled-components, Redux Toolkit + redux-saga, OpenSeadragon, SSGOI(화면 전환), UnifrakturCook·Song Myung·Nanum Myeongjo·Cormorant Garamond(영어판)·Nanum Gothic Coding |
-| 관리 화면   | shadcn/ui(Base UI) + Tailwind CSS 4, Drizzle ORM + PostgreSQL(개발·테스트는 PGlite), Auth.js, Annotorious                              |
+| 관리 화면   | shadcn/ui(Base UI) + Tailwind CSS 4(데스크톱 모양: 메뉴 막대·Dock·유리 질감 위젯), Drizzle ORM + PostgreSQL(개발·테스트는 PGlite), Auth.js, Annotorious                              |
 | 이미지·배포 | sharp(DZI 타일·미리보기·LQIP), Vercel Blob(S3 호환 R2 드라이버도 있음), Vercel                                                         |
 | 품질        | ESLint(FSD 경계 규칙), Vitest + Testing Library, redux-saga-test-plan, Storybook 10 스토리 테스트(두 앱, axe), Playwright E2E, eslint-plugin-jsx-a11y, size-limit, Lighthouse CI, GitHub Actions |
 | 모니터링 | Sentry(DSN이 있을 때만), web-vitals |
@@ -121,7 +121,8 @@ packages/
 | Nanum Myeongjo(나눔명조) 글꼴 (공개 사이트) | NHN(네이버), 디자인 FONTRIX | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Nanum+Myeongjo) |
 | Nanum Gothic Coding(나눔고딕코딩) 글꼴 (공개 사이트) | NHN(네이버), 디자인 산돌커뮤니케이션 | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Nanum+Gothic+Coding) |
 | Cormorant Garamond 글꼴 (영어판 해설) | The Cormorant Project Authors(Christian Thalmann) | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Cormorant+Garamond) |
-| Geist · Geist Mono 글꼴 (관리 화면) | The Geist Project Authors(Vercel) | SIL OFL 1.1 | [vercel/geist-font](https://github.com/vercel/geist-font) |
+| Bricolage Grotesque 글꼴 (관리 화면) | The Bricolage Grotesque Project Authors(Mathieu Triay) | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Bricolage+Grotesque) |
+| Geist Mono 글꼴 (관리 화면) | The Geist Project Authors(Vercel) | SIL OFL 1.1 | [vercel/geist-font](https://github.com/vercel/geist-font) |
 | Pretendard 글꼴 (공유 이미지) | 길형진(orioncactus) | SIL OFL 1.1 | [orioncactus/pretendard](https://github.com/orioncactus/pretendard) |
 
 유물마다 사진 속 실제 소장품과 등록 번호는 [이미지 출처](docs/credits.md)에 있습니다. 해설·주석과 합성 이미지는 이 프로젝트에서 만들었고, 사이트 바닥글의 '이미지·글꼴 출처' 링크가 이 표로 옵니다.

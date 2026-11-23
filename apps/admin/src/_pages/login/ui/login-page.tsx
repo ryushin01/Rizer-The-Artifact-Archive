@@ -3,9 +3,10 @@ import Image from "next/image";
 import { Suspense } from "react";
 
 import { safeLocalPath } from "@rizer/domain";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@rizer/ui/components/card";
+import { Card, CardContent } from "@rizer/ui/components/card";
 
 import { GUEST_PASSWORD, SEED_USERS } from "@/db/seed";
+import { MenuBar } from "@/widgets/app-shell";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "로그인" };
@@ -30,26 +31,31 @@ async function Form({ searchParams }: { searchParams: PageProps<"/login">["searc
 
 export function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main id="main" tabIndex={-1} className="flex min-h-svh items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          {/* 사이드바와 같은 브랜드 로고(블랙레터 R). 이름은 아래 제목이 전하므로 꾸밈 그림으로 둔다. */}
-          <div className="mb-2 flex size-10 items-center justify-center rounded-lg bg-[#f4f1ea]">
-            <Image src="/brand/logo.png" alt="" width={28} height={28} />
+    <>
+      <MenuBar />
+      <main
+        id="main"
+        tabIndex={-1}
+        className="flex min-h-svh flex-col items-center justify-center gap-8 px-4 pt-16 pb-12 outline-none"
+      >
+        <div className="flex flex-col items-center gap-4 text-center">
+          {/* 앱 아이콘처럼 둥근 사각 타일에 브랜드 로고(블랙레터 R). 이름은 아래 제목이 전하므로 꾸밈 그림으로 둔다. */}
+          <div className="flex size-16 items-center justify-center rounded-[24%] border border-black/10 bg-white shadow-[0_2px_6px_rgba(0,0,0,0.2)]">
+            <Image src="/brand/logo.png" alt="" width={40} height={40} />
           </div>
-          <CardTitle>
-            <h1 className="text-xl">Rizer Archive 관리</h1>
-          </CardTitle>
-          <CardDescription>
+          <h1 className="text-4xl leading-[1.05] font-extrabold tracking-tight text-black md:text-5xl">Rizer Archive 관리</h1>
+          <p className="max-w-md text-base leading-relaxed text-black/60">
             전설 유물 아카이브의 유물·해설·주석을 관리합니다. 둘러보기만 하려면 게스트로 들어오세요.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Suspense>
-            <Form searchParams={searchParams} />
-          </Suspense>
-        </CardContent>
-      </Card>
-    </main>
+          </p>
+        </div>
+        <Card className="w-full max-w-sm">
+          <CardContent>
+            <Suspense>
+              <Form searchParams={searchParams} />
+            </Suspense>
+          </CardContent>
+        </Card>
+      </main>
+    </>
   );
 }

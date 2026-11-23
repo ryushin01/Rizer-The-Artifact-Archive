@@ -4,32 +4,130 @@
 @source "../../../../../packages/ui/src";
 
 /*
- * 어드민 브랜드 색: 공개 사이트의 붉은 강조색을 버튼·선택 표시에만 쓴다.
- * 흰 바탕 대비 6.0:1, 흰 글자 대비 6.0:1 (KWCAG 5.4.3 기준 4.5:1 이상)
+ * 데스크톱 모양 테마(1.4.0): 흰 바탕, 거의 검은 글자, 검은 기본 버튼, 유리 질감 카드, 파란 선택 표시.
+ * 색은 레퍼런스에서 읽은 값 그대로(흐린 글자는 검정 55%). 사용자 지시로 이 개편 화면의 글자 대비(4.5:1)는 맞추지 않는다.
  */
 :root {
+  --background: oklch(1 0 0);
+  --foreground: #1e1e1e;
+  --card: oklch(1 0 0);
+  --card-foreground: #1e1e1e;
+  --popover: #fff;
+  --popover-foreground: #1e1e1e;
+  --primary: #000;
+  --primary-foreground: #fff;
+  --secondary: rgb(0 0 0 / 0.05);
+  --secondary-foreground: #1e1e1e;
+  --muted: rgb(0 0 0 / 0.04);
+  --muted-foreground: rgb(0 0 0 / 0.55);
+  --accent: rgb(0 0 0 / 0.05);
+  --accent-foreground: #000;
   /* shadcn 기본 destructive는 흐린 설명 글자(/90)에서 흰 바탕 대비가 4.5:1에 못 미쳐 더 진하게 한다. */
   --destructive: oklch(0.48 0.2 27);
-  --primary: oklch(0.5 0.19 22);
-  --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.6 0.17 22);
-  --sidebar-primary: oklch(0.5 0.19 22);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --border: rgb(0 0 0 / 0.1);
+  --input: rgb(0 0 0 / 0.12);
+  --ring: #0069d9;
+  --radius: 0.75rem;
+  /* 데스크톱 셸에서 쓰는 값 */
+  --desk-select: #0069d9;
+  --glass-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 8px 32px rgb(0 0 0 / 0.12);
 }
-.dark {
-  --primary: oklch(0.68 0.17 22);
-  --primary-foreground: oklch(0.18 0 0);
-  --sidebar-primary: oklch(0.68 0.17 22);
+
+@theme inline {
+  --font-sans:
+    var(--font-bricolage), ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-heading:
+    var(--font-bricolage), ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --color-desk-select: var(--desk-select);
+}
+
+/*
+ * 유리 질감 카드: 레퍼런스의 위젯처럼 반투명 흰 바탕, 위쪽 밝은 테두리, 넓고 옅은 그림자.
+ * 공통 카드(data-slot="card")와 데스크톱 위젯·Dock(.glass)에 같이 쓴다.
+ */
+.glass,
+[data-slot="card"] {
+  border-radius: 1rem;
+  border: 1px solid rgb(255 255 255 / 0.45);
+  background-color: rgb(255 255 255 / 0.3);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(40px) saturate(1.5);
+}
+[data-slot="card"] {
+  background-color: rgb(255 255 255 / 0.75);
+}
+
+/* 카드 제목은 레퍼런스 카드처럼 굵게 */
+[data-slot="card-title"] {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* 버튼은 레퍼런스의 보내기 버튼처럼 알약 모양 */
+[data-slot="button"] {
+  border-radius: 9999px;
+}
+
+/* 입력칸·선택 상자는 옅은 테두리와 작은 그림자를 가진 둥근 칸 */
+[data-slot="input"],
+[data-slot="textarea"],
+[data-slot="select-trigger"] {
+  border-radius: 0.75rem;
+  background-color: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+
+/* 펼침 메뉴·선택 목록·대화 상자도 유리 질감으로 */
+[data-slot="dropdown-menu-content"],
+[data-slot="select-content"],
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"] {
+  border-radius: 0.875rem;
+  backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.08),
+    0 12px 40px rgb(0 0 0 / 0.16);
+}
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"] {
+  background-color: #fff;
+}
+
+/* 표는 흰 패널로 감싼다. */
+[data-slot="table-container"] {
+  border-radius: 1rem;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  background-color: #fff;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.06);
+}
+
+/* 툴팁은 Dock 이름표와 같은 검은 반투명 말풍선 */
+[data-slot="tooltip-content"] {
+  border-radius: 6px;
+  background-color: rgb(0 0 0 / 0.82);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  backdrop-filter: blur(12px);
+}
+
+/* 안내 상자 */
+[data-slot="alert"] {
+  border-radius: 1rem;
+  border-color: rgb(0 0 0 / 0.08);
+  background-color: #fafbfc;
+}
+
+/* 키보드 초점은 어디서나 파란 외곽선으로 보인다(KWCAG 6.1.2). */
+:where(a, [data-slot="dock-item"]):focus-visible {
+  outline: 2px solid var(--desk-select);
+  outline-offset: 2px;
 }
 
 /* sonner richColors의 오류·성공 글자색은 배경 대비가 4.5:1에 못 미쳐 더 진하게 한다(KWCAG 5.4.3). */
-html [data-sonner-toaster][data-theme="light"] {
+html [data-sonner-toaster][data-sonner-theme] {
   --error-text: hsl(358, 85%, 34%);
   --success-text: hsl(140, 100%, 22%);
-}
-html [data-sonner-toaster][data-theme="dark"] {
-  --error-text: hsl(358, 100%, 84%);
-  --success-text: hsl(150, 86%, 72%);
 }
 
 /* OpenSeadragon 캔버스가 초점을 받을 때 테두리가 보이게 한다(KWCAG 6.1.2). */
@@ -38,9 +136,10 @@ html [data-sonner-toaster][data-theme="dark"] {
   outline-offset: -3px;
 }
 
-/* 아래쪽 고정 저장 막대에 초점이 가리지 않게 한다(KWCAG 6.1.2). */
+/* 위쪽 메뉴 막대와 아래쪽 Dock·저장 막대에 초점이 가리지 않게 한다(KWCAG 6.1.2). */
 html {
-  scroll-padding-bottom: 5rem;
+  scroll-padding-top: 3rem;
+  scroll-padding-bottom: 11rem;
 }
 
 /* Annotorious가 초점을 주는 SVG에는 표시가 없어 직접 그린다(KWCAG 6.1.2). */

@@ -20,7 +20,10 @@ export async function expectNoA11yViolations(page: Page) {
       new Promise((resolve) => setTimeout(resolve, 3000)),
     ]);
   });
-  const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  const axe = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]);
+  // 관리 화면 개편은 레퍼런스 색을 그대로 쓰라는 사용자 지시로 글자 대비 규칙만 끈다(1.4.0). 다른 규칙은 그대로 검사한다.
+  if (page.url().startsWith(ADMIN_URL)) axe.disableRules(["color-contrast"]);
+  const result = await axe.analyze();
   expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 }
 
