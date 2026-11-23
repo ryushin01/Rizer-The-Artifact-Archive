@@ -83,6 +83,15 @@
 - 운영(Vercel) 첫 화면, 2026-11-10, 3회 중앙값: 모바일 성능 95(LCP 2.3초), 데스크톱 100, 접근성 100, 권장사항 96, SEO 100. 같은 날 배포 전 0.4.0 운영은 모바일 63, 데스크톱 93이었습니다.
 - 로컬 측정에서는 모바일 점수가 달라지지 않았습니다. Lantern 모의 측정에서는 한글 글꼴(Pretendard 조각 27개, 약 720KB)이 가장 큰 비용입니다. 스로틀 없이 잰 실제 첫 페인트는 0.2초입니다.
 
+## RSS 피드
+
+- 주소: 전시실 `/feed.xml`(RSS 2.0, `language` ko). 어드민은 피드가 없습니다.
+- 내용: 최근에 수정한 유물 30건(`getArtifacts()`의 `updatedAt` 내림차순)과 변경 기록(릴리스) 전체를 합쳐 최신 순으로 50건. 유물 항목의 guid는 `주소#갱신시각`이라 수정되면 새 소식으로 보입니다. 변경 기록 항목은 GitHub 릴리스 주소(`/releases/tag/vX.Y.Z`)를 링크와 guid로 씁니다.
+- 구현: `apps/web/src/app/feed.xml/route.ts`(요청 때 만듦, `connection()` 뒤 — sitemap.ts와 같은 이유), 순수 함수는 `apps/web/src/shared/feed/`(`rss.ts` XML 만들기, `changelog.ts` CHANGELOG 읽기). 자동 발견 링크는 `_app/layouts/root-layout.tsx`의 `alternates.types`입니다.
+- 오프라인: `getArtifacts()`가 관리 화면에 닿지 못하면 저장해 둔 사본으로 답하므로, 피드도 외부 연결 없이 나옵니다(`e2e/feed.spec.ts`의 "관리 화면이 꺼졌을 때").
+- 변경 기록 사본: 서버리스 함수에는 앱 폴더 밖 `CHANGELOG.md`가 없어 `changelog-entries.json`을 커밋해 둡니다. **CHANGELOG.md를 고치면 `pnpm --filter @rizer/web changelog`를 돌려 사본도 커밋**합니다. `changelog.test.ts`가 둘이 같은지 봅니다.
+- 검증: 단위 테스트(XML 이스케이프·필수 요소·날짜·변경 기록 읽기·사본 일치), E2E(`feed.spec.ts`: 200·`application/rss+xml`·항목 20~50건·절대 주소·최신 순·자동 발견 링크·홈 `h1` 하나). 외부 피드 검증기(W3C Feed Validation Service)로 운영 주소를 한 번 확인할 수 있습니다.
+
 ## 알려진 함정
 
 | 증상 | 원인 | 해결 |

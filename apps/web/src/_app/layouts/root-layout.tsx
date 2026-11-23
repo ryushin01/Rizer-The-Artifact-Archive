@@ -59,7 +59,11 @@ function metadataOf(locale: Locale): Metadata {
       locale: t.ogLocale,
       type: "website",
     },
-    alternates: { languages: { ko: "/", en: "/en" } },
+    alternates: {
+      languages: { ko: "/", en: "/en" },
+      // RSS 자동 발견: 피드 리더가 주소를 입력하지 않아도 이 사이트의 피드를 찾는다. 피드는 한국어다.
+      types: { "application/rss+xml": [{ url: "/feed.xml", title: "Rizer Archive 유물·변경 소식 (RSS, 한국어)" }] },
+    },
   };
 }
 

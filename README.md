@@ -1,12 +1,14 @@
 # Rizer — The Artifact Archive
 
 [![CI](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.4.1-e2283c)
+![version](https://img.shields.io/badge/version-1.5.0-e2283c)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 엑스칼리버, 성배, 묠니르, 여의봉 같은 세계 곳곳의 전설이나 판타지 속에 등장하는 유물 300점을 고해상도 딥줌으로 확대해 보고, 사진의 부분마다 달린 해설을 읽는 온라인 전시실입니다. 큐레이터는 관리 화면에서 유물·해설·이미지 주석을 편집합니다.
 
 **[전시실 보기](https://rizer-ryushin01.vercel.app/)** · **[관리 화면 보기](https://rizer-admin-ryushin01.vercel.app/login)**: 로그인 화면에서 **게스트로 둘러보기**를 누르면 읽기 전용으로 들어갑니다. · **[디자인 시스템(Storybook)](https://rizer-ryushin01.vercel.app/storybook/index.html)**
+
+> **RSS 피드:** 유물 추가·수정 소식과 변경 기록(릴리스)을 [`/feed.xml`](https://rizer-ryushin01.vercel.app/feed.xml)(RSS 2.0, 한국어, 최근 50건)로 냅니다. 사이트 `<head>`에 자동 발견 링크가 있어 피드 리더에 사이트 주소만 넣어도 찾습니다.
 
 > **프로젝트 상태:** 포트폴리오 프로젝트입니다. 전설 속 유물은 실물이 없으므로, 모습이 닮은 실제 소장품의 공개 도메인(CC0) 사진을 빌려 쓰고, 출처는 아래 [출처](#출처)에 밝힙니다. 해설·주석·합성 이미지는 이 프로젝트에서 새로 만들었습니다.
 
