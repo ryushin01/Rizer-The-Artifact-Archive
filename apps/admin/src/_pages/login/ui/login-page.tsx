@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { Suspense } from "react";
 
 import { safeLocalPath } from "@rizer/domain";
 import { Card, CardContent } from "@rizer/ui/components/card";
 
 import { GUEST_PASSWORD, SEED_USERS } from "@/db/seed";
+import { BrandLogo } from "@/shared/ui/brand-logo";
 import { MenuBar } from "@/widgets/app-shell";
 import { LoginForm } from "./login-form";
 
@@ -41,7 +41,7 @@ export function LoginPage({ searchParams }: PageProps<"/login">) {
         <div className="flex flex-col items-center gap-4 text-center">
           {/* 앱 아이콘처럼 둥근 사각 타일에 브랜드 로고(블랙레터 R). 이름은 아래 제목이 전하므로 꾸밈 그림으로 둔다. */}
           <div className="flex size-16 items-center justify-center rounded-[24%] border border-black/10 bg-white shadow-[0_2px_6px_rgba(0,0,0,0.2)]">
-            <Image src="/brand/logo.png" alt="" width={40} height={40} />
+            <BrandLogo alt="" size={40} />
           </div>
           <h1 className="text-4xl leading-[1.05] font-extrabold tracking-tight text-black md:text-5xl">Rizer Archive 관리</h1>
           <p className="max-w-md text-base leading-relaxed text-black/60">

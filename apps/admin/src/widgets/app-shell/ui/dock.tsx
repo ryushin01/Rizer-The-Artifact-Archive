@@ -1,10 +1,11 @@
 "use client";
 
 import { Folder, Sparkles } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+
+import { BrandLogo } from "@/shared/ui/brand-logo";
 
 import { useNow } from "../lib/use-now";
 import { findNavItem } from "../model/navigation";
@@ -18,7 +19,7 @@ function NavTiles({ active }: { active: string | undefined }) {
       <li className="relative">
         {/* 브랜드 로고(블랙레터 R)가 홈 아이콘이다. 로고 이름과 이름표가 함께 링크 이름이 된다. */}
         <Link href="/" className={dockTile("white")} aria-current={active === "/" ? "page" : undefined}>
-          <Image src="/brand/logo.png" alt="Rizer Archive" width={24} height={24} />
+          <BrandLogo alt="Rizer Archive" size={24} />
           <DockLabel>대시보드</DockLabel>
         </Link>
         {active === "/" && <DockActiveDot />}
