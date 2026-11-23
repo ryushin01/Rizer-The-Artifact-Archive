@@ -7,6 +7,7 @@
 전설 속 유물을 딥줌으로 확대해 보고 부분마다 달린 해설을 읽는 온라인 전시실(`apps/web`)과, 큐레이터가 유물·해설·주석을 편집하는 관리 화면(`apps/admin`)입니다. 한국어 UI(영어판 `/en`).
 
 - 화면 축: 전시실(공개 웹) · 큐레이터 어드민
+- RSS: 전시실 `/feed.xml`(RSS 2.0, 한국어, 유물 소식 30건 + 변경 기록, 최대 50건). `<head>`에 자동 발견 링크(`alternates.types`). 변경 기록은 서버리스에 `CHANGELOG.md`가 없어 `apps/web/src/shared/feed/changelog-entries.json` 사본을 쓰므로, **CHANGELOG.md를 고치는 PR(버전 올림)은 `pnpm --filter @rizer/web changelog`를 돌려 사본도 함께 커밋**합니다(안 하면 단위 테스트가 실패).
 - 운영: 전시실 https://rizer-ryushin01.vercel.app · 관리 화면 https://rizer-admin-ryushin01.vercel.app/login (**게스트로 둘러보기**로 읽기 전용 입장) · Storybook https://rizer-ryushin01.vercel.app/storybook/index.html
 - 먼저 `README.md`, `docs/development.md`(명령·환경 변수·알려진 함정), `docs/architecture.md`(데이터 흐름·FSD·상태 관리·접근성)를 읽습니다.
 
@@ -34,6 +35,7 @@ pnpm seed:images                          # 시드 원본 받아 타일로 자�
 pnpm --filter @rizer/admin export:seed-tiles   # 공개용 정적 타일과 seed-images.json 다시 만들기
 pnpm tiles <원본> <출력 폴더> [이름]
 pnpm --filter @rizer/web snapshot         # 공개 사이트용 사본 다시 만들기(시드로 띄운 관리 화면 필요)
+pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피드용 사본(changelog-entries.json) 다시 만들기
 ```
 
 - 오프라인 대체: 공개 사이트가 관리 화면 공개 API(`ARCHIVE_API_URL`)에 8초 안에 닿지 못하면 `apps/web/src/shared/api/snapshot/archive-snapshot.json`(서버에서만 읽음)으로 목록·상세·검색(`/api/search`, `x-archive-snapshot: 1`)을 답하고 `role="status"` 안내를 띄웁니다. 유물·해설 시드를 바꾸면 사본도 다시 만듭니다. 자세히: `docs/development.md`.

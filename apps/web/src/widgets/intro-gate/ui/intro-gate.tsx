@@ -81,9 +81,9 @@ export function IntroGate() {
       onKeyDown={(e) => e.key === "Escape" && enter()}
     >
       <Rings aria-hidden />
-      <h1 id="gate-title" className="sr-gate-title">
+      <h2 id="gate-title" className="sr-gate-title">
         {t.title}
-      </h1>
+      </h2>
       <Row>
         <Word aria-hidden>RIZER</Word>
         <EnterButton ref={buttonRef} type="button" onClick={enter}>
