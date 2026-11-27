@@ -1,6 +1,6 @@
 {
   "name": "@rizer/web",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3001",
@@ -23,6 +23,11 @@
     "lhci": "lhci autorun"
   },
   "dependencies": {
+    "@fontsource/cormorant-garamond": "5.3.0",
+    "@fontsource/nanum-gothic-coding": "5.3.0",
+    "@fontsource/nanum-myeongjo": "5.3.0",
+    "@fontsource/song-myung": "5.3.1",
+    "@fontsource/unifrakturcook": "5.3.0",
     "@reduxjs/toolkit": "^2.14.0",
     "@rizer/config": "workspace:*",
     "@rizer/domain": "workspace:*",

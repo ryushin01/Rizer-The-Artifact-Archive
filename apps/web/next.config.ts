@@ -24,19 +24,10 @@ const storybookHeaders = headers.map((header) => {
   if (header.key === "X-Frame-Options")
     return { ...header, value: "SAMEORIGIN" };
   if (header.key === "Content-Security-Policy")
-    // Storybook에서는 next/font/google이 글꼴을 Google 서버에서 받는다(운영 사이트는 Next가 직접 담는다).
+    // 글꼴은 Storybook에서도 이 사이트가 함께 내보낸 파일(Fontsource)을 쓰므로 바깥 출처를 더하지 않는다.
     return {
       ...header,
-      value: header.value
-        .replace("frame-ancestors 'none'", "frame-ancestors 'self'")
-        .replace(
-          "font-src 'self' data:",
-          "font-src 'self' data: https://fonts.gstatic.com",
-        )
-        .replace(
-          "style-src 'self' 'unsafe-inline'",
-          "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-        ),
+      value: header.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
     };
   return header;
 });

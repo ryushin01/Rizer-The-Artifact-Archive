@@ -52,7 +52,7 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 | `static` | `pnpm audit --prod --audit-level high`, 타입 검사(`next typegen` + tsc7), 린트(ESLint + Steiger) |
 | `unit` | Vitest 단위 + 커버리지(로직 계층 `shared/lib`·`*/model`·`*/api`·사가 80%, 전체는 1.5.3 값 아래로 못 내려감. 각 `vitest.config`의 `thresholds`) |
 | `storybook` | 두 앱의 모든 스토리 + axe(위반이면 실패) |
-| `seed` · `build` | 합성 딥줌 이미지(`seed:images --synthetic --missing`), 두 앱 빌드(E2E 값) |
+| `seed` · `offline` · `build` | 합성 딥줌 이미지(`seed:images --synthetic --missing`), 바깥 연결을 막은 채 두 앱 빌드(`scripts/offline-build.mts`, 인터넷 없이 빌드되는지), 두 앱 빌드(E2E 값) |
 | `e2e` | Playwright(관리 3180, 공개 3181, 관리 화면 끈 공개 3182, 메모리 DB). `E2E_SHARD=1/2`로 나눔 |
 | `perf` | size-limit(JS 480 kB, CSS 96 kB gzip), Web Vitals(`e2e/vitals.spec.ts`, LCP 2.5초·CLS 0.1), Lighthouse CI(`lighthouserc.json`, 보고서는 파일로만) |
 | `visual` | 시각 회귀(`e2e/visual.spec.ts`, Linux에서만. 기준은 CI의 `update-visual` 수동 실행 결과물) |
