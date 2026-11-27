@@ -3,7 +3,7 @@
 ## 앱 구성
 
 ```
-브라우저 ──▶ apps/web (공개 사이트) ──서버 fetch(캐시 태그)──▶ apps/admin /api/public/*
+브라우저 ──▶ apps/web (공개 사이트) ──서버 RTK Query(캐시 태그)──▶ apps/admin /api/public/*
    │              ▲                                              │
    │              └──── POST /api/revalidate (저장할 때) ◀────────┤
    └── 검색(redux-saga) ─▶ web /api/search ─('use cache' 거침)───▶│
@@ -42,6 +42,8 @@
 | `archive` | 검색어는 300ms 기다렸다가, 버튼 필터는 바로 불러온다(공개 사이트의 `/api/search`). `takeLatest`로 이전 요청을 취소해 늦게 온 응답이 화면을 덮지 않는다. 끝나면 주소를 `replaceState`로 맞춘다. "더 보기"는 `takeLeading`으로 한 번만 읽어 붙이고(`limit`·`offset`, 주소에는 남기지 않음), 그사이 조건이 바뀌었으면 결과를 버린다 |
 | `tour` | 안내 투어: 8초마다 다음 주석. 기다리는 동안 멈춤·직접 선택이 오면 `race`로 투어를 끝낸다(사용자 선택 우선) |
 | `motion` | 운영체제의 "동작 줄이기"를 `eventChannel`로 따라가고, 사이트 설정을 저장한 뒤 `html[data-motion]`을 바꾼다 |
+
+공개 API 요청은 RTK Query(`shared/api/archive.ts`의 `archiveApi`, `fetchBaseQuery`)가 보냅니다. 브라우저의 사가는 사가 컨텍스트의 앱 스토어 dispatch로 `requestArtifacts`를 부르고, 서버(`getArtifacts`·`getArtifact`의 `'use cache'`)는 요청마다 작은 스토어(`makeArchiveStore`)를 만들어 `archiveApi.endpoints.*.initiate()`를 보냅니다. 캐시는 RTK Query가 아니라 호출하는 쪽(Next.js 캐시 태그, 슬라이스)이 맡으므로 늘 원본을 읽습니다(`forceRefetch`, `cache: "no-store"`, `keepUnusedDataFor: 0`). 8초 시간 초과(`timeout`)와 오프라인 사본 대체는 그대로입니다.
 
 스토어는 요청마다 만들고(`makeStore`), 서버에서 읽은 데이터는 `ArchiveHydrator`·`TourSync`가 처음 마운트할 때 바로 넣어 서버 렌더링 결과와 맞춘다.
 

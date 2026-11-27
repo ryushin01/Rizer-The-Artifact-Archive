@@ -1,8 +1,8 @@
 import type { ArtifactListResponse, ArtifactQuery } from "@rizer/domain";
 import type { PayloadAction } from "@reduxjs/toolkit";
-import { call, delay, put, select, takeLatest, takeLeading } from "redux-saga/effects";
+import { call, delay, getContext, put, select, takeLatest, takeLeading } from "redux-saga/effects";
 
-import { fetchArtifacts, toSearchParams } from "@/shared/api";
+import { ARCHIVE_DISPATCH, type ArchiveDispatch, requestArtifacts, toSearchParams } from "@/shared/api";
 import { MESSAGES } from "@/shared/i18n";
 
 import {
@@ -34,8 +34,9 @@ export function* loadArchive(action: PayloadAction<Partial<ArtifactQuery> | unde
     yield delay(TYPING_DEBOUNCE_MS);
   }
   const query: ArtifactQuery = yield select(selectArchiveQuery);
+  const dispatch: ArchiveDispatch = yield getContext(ARCHIVE_DISPATCH);
   try {
-    const result: ArtifactListResponse = yield call(fetchArtifacts, { ...query, limit: ARCHIVE_PAGE_SIZE });
+    const result: ArtifactListResponse = yield call(requestArtifacts, dispatch, { ...query, limit: ARCHIVE_PAGE_SIZE });
     yield put(fetchSucceeded(result));
     yield call(syncUrl, query);
   } catch {
@@ -46,8 +47,9 @@ export function* loadArchive(action: PayloadAction<Partial<ArtifactQuery> | unde
 /** "더 보기": 지금 보이는 개수 뒤의 다음 묶음을 읽는다. */
 export function* loadMore() {
   const { query, items }: ArchiveState = yield select(selectArchive);
+  const dispatch: ArchiveDispatch = yield getContext(ARCHIVE_DISPATCH);
   try {
-    const result: ArtifactListResponse = yield call(fetchArtifacts, {
+    const result: ArtifactListResponse = yield call(requestArtifacts, dispatch, {
       ...query,
       limit: ARCHIVE_PAGE_SIZE,
       offset: items.length,

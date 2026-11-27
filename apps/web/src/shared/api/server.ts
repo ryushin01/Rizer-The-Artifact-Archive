@@ -4,18 +4,18 @@ import { CACHE_TAGS, type ArtifactDetailResponse, type ArtifactListResponse, typ
 import { cacheLife, cacheTag } from "next/cache";
 import { draftMode } from "next/headers";
 
-import { fetchArtifact, fetchArtifacts } from "./archive";
+import { type ArchiveRequestOptions, fetchArtifact, fetchArtifacts } from "./archive";
 import { snapshotDetail, snapshotList } from "./snapshot";
 
 /**
  * 관리 화면이 공개 사이트의 서버로 알아보는 비밀값(두 앱이 함께 가진 REVALIDATE_SECRET).
  * 이 요청은 공개 API의 요청 제한을 받지 않고, 초안 미리보기로 비공개 유물도 읽는다. 서버에서만 쓴다.
  */
-function serverInit(): RequestInit {
+function serverOptions(): ArchiveRequestOptions {
   const secret = process.env.REVALIDATE_SECRET;
-  // 관리 화면이 답하지 않으면 오래 기다리지 않고 저장해 둔 사본으로 넘어간다.
-  const signal = AbortSignal.timeout(ARCHIVE_TIMEOUT_MS);
-  return secret ? { headers: { authorization: `Bearer ${secret}` }, signal } : { signal };
+  // 관리 화면이 답하지 않으면 오래 기다리지 않고 저장해 둔 사본으로 넘어간다(fetchBaseQuery의 timeout).
+  const timeout = ARCHIVE_TIMEOUT_MS;
+  return secret ? { headers: { authorization: `Bearer ${secret}` }, timeout } : { timeout };
 }
 
 /** 관리 화면(공개 API)을 기다리는 시간 */
@@ -30,7 +30,7 @@ export async function getArtifacts(query: Partial<ArtifactQuery> = {}): Promise<
   "use cache";
   cacheTag(CACHE_TAGS.artifacts);
   try {
-    const result = await fetchArtifacts(query, serverInit());
+    const result = await fetchArtifacts(query, serverOptions());
     cacheLife("days");
     return result;
   } catch (error) {
@@ -56,7 +56,7 @@ export async function getArtifact(slug: string, locale: Locale = "ko"): Promise<
   cacheTag(CACHE_TAGS.artifacts, CACHE_TAGS.artifact(slug));
   const { isEnabled: preview } = await draftMode();
   try {
-    const result = await fetchArtifact(slug, serverInit(), locale, { preview });
+    const result = await fetchArtifact(slug, serverOptions(), locale, { preview });
     cacheLife("days");
     return result && preview ? { ...result, preview: true } : result;
   } catch (error) {

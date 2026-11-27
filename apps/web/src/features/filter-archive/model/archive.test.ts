@@ -4,7 +4,7 @@ import * as matchers from "redux-saga-test-plan/matchers";
 import { throwError } from "redux-saga-test-plan/providers";
 import { describe, expect, it } from "vitest";
 
-import { fetchArtifacts } from "@/shared/api";
+import { requestArtifacts } from "@/shared/api";
 
 import { loadArchive, loadMore, syncUrl } from "./saga";
 import {
@@ -49,7 +49,7 @@ describe("loadArchive", () => {
     const result = await expectSaga(loadArchive, queryChanged({ gallery: "greek" }))
       .withState(state)
       .provide([
-        [matchers.call.fn(fetchArtifacts), { items: [item], total: 1 }],
+        [matchers.call.fn(requestArtifacts), { items: [item], total: 1 }],
         [matchers.call.fn(syncUrl), undefined],
       ])
       .put(fetchSucceeded({ items: [item], total: 1 }))
@@ -63,7 +63,7 @@ describe("loadArchive", () => {
     expectSaga(loadArchive, queryChanged({ q: "엑" }))
       .withState(state)
       .provide([
-        [matchers.call.fn(fetchArtifacts), { items: [], total: 0 }],
+        [matchers.call.fn(requestArtifacts), { items: [], total: 0 }],
         [matchers.call.fn(syncUrl), undefined],
       ])
       .delay(300)
@@ -72,7 +72,7 @@ describe("loadArchive", () => {
   it("실패하면 안내 문구를 남긴다", async () => {
     const result = await expectSaga(loadArchive, retried())
       .withState(state)
-      .provide([[matchers.call.fn(fetchArtifacts), throwError(new Error("down"))]])
+      .provide([[matchers.call.fn(requestArtifacts), throwError(new Error("down"))]])
       .run();
     expect(result.effects.put?.[0]?.payload.action).toEqual(
       fetchFailed("유물 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."),
@@ -88,16 +88,16 @@ describe("더 보기", () => {
   it("보이는 개수 뒤의 다음 묶음을 읽어 붙인다", async () => {
     const result = await expectSaga(loadMore)
       .withState(state)
-      .provide([[matchers.call.fn(fetchArtifacts), { items: [other], total: 2 }]])
+      .provide([[matchers.call.fn(requestArtifacts), { items: [other], total: 2 }]])
       .put(moreSucceeded({ query, items: [other], total: 2 }))
       .run();
-    expect(result.effects.call?.[0]?.payload.args[0]).toEqual({ ...query, limit: ARCHIVE_PAGE_SIZE, offset: 1 });
+    expect(result.effects.call?.[0]?.payload.args[1]).toEqual({ ...query, limit: ARCHIVE_PAGE_SIZE, offset: 1 });
   });
 
   it("실패하면 상태만 바꾸고 보이는 목록은 그대로 둔다", () =>
     expectSaga(loadMore)
       .withState(state)
-      .provide([[matchers.call.fn(fetchArtifacts), throwError(new Error("down"))]])
+      .provide([[matchers.call.fn(requestArtifacts), throwError(new Error("down"))]])
       .put(moreFailed())
       .run());
 

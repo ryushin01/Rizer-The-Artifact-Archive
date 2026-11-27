@@ -19,7 +19,9 @@ const meta = {
   beforeEach: () => {
     const original = window.fetch;
     window.fetch = async (input, init) => {
-      if (String(input).includes("/api/search")) {
+      // RTK Query(fetchBaseQuery)는 Request 객체로 부른다.
+      const url = input instanceof Request ? input.url : String(input);
+      if (url.includes("/api/search")) {
         const body: ArtifactListResponse = { items: rest, total: 6 };
         return new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
       }
