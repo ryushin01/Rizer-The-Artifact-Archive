@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { RevalidateRequest } from "@rizer/domain";
+import ky from "ky";
 
 /**
  * 공개 사이트에 캐시를 비우라고 알린다.
@@ -17,11 +18,13 @@ export async function notifyWeb(slugs: string[]) {
   }
   const body: RevalidateRequest = { slugs };
   try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: `Bearer ${secret}` },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(4000),
+    // 다시 시도하지 않고 4초만 기다린다. 실패 응답은 던지지 않고 상태 코드만 남긴다.
+    const res = await ky.post(url, {
+      json: body,
+      headers: { authorization: `Bearer ${secret}` },
+      timeout: 4000,
+      retry: 0,
+      throwHttpErrors: false,
       cache: "no-store",
     });
     if (!res.ok) console.warn(`[revalidate] 공개 사이트 응답 ${res.status}`);

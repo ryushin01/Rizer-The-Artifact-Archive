@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { CACHE_TAGS, galleryName, kindName, type Locale } from "@rizer/domain";
 import { cacheLife, cacheTag } from "next/cache";
+import ky from "ky";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
 
@@ -31,13 +32,13 @@ const latinOrHangul = /^[\u0000-ɏḀ-ỿ가-힣\s·'’]+$/;
  * 미리보기 사진을 직접 받아 JPEG data URI로 넘긴다. ImageResponse는 내부 주소를 막고 WebP를 그리지 못한다.
  * 받지 못하면 사진 없이 그린다.
  */
-async function photoOf(url: string | undefined): Promise<{ src: string; background: string } | null> {
+export async function photoOf(url: string | undefined): Promise<{ src: string; background: string } | null> {
   if (!url) return null;
   try {
     // 저장해 둔 사본의 사진은 이 사이트 기준 경로(/tiles/…)라 사이트 주소를 붙인다.
-    const res = await fetch(new URL(url, siteUrl()), { signal: AbortSignal.timeout(5000) });
-    if (!res.ok) return null;
-    const input = Buffer.from(await res.arrayBuffer());
+    // 본문까지 합쳐 5초(signal). 다시 시도하지 않고, 2xx가 아니면 ky가 던져 아래 catch에서 사진 없이 그린다.
+    const body = await ky.get(new URL(url, siteUrl()), { signal: AbortSignal.timeout(5000), timeout: false, retry: 0 }).arrayBuffer();
+    const input = Buffer.from(body);
     // 왼쪽 칸을 사진의 바탕색(왼쪽 위 모서리)으로 칠해 사진과 이어 보이게 한다.
     const { data } = await sharp(input).extract({ left: 0, top: 0, width: 1, height: 1 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     const jpeg = await sharp(input).resize({ width: 880, height: 1180, fit: "inside" }).jpeg({ quality: 82 }).toBuffer();

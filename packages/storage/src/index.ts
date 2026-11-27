@@ -11,6 +11,7 @@ import {
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { del as blobDel, issueSignedToken, list as blobList, presignUrl, put as blobPut } from "@vercel/blob";
+import ky from "ky";
 
 /**
  * 원본 이미지와 딥줌 타일을 두는 곳.
@@ -219,7 +220,8 @@ export class BlobStorage implements Storage {
 
   async get(key: string) {
     // CDN 캐시를 건너뛰어 방금 쓴 목록도 읽는다.
-    const res = await fetch(`${this.publicUrl(key)}?v=${Date.now()}`, { cache: "no-store" });
+    // 시간 제한·다시 시도 없이 한 번 읽고, 없는 파일(2xx가 아님)은 null로 둔다.
+    const res = await ky.get(`${this.publicUrl(key)}?v=${Date.now()}`, { cache: "no-store", timeout: false, retry: 0, throwHttpErrors: false });
     return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
   }
 
