@@ -4,7 +4,7 @@
 //   node scripts/offline-build.mts  (단독)
 //
 // - macOS: sandbox-exec로 localhost·유닉스 소켓 밖의 연결을 막는다.
-// - Linux: 새 네트워크 네임스페이스(unshare --net, 사용자 네임스페이스로 루트 권한 없이)에서 돌린다. 바깥 인터페이스가 없다.
+// - Linux: 새 네트워크 네임스페이스(unshare --net, 사용자 네임스페이스로 루트 권한 없이)에서 loopback만 켜고 돌린다. 바깥 인터페이스가 없다.
 //   Ubuntu 24.04(GitHub Actions 러너)는 권한 없는 사용자 네임스페이스를 AppArmor로 막으므로 CI에서 먼저 풀어 준다.
 // - Turbopack(Rust)의 요청까지 막으려고 Node 안이 아닌 운영체제에서 막는다.
 // - 빌드 전에 같은 격리 안에서 바깥 주소에 실제로 연결해 보고, 연결되면(격리가 안 되면) 실패한다. 검사가 헛돌지 않게 한다.
@@ -23,7 +23,11 @@ const MAC_PROFILE = `(version 1)
 
 function isolated(command: string[]): string[] {
   if (process.platform === "darwin") return ["sandbox-exec", "-p", MAC_PROFILE, ...command];
-  if (process.platform === "linux") return ["unshare", "--map-root-user", "--net", "--", ...command];
+  // 새 네임스페이스에는 loopback도 꺼져 있다. 인터넷만 끊긴 실제 컴퓨터처럼 localhost는 켠다
+  // (꺼 두면 Next 빌드가 자기 작업자와 localhost로 주고받다가 멈춘다).
+  if (process.platform === "linux") {
+    return ["unshare", "--map-root-user", "--net", "--", "sh", "-c", 'ip link set lo up && exec "$@"', "sh", ...command];
+  }
   console.error(`이 운영체제(${process.platform})에서는 네트워크를 막는 방법을 모릅니다. macOS나 Linux에서 돌립니다.`);
   process.exit(2);
 }

@@ -105,7 +105,7 @@
   - 파일과 `apps/<앱>/src/_app/styles/fonts.css`는 `node scripts/fonts.mts --download`가 next/font/google과 같은 요청(같은 주소·User-Agent)으로 받아 만듭니다(글꼴을 바꿀 때만, 인터넷 필요). 그래서 글꼴 이름·굵기·`font-display: swap`·unicode-range 조각·파일이 예전과 바이트까지 같고, 대체 글꼴(`… Fallback`)은 예전 next/font/google 값입니다. 인자 없이 돌리면 파일·라이선스가 빠짐없는지만 봅니다(단위 테스트 `fonts.test.ts`).
   - Fontsource 패키지는 쓰지 않습니다: 한글 조각이 40~65% 커서 첫 화면 Lighthouse 성능이 0.9 아래로 떨어졌습니다.
   - 미리 받는 라틴 조각(전시실 제목 UnifrakturCook, 관리 화면 Bricolage Grotesque·Geist Mono)은 각 앱의 `root-layout.tsx`에서 `next/font/local`로 불러옵니다(값은 글자 그대로).
-  - 확인: `pnpm check offline`(`scripts/offline-build.mts`)이 바깥 연결을 운영체제 수준에서 막고(macOS `sandbox-exec`, Linux `unshare --net`) 실제로 막혔는지 먼저 확인한 뒤 두 앱을 `turbo run build --force`로 빌드합니다. Turbopack(Rust)의 요청까지 막으려고 Node 안이 아니라 운영체제에서 막습니다. CI는 `offline` 작업에서 Ubuntu의 사용자 네임스페이스 제한을 풀고 돌립니다.
+  - 확인: `pnpm check offline`(`scripts/offline-build.mts`)이 바깥 연결을 운영체제 수준에서 막고(macOS `sandbox-exec`, Linux `unshare --net`에서 loopback만 켬) 실제로 막혔는지 먼저 확인한 뒤 두 앱을 `turbo run build --force`로 빌드합니다. Turbopack(Rust)의 요청까지 막으려고 Node 안이 아니라 운영체제에서 막습니다. CI는 `offline` 작업에서 Ubuntu의 사용자 네임스페이스 제한을 풀고 돌립니다.
 - Sentry는 DSN이 있을 때만 켜지고, 보내기에 실패해도 화면에 영향을 주지 않습니다.
 - 이미지 저장소(시드 타일, R2·Blob)에 닿지 못하면: `@rizer/domain`의 `imageSources`가 정한 순서(카드 썸네일 → 미리보기 → LQIP, 큰 사진 미리보기 → LQIP)로 바꿔 그립니다(`showNextImage`). 서버에서 그린 사진이 하이드레이션 전에 실패하면 `onError`가 불리지 않으므로 ref 콜백에서 `recoverBrokenImage`로 한 번 더 확인합니다. 딥줌 뷰어는 설명 파일(`open-failed`)이나 타일(`tile-load-failed`)을 받지 못하면 미리보기 → LQIP를 한 장짜리 이미지(`type: "image"`)로 다시 열고 안내를 띄웁니다. 주석 좌표는 원본 크기 기준(`imageRectToViewport`)이라 그대로 맞습니다.
 - 관리 화면의 주석 편집기는 타일을 받지 못하면 저해상도로 바꿔 열지 않고(영역 좌표가 어긋날 수 있음) 안내(`role="alert"`)를 띄우고 영역 그리기를 막습니다.
