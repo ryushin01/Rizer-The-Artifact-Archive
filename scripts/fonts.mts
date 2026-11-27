@@ -1,31 +1,33 @@
-// 두 앱의 글꼴 CSS(@font-face)를 Fontsource 패키지에서 만든다. 인터넷 없이 빌드되도록 글꼴 파일은 node_modules에서 읽는다.
+// 두 앱의 글꼴 파일(woff2)과 @font-face CSS를 저장소에 둔다. 빌드할 때도, 방문할 때도 바깥에 요청하지 않게 한다.
 //
-//   node scripts/fonts.mts          apps/web/src/_app/styles/fonts.css, apps/admin/src/_app/styles/fonts.css 다시 쓰기
-//   node scripts/fonts.mts --check  다시 만든 결과가 저장소의 파일과 다르면 실패(단위 테스트가 부름)
+//   node scripts/fonts.mts --download  Google Fonts에서 받아 apps/<앱>/src/_app/fonts/와 styles/fonts.css를 다시 쓴다(인터넷 필요, 글꼴을 바꿀 때만)
+//   node scripts/fonts.mts             저장소의 fonts.css와 글꼴 파일이 아래 목록과 맞는지만 본다(인터넷 없이, 단위 테스트가 부름)
 //
-// - 예전 next/font/google과 같은 결과를 냅니다: 같은 글꼴 이름·굵기·font-display: swap·unicode-range 조각(한글은 약 90조각씩)으로,
-//   화면에 쓰인 글자의 조각만 받습니다. Fontsource의 CSS는 woff 대체 주소까지 담아 CSS 예산(96 kB)을 넘기므로 woff2만 남깁니다.
-// - 레이아웃 이동(CLS)을 막는 대체 글꼴(… Fallback)의 지표는 next/font/google이 만들던 값을 그대로 옮겼습니다(1.5.3 빌드 결과).
+// - 1.5.3까지 next/font/google이 빌드할 때마다 받던 것과 같은 요청(같은 주소·User-Agent)으로 같은 파일을 받는다.
+//   그래서 글꼴 이름·굵기·font-display: swap·unicode-range 조각(한글은 약 90조각씩)·파일 크기가 예전과 같다.
+//   (Fontsource 패키지의 한글 조각은 40~65% 커서 첫 화면 Lighthouse 성능이 기준 아래로 떨어져 쓰지 않는다.)
+// - 레이아웃 이동(CLS)을 막는 대체 글꼴(… Fallback)의 지표는 next/font/google이 만들던 값을 그대로 옮겼다(1.5.3 빌드 결과).
 // - 미리 받는(preload) 라틴 조각(UnifrakturCook, 관리 화면의 Bricolage Grotesque·Geist Mono)은 각 앱의 root-layout.tsx에서
-//   next/font/local로 불러오므로 여기서는 뺍니다. 그 나머지 조각만 같은 글꼴 이름으로 이어 붙입니다.
-//   next/font/local은 대체 글꼴 지표를 파일에서 다시 재(값이 달라짐) 끄고(adjustFontFallback: false), 글꼴 변수도 여기서 넣습니다
-//   (next/font/local의 변수는 글꼴 이름 대신 상수 이름을 담습니다).
-import { readFileSync, writeFileSync } from "node:fs";
+//   next/font/local로 불러오므로 fonts.css에서는 뺀다. 그 나머지 조각만 같은 글꼴 이름으로 이어 붙인다.
+//   next/font/local은 대체 글꼴 지표를 파일에서 다시 재(값이 달라짐) 끄고(adjustFontFallback: false), 글꼴 변수도 fonts.css에서 넣는다
+//   (next/font/local의 변수는 글꼴 이름 대신 상수 이름을 담는다).
+// - 라이선스: 모두 SIL Open Font License 1.1. 글꼴마다 fonts/<글꼴>/OFL.txt를 함께 둔다.
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const ROOT = path.join(import.meta.dirname, "..");
+// next/font/google(16.4)과 같은 User-Agent. Google Fonts는 User-Agent에 따라 파일 형식(woff2)과 내용을 고른다.
+const USER_AGENT =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/104.0.0.0 Safari/537.36";
 
 type Font = {
-  /** Fontsource 패키지 이름 */
-  pkg: string;
-  /** 읽을 CSS(굵기별 파일, 가변 글꼴은 index.css) */
-  css: string[];
-  /** 내보낼 글꼴 이름(Google Fonts와 같게, 가변 글꼴의 "… Variable"을 뗀다) */
   family: string;
-  /** 이 파일 이름의 조각은 next/font/local이 맡으므로 뺀다 */
-  skip?: RegExp;
-  /** 기울임꼴은 쓰지 않는다(Google Fonts에서도 받지 않던 것) */
-  normalOnly?: boolean;
+  /** css2 주소의 family 값(next/font/google이 만들던 것과 같게) */
+  query: string;
+  /** 저장소 폴더 이름 */
+  dir: string;
+  /** next/font/local이 맡는 조각(미리 받기). fonts.css에서 뺀다. */
+  preload?: string;
 };
 
 type Fallback = { family: string; local: string; ascent: string; descent: string; lineGap: string; sizeAdjust: string };
@@ -42,10 +44,11 @@ const TARGETS: Target[] = [
   {
     app: "web",
     fonts: [
-      { pkg: "@fontsource/song-myung", css: ["400.css"], family: "Song Myung" },
-      { pkg: "@fontsource/nanum-myeongjo", css: ["400.css", "700.css", "800.css"], family: "Nanum Myeongjo" },
-      { pkg: "@fontsource/cormorant-garamond", css: ["400.css", "700.css"], family: "Cormorant Garamond" },
-      { pkg: "@fontsource/nanum-gothic-coding", css: ["400.css", "700.css"], family: "Nanum Gothic Coding" },
+      { family: "UnifrakturCook", query: "UnifrakturCook:wght@700", dir: "unifrakturcook", preload: "latin" },
+      { family: "Song Myung", query: "Song+Myung:wght@400", dir: "song-myung" },
+      { family: "Nanum Myeongjo", query: "Nanum+Myeongjo:wght@400;700;800", dir: "nanum-myeongjo" },
+      { family: "Cormorant Garamond", query: "Cormorant+Garamond:wght@400;700", dir: "cormorant-garamond" },
+      { family: "Nanum Gothic Coding", query: "Nanum+Gothic+Coding:wght@400;700", dir: "nanum-gothic-coding" },
     ],
     fallbacks: [
       { family: "UnifrakturCook", local: "Arial", ascent: "120.59%", descent: "32.58%", lineGap: "0.0%", sizeAdjust: "85.43%" },
@@ -59,7 +62,8 @@ const TARGETS: Target[] = [
         className: "rizer-fonts",
         vars: {
           "--font-display-en": "UnifrakturCook",
-          "--font-display-ko": "Song Myung",           "--font-body": "Nanum Myeongjo",
+          "--font-display-ko": "Song Myung",
+          "--font-body": "Nanum Myeongjo",
           "--font-mono": "Nanum Gothic Coding",
         },
       },
@@ -70,8 +74,8 @@ const TARGETS: Target[] = [
   {
     app: "admin",
     fonts: [
-      { pkg: "@fontsource-variable/bricolage-grotesque", css: ["index.css"], family: "Bricolage Grotesque", skip: /-latin-wght-normal\./ },
-      { pkg: "@fontsource-variable/geist-mono", css: ["index.css"], family: "Geist Mono", skip: /-latin-wght-normal\./, normalOnly: true },
+      { family: "Bricolage Grotesque", query: "Bricolage+Grotesque:wght@200..800", dir: "bricolage-grotesque", preload: "latin" },
+      { family: "Geist Mono", query: "Geist+Mono:wght@100..900", dir: "geist-mono", preload: "latin" },
     ],
     fallbacks: [
       { family: "Bricolage Grotesque", local: "Arial", ascent: "88.21%", descent: "25.61%", lineGap: "0.0%", sizeAdjust: "105.43%" },
@@ -83,69 +87,109 @@ const TARGETS: Target[] = [
   },
 ];
 
-/** CSS 파일 위치(apps/<앱>/src/_app/styles)에서 앱의 node_modules까지. Turbopack과 Storybook(Vite)이 똑같이 찾는다. */
-const TO_MODULES = "../../../node_modules";
+const fontsDir = (app: Target["app"]) => path.join(ROOT, "apps", app, "src", "_app", "fonts");
+const cssFile = (app: Target["app"]) => path.join(ROOT, "apps", app, "src", "_app", "styles", "fonts.css");
 
-function faces(app: Target["app"], font: Font): string[] {
-  const out: string[] = [];
-  for (const file of font.css) {
-    const css = readFileSync(path.join(ROOT, "apps", app, "node_modules", font.pkg, file), "utf8").replace(/\r/g, "");
-    for (const match of css.matchAll(/@font-face\s*\{([^}]*)\}/g)) {
-      const body = match[1] ?? "";
-      const prop = (name: string) => body.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1]?.trim() ?? "";
-      const woff2 = body.match(/url\(\.\/files\/([^)]+\.woff2)\)/)?.[1];
-      if (!woff2) throw new Error(`${font.pkg}/${file}: woff2 주소가 없습니다`);
-      if (font.skip?.test(woff2)) continue;
-      const style = prop("font-style");
-      if (font.normalOnly && style !== "normal") continue;
-      const format = woff2.includes("-wght-") ? "woff2-variations" : "woff2";
-      out.push(
-        `@font-face{font-family:"${font.family}";font-style:${style};font-weight:${prop("font-weight")};font-display:${prop("font-display")};` +
-          `src:url(${TO_MODULES}/${font.pkg}/files/${woff2}) format("${format}");unicode-range:${prop("unicode-range")}}`,
-      );
-    }
+type Face = { name: string; weight: string; descriptors: string; url: string };
+
+/** Google Fonts CSS를 면(@font-face)으로 나눈다. 조각 이름은 주석(latin 등)이나 파일 주소의 번호(….12.woff2)에서 딴다. */
+function parseGoogleCss(css: string): Face[] {
+  const faces: Face[] = [];
+  let index = 0;
+  for (const match of css.matchAll(/(?:\/\*\s*([^*]+?)\s*\*\/\s*)?@font-face\s*\{([^}]*)\}/g)) {
+    const body = match[2] ?? "";
+    const url = body.match(/src:\s*url\(([^)]+)\)/)?.[1];
+    const weight = body.match(/font-weight:\s*([^;]+);/)?.[1]?.trim();
+    if (!url || !weight) throw new Error(`알 수 없는 @font-face: ${body}`);
+    const name = match[1]?.replace(/[^a-z0-9-]+/gi, "-") ?? url.match(/\.(\d+)\.woff2$/)?.[1] ?? String(index);
+    index += 1;
+    const descriptors = body
+      .split(";")
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("src:") && !line.startsWith("font-family:"))
+      .map((line) => line.replace(/:\s+/, ":").replace(/,\s+/g, ","))
+      .join(";");
+    faces.push({ name, weight: weight.replace(/\s+/g, "-"), descriptors, url });
   }
-  return out;
+  return faces;
 }
 
-function render(target: Target): string {
+const fileName = (font: Font, face: Face) => `${font.dir}-${face.weight}-${face.name}.woff2`;
+
+function renderCss(target: Target, facesOf: Map<string, Face[]>): string {
   const lines = [
-    "/* 생성 파일입니다. 손으로 고치지 말고 scripts/fonts.mts를 고친 뒤 `node scripts/fonts.mts`로 다시 만듭니다. */",
-    "/* 글꼴: Fontsource(SIL Open Font License 1.1). 출처는 README의 \"출처\"를 봅니다. */",
-    ...target.fonts.flatMap((font) => faces(target.app, font)),
-    ...target.fallbacks.map(
-      (f) =>
-        `@font-face{font-family:"${f.family} Fallback";src:local("${f.local}");ascent-override:${f.ascent};descent-override:${f.descent};line-gap-override:${f.lineGap};size-adjust:${f.sizeAdjust}}`,
-    ),
-    ...target.variables.map(
-      ({ className, vars }) =>
-        `.${className}{${Object.entries(vars)
-          .map(([name, family]) => `${name}:"${family}", "${family} Fallback"`)
-          .join(";")}}`,
-    ),
+    "/* 생성 파일입니다. 손으로 고치지 말고 scripts/fonts.mts를 고친 뒤 `node scripts/fonts.mts --download`로 다시 만듭니다. */",
+    "/* 글꼴: Google Fonts(SIL Open Font License 1.1). 라이선스는 ../fonts/<글꼴>/OFL.txt, 출처는 README의 \"출처\"를 봅니다. */",
   ];
+  for (const font of target.fonts) {
+    for (const face of facesOf.get(font.dir) ?? []) {
+      if (face.name === font.preload) continue;
+      lines.push(`@font-face{font-family:"${font.family}";src:url(../fonts/${font.dir}/${fileName(font, face)}) format("woff2");${face.descriptors}}`);
+    }
+  }
+  for (const f of target.fallbacks) {
+    lines.push(
+      `@font-face{font-family:"${f.family} Fallback";src:local("${f.local}");ascent-override:${f.ascent};descent-override:${f.descent};line-gap-override:${f.lineGap};size-adjust:${f.sizeAdjust}}`,
+    );
+  }
+  for (const { className, vars } of target.variables) {
+    const body = Object.entries(vars)
+      .map(([name, family]) => `${name}:"${family}", "${family} Fallback"`)
+      .join(";");
+    lines.push(`.${className}{${body}}`);
+  }
   return `${lines.join("\n")}\n`;
 }
 
-const check = process.argv.includes("--check");
-let stale = false;
-for (const target of TARGETS) {
-  const file = path.join(ROOT, "apps", target.app, "src", "_app", "styles", "fonts.css");
-  const next = render(target);
-  if (check) {
-    let current = "";
-    try {
-      current = readFileSync(file, "utf8");
-    } catch {
-      // 없으면 아래에서 다르다고 알린다.
+async function fetchOk(url: string): Promise<Response> {
+  const res = await fetch(url, { headers: { "user-agent": USER_AGENT } });
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res;
+}
+
+async function download() {
+  for (const target of TARGETS) {
+    const facesOf = new Map<string, Face[]>();
+    for (const font of target.fonts) {
+      const css = await (await fetchOk(`https://fonts.googleapis.com/css2?family=${font.query}&display=swap`)).text();
+      const faces = parseGoogleCss(css);
+      const dir = path.join(fontsDir(target.app), font.dir);
+      // 라이선스 파일만 남기고 예전 조각을 지운다(조각 수가 바뀌어도 남는 파일이 없게).
+      if (existsSync(dir)) for (const file of readdirSync(dir)) if (file.endsWith(".woff2")) rmSync(path.join(dir, file));
+      mkdirSync(dir, { recursive: true });
+      for (const face of faces) {
+        writeFileSync(path.join(dir, fileName(font, face)), Buffer.from(await (await fetchOk(face.url)).arrayBuffer()));
+      }
+      facesOf.set(font.dir, faces);
+      console.log(`${target.app} ${font.family}: 조각 ${faces.length}개`);
     }
-    if (current !== next) {
-      console.error(`${path.relative(ROOT, file)}가 Fontsource 패키지와 다릅니다. node scripts/fonts.mts로 다시 만듭니다.`);
-      stale = true;
-    }
-  } else {
-    writeFileSync(file, next);
-    console.log(`${path.relative(ROOT, file)}: @font-face ${next.match(/@font-face/g)?.length ?? 0}개`);
+    writeFileSync(cssFile(target.app), renderCss(target, facesOf));
   }
 }
-if (stale) process.exit(1);
+
+/** 인터넷 없이: fonts.css가 가리키는 파일이 모두 있고, 목록의 글꼴·라이선스·미리 받는 파일이 빠짐없는지 본다. */
+function check(): string[] {
+  const problems: string[] = [];
+  for (const target of TARGETS) {
+    const file = cssFile(target.app);
+    const css = existsSync(file) ? readFileSync(file, "utf8") : "";
+    if (/https?:\/\//.test(css)) problems.push(`${target.app}: fonts.css에 바깥 주소가 있습니다`);
+    for (const [, url] of css.matchAll(/url\(([^)]+)\)/g)) {
+      if (!url || !existsSync(path.join(path.dirname(file), url))) problems.push(`${target.app}: 없는 글꼴 파일 ${url}`);
+    }
+    for (const font of target.fonts) {
+      const dir = path.join(fontsDir(target.app), font.dir);
+      if (!existsSync(path.join(dir, "OFL.txt"))) problems.push(`${target.app}: ${font.dir}/OFL.txt가 없습니다`);
+      if (!css.includes(`font-family:"${font.family} Fallback"`)) problems.push(`${target.app}: ${font.family} 대체 글꼴이 없습니다`);
+      if (font.preload && !(existsSync(dir) && readdirSync(dir).some((name) => name.endsWith(`-${font.preload}.woff2`)))) {
+        problems.push(`${target.app}: ${font.family}의 미리 받는 조각(${font.preload})이 없습니다`);
+      }
+    }
+  }
+  return problems;
+}
+
+if (process.argv.includes("--download")) await download();
+const problems = check();
+for (const problem of problems) console.error(problem);
+if (problems.length) process.exit(1);

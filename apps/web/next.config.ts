@@ -24,7 +24,7 @@ const storybookHeaders = headers.map((header) => {
   if (header.key === "X-Frame-Options")
     return { ...header, value: "SAMEORIGIN" };
   if (header.key === "Content-Security-Policy")
-    // 글꼴은 Storybook에서도 이 사이트가 함께 내보낸 파일(Fontsource)을 쓰므로 바깥 출처를 더하지 않는다.
+    // 글꼴은 Storybook에서도 이 사이트가 함께 내보낸 파일(저장소의 글꼴)을 쓰므로 바깥 출처를 더하지 않는다.
     return {
       ...header,
       value: header.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'"),

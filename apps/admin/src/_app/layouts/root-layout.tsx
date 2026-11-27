@@ -8,17 +8,18 @@ import { Toaster } from "@rizer/ui/components/sonner";
 import "../styles/globals.css";
 import "../styles/fonts.css";
 
-// 글꼴은 저장소의 Fontsource 패키지(SIL OFL 1.1)에서 읽어 함께 내보내므로 빌드할 때도, 실행 중에도 바깥에 요청하지 않는다.
+// 글꼴은 저장소(../fonts, Google Fonts의 같은 파일, SIL OFL 1.1)에서 읽어 함께 내보내므로 빌드할 때도, 실행 중에도 바깥에 요청하지 않는다.
 // 한글은 시스템 글꼴(Apple SD Gothic Neo 등)로 이어진다. 라틴 조각만 next/font/local로 미리 받고(값은 글자 그대로 써야 한다),
 // 나머지 조각(라틴 확장·베트남어·키릴 등)과 대체 글꼴 지표, 글꼴 변수(rizer-admin-fonts 클래스)는 ../styles/fonts.css
 // (scripts/fonts.mts가 만듦)에 있다. next/font/local의 변수(…-file)는 쓰지 않지만 클래스를 붙여 미리 받게 한다.
 const sans = localFont({
-  src: "../../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2",
+  src: "../fonts/bricolage-grotesque/bricolage-grotesque-200-800-latin.woff2",
   weight: "200 800",
   variable: "--font-bricolage-file",
   adjustFontFallback: false,
   declarations: [
     { prop: "font-family", value: "Bricolage Grotesque" },
+    { prop: "font-stretch", value: "100%" },
     {
       prop: "unicode-range",
       value:
@@ -27,7 +28,7 @@ const sans = localFont({
   ],
 });
 const mono = localFont({
-  src: "../../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
+  src: "../fonts/geist-mono/geist-mono-100-900-latin.woff2",
   weight: "100 900",
   variable: "--font-geist-mono-file",
   adjustFontFallback: false,
