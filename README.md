@@ -108,7 +108,7 @@ pnpm dev           # 관리 화면 http://localhost:3000, 공개 사이트 http:
 | `perf` | size-limit, Web Vitals(무거운 화면), Lighthouse CI | JS 480 kB·CSS 96 kB, LCP 2.5초·CLS 0.1, 성능 90·접근성 100·권장 95·SEO 90 |
 | `visual` | 시각 회귀(주요 화면 데스크톱·모바일, Storybook 스토리) | 기준 이미지(Linux, Playwright Docker)와 같음 |
 
-CI는 작업을 나눠 함께 돌리고 pnpm·Turborepo·Next·Playwright·합성 시드 이미지를 캐시해, 한 번에 15분쯤 걸리던 검사를 줄였습니다. 자세한 구성과 기준 이미지 갱신 방법은 [개발 가이드](docs/development.md#ci)에 있습니다.
+CI는 작업을 나눠 함께 돌리고 pnpm·Turborepo·Next·Playwright·합성 시드 이미지를 캐시해, 15분 남짓 걸리던 검사를 캐시가 찬 실행 기준 약 6분으로 줄였습니다. 자세한 구성과 기준 이미지 갱신 방법은 [개발 가이드](docs/development.md#ci)에 있습니다.
 
 ## 프로젝트 구조
 
