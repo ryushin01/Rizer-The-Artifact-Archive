@@ -53,13 +53,13 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 | `unit` | Vitest 단위 + 커버리지(로직 계층 `shared/lib`·`*/model`·`*/api`·사가 80%, 전체는 1.5.3 값 아래로 못 내려감. 각 `vitest.config`의 `thresholds`) |
 | `storybook` | 두 앱의 모든 스토리 + axe(위반이면 실패) |
 | `seed` · `offline` · `build` | 합성 딥줌 이미지(`seed:images --synthetic --missing`), 바깥 연결을 막은 채 두 앱 빌드(`scripts/offline-build.mts`, 인터넷 없이 빌드되는지), 두 앱 빌드(E2E 값) |
-| `e2e` | Playwright(관리 3180, 공개 3181, 관리 화면 끈 공개 3182, 메모리 DB). `E2E_SHARD=1/2`로 나눔 |
+| `e2e` | Playwright(관리 3180, 공개 3181, 관리 화면 끈 공개 3182, 운영 DB가 끊긴 관리 3183, 메모리 DB). `E2E_SHARD=1/2`로 나눔 |
 | `perf` | size-limit(JS 480 kB, CSS 96 kB gzip), Web Vitals(`e2e/vitals.spec.ts`, LCP 2.5초·CLS 0.1), Lighthouse CI(`lighthouserc.json`, 보고서는 파일로만) |
 | `visual` | 시각 회귀(`e2e/visual.spec.ts`, Linux에서만. 기준은 CI의 `update-visual` 수동 실행 결과물) |
 
 - CI(`.github/workflows/ci.yml`, `main` 푸시·모든 PR)는 작업마다 이 단계를 부릅니다. 필수 검사 이름은 마지막 작업 `check`입니다. 번들 예산·Lighthouse 기준 숫자는 사용자 승인 없이 바꾸지 않습니다.
 - 관리 화면 공개 API 부하는 로컬에서만 잽니다: `pnpm --filter @rizer/admin load`(localhost가 아니면 거절).
-- `apps/web/e2e/offline.spec.ts`는 외부 요청을 모두 막은 상태, 관리 화면이 꺼진 상태(3182, 사본), 이미지 저장소(`/tiles`·`/files`)가 끊긴 상태에서 전시실 모든 화면(한국어·영어)·Storybook·관리 화면 게스트 화면이 내용과 함께, 외부 요청·깨진 사진·axe 위반 없이 뜨는지 봅니다. 새 화면·상태를 만들면 이 목록(`WEB_SCREENS`)에도 넣습니다.
+- `apps/web/e2e/offline.spec.ts`는 외부 요청을 모두 막은 상태, 관리 화면이 꺼진 상태(3182, 사본), 운영 DB가 끊긴 관리 화면(3183, 읽기 전용 데모 모드), 이미지 저장소(`/tiles`·`/files`)가 끊긴 상태에서 전시실 모든 화면(한국어·영어)·Storybook·관리 화면 게스트 화면이 내용과 함께, 외부 요청·깨진 사진·axe 위반 없이 뜨는지 봅니다. 새 화면·상태를 만들면 이 목록(`WEB_SCREENS`)에도 넣습니다.
 - E2E·Lighthouse 환경 값은 `apps/web/e2e/env.ts` 한 곳에 있고 `pnpm check`가 넣습니다.
 - 스토리(`*.stories.tsx`)와 테스트를 컴포넌트 옆에 둡니다. 관리 화면의 서버 액션은 스토리에서 `sb.mock()`과 같은 폴더의 `__mocks__`로 바꿉니다.
 - **Testing Library 원칙:** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)으로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 도구는 단위·컴포넌트 Vitest + `@testing-library/react`(+ `user-event`, `jest-dom`), 사가는 `redux-saga-test-plan`, 화면 흐름 Playwright E2E, 접근성 axe(Storybook 스토리 테스트 `addon-a11y`, E2E의 `@axe-core/playwright`)입니다.
@@ -89,7 +89,7 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 
 - Vercel 프로젝트 둘: `rizer-web`(Root `apps/web`), `rizer-admin`(Root `apps/admin`, 리전 `iad1`). `vercel.json`의 `git.deploymentEnabled`로 `main`만 배포하고 PR 미리보기는 끕니다.
 - DB는 Neon `rizer-db`, 큐레이터 업로드는 Vercel Blob `rizer-archive`, 시드 타일은 `apps/web/public/tiles`(저장소에 포함)입니다. 자세한 순서는 `docs/deployment.md`.
-- 공개 데모: 관리 화면의 게스트 계정(`guest@rizer.dev`)은 저장·삭제·업로드가 거절되는 읽기 전용입니다.
+- 공개 데모: 관리 화면의 게스트 계정(`guest@rizer.dev`)은 저장·삭제·업로드가 거절되는 읽기 전용입니다. 운영 DB(Neon)에 3초 안에 닿지 못하면 관리 화면은 시드 데이터(전시실 사본과 같음)를 읽기 전용 데모 모드로 보여 줍니다(`src/db/server.ts`의 `getConsoleDb`, 공개 API는 쓰지 않음).
 - 릴리스: 병합 뒤 `v1.2.0` 태그, 제목 `v1.2.0 — <요약>` 형식의 GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절)를 만들고 `bash ~/Documents/Archive/Backup/backup.sh`로 백업합니다.
 - 진행 기록: Obsidian 보관함 `Rizer-The-Artifact-Archive v1.0.0 고도화 계획.md`. 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.
 

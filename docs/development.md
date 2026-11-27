@@ -108,6 +108,12 @@
   - 확인: `pnpm check offline`(`scripts/offline-build.mts`)이 바깥 연결을 운영체제 수준에서 막고(macOS `sandbox-exec`, Linux `unshare --net`에서 loopback만 켬) 실제로 막혔는지 먼저 확인한 뒤 두 앱을 `turbo run build --force`로 빌드합니다. Turbopack(Rust)의 요청까지 막으려고 Node 안이 아니라 운영체제에서 막습니다. CI는 `offline` 작업에서 Ubuntu의 사용자 네임스페이스 제한을 풀고 돌립니다.
 - Sentry는 DSN이 있을 때만 켜지고, 보내기에 실패해도 화면에 영향을 주지 않습니다.
 - 이미지 저장소(시드 타일, R2·Blob)에 닿지 못하면: `@rizer/domain`의 `imageSources`가 정한 순서(카드 썸네일 → 미리보기 → LQIP, 큰 사진 미리보기 → LQIP)로 바꿔 그립니다(`showNextImage`). 서버에서 그린 사진이 하이드레이션 전에 실패하면 `onError`가 불리지 않으므로 ref 콜백에서 `recoverBrokenImage`로 한 번 더 확인합니다. 딥줌 뷰어는 설명 파일(`open-failed`)이나 타일(`tile-load-failed`)을 받지 못하면 미리보기 → LQIP를 한 장짜리 이미지(`type: "image"`)로 다시 열고 안내를 띄웁니다. 주석 좌표는 원본 크기 기준(`imageRectToViewport`)이라 그대로 맞습니다.
+- 운영 DB(`DATABASE_URL`, Neon)에 닿지 못하면 관리 화면은 읽기 전용 데모 모드로 엽니다(`src/db/server.ts`의 `getDbMode`·`getConsoleDb`, `src/db/health.ts`).
+  - 판정: 연결 하나짜리 가벼운 클라이언트로 `select 1`을 보내 3초(`DB_PROBE_TIMEOUT_MS`) 안에 답이 없으면 데모 모드. 결과는 15초(`DB_MODE_TTL_MS`) 기억하고 동시에 온 요청은 한 번만 확인합니다. DB가 돌아오면 다음 확인에서 원래대로 돌아갑니다. PGlite(로컬)는 늘 원래대로입니다.
+  - 데이터: 메모리 PGlite에 시드(유물 300점·해설·주석)와 게스트 계정만 넣습니다. 전시실 사본도 같은 시드에서 만들므로 같은 데이터입니다(`src/db/demo-data.test.ts`가 유물·이름·주석을 사본과 비교).
+  - 화면: 콘솔 위쪽과 로그인 화면에 `role="status"` 안내, 저장·삭제 단추는 꺼진 채 `aria-describedby`로 이유를 잇고, 큐레이터 로그인도 꺼집니다. 서버 쪽에서도 `getEditor`가 데모 모드면 거절합니다.
+  - 읽기(로그인·목록·상세·주석)만 데모 DB를 씁니다. 공개 API는 지금처럼 운영 DB만 읽어 실패하고, 전시실이 자기 사본으로 대신합니다(데모 데이터를 전시실 캐시에 남기지 않음).
+  - E2E: 같은 관리 화면 빌드를 아무도 듣지 않는 로컬 PostgreSQL 주소(`DEAD_DATABASE_URL`)로 3183에 띄워 `offline.spec.ts`가 봅니다.
 - 관리 화면의 주석 편집기는 타일을 받지 못하면 저해상도로 바꿔 열지 않고(영역 좌표가 어긋날 수 있음) 안내(`role="alert"`)를 띄우고 영역 그리기를 막습니다.
 - 관리 화면 자체는 DB가 있어야 열립니다. 로컬·E2E는 PGlite라 끊길 일이 없고, 운영 DB(Neon)가 끊기면 관리 화면은 오류 화면을 보이며 공개 사이트만 사본으로 이어 갑니다.
 - 딥줌 뷰어에서 확대·이동하다 도구 막대·이동 버튼·미니맵 밑으로 들어간 주석 번호는 숨깁니다(가려진 채 초점을 받거나 누를 자리가 모자라지 않게, KWCAG 2.4.11·2.5.8). 그 주석은 투어 버튼과 해설의 주석 목록으로 고릅니다.

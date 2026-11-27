@@ -1,12 +1,13 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { ADMIN_URL, OFFLINE_WEB_URL, WEB_PORT } from "./env";
+import { ADMIN_URL, DB_DOWN_ADMIN_URL, OFFLINE_WEB_URL, WEB_PORT } from "./env";
 import { expectNoA11yViolations, expectNoBrokenImages, expectNotFound, skipGate, waitForMarkersToSettle } from "./helpers";
 
 /**
  * 포트폴리오라 외부 서비스가 끊겨도 전시실·관리 화면이 내용과 함께 보여야 한다.
  * - 외부 요청을 모두 막은 상태: localhost 밖으로 나가는 요청(글꼴 CDN, 지도·딥줌 타일 서버, 오류 수집 등)을 막고, 그런 요청이 아예 없는지 본다.
  * - 관리 화면(공개 API·DB)이 꺼진 상태(3182): 같은 빌드가 저장해 둔 사본으로 모든 화면을 그리는지 본다.
+ * - 운영 DB가 끊긴 관리 화면(3183): 저장해 둔 사본(시드)을 읽기 전용 데모 모드로 보여 주는지 본다.
  * - 이미지 저장소가 끊긴 상태: 타일·미리보기를 받지 못해도 대체 이미지(미리보기 → LQIP)로 그려 화면이 비거나 깨지지 않는지 본다.
  * 모든 화면에서 axe 위반과 깨진 사진이 없어야 한다.
  */
@@ -350,5 +351,72 @@ test.describe("관리 화면: 외부 요청을 모두 막은 상태", () => {
     await page.goto(`${ADMIN_URL}/artifacts/art_excalibur/annotations`);
     await expect(page.getByRole("alert").filter({ hasText: "딥줌 타일을 불러오지 못해" })).toBeVisible({ timeout: 20_000 });
     await expectNoA11yViolations(page);
+  });
+});
+
+test.describe("관리 화면: 운영 DB(PostgreSQL)가 끊긴 상태", () => {
+  const NOTICE = "데이터베이스에 연결할 수 없어 저장해 둔 사본을 읽기 전용으로 보여 줍니다";
+  const REASON = /데이터베이스에 연결할 수 없어 지금은 저장·삭제할 수 없습니다/;
+  // 서버가 처음 데모 모드로 열 때 메모리 DB에 시드(유물 300점)를 넣는다. 그 첫 요청만 오래 걸릴 수 있어 넉넉히 기다린다.
+  const FIRST = { timeout: 30_000 };
+  test.describe.configure({ timeout: 90_000 });
+
+  test("로그인 화면이 읽기 전용 데모 모드를 알리고, 큐레이터 로그인은 끄고 게스트 입장은 된다", async ({ page }) => {
+    const external = await blockExternal(page);
+    await page.goto(`${DB_DOWN_ADMIN_URL}/login`);
+    await expect(page.getByRole("status").filter({ hasText: NOTICE })).toBeVisible(FIRST);
+    await expect(page.getByRole("button", { name: "로그인" })).toBeDisabled();
+    await expect(page.getByText(/큐레이터 로그인은 잠시 쓸 수 없습니다/)).toBeVisible();
+    const guest = page.getByRole("button", { name: "게스트로 둘러보기" });
+    await expect(guest).toBeEnabled();
+    await page.waitForTimeout(500);
+    await expectNoA11yViolations(page);
+    await guest.click();
+    await expect(page.getByRole("heading", { name: /게스트님, 반갑습니다/ })).toBeVisible(FIRST);
+    await expect(page.getByRole("status").filter({ hasText: NOTICE })).toBeVisible();
+    await expectNoA11yViolations(page);
+    expect(external).toEqual([]);
+  });
+
+  test("게스트로 목록·상세·주석을 보고, 저장·삭제는 꺼져 있으며 이유를 알린다", async ({ page }) => {
+    const external = await blockExternal(page);
+    await page.goto(`${DB_DOWN_ADMIN_URL}/login`);
+    await page.getByRole("button", { name: "게스트로 둘러보기" }).click();
+    await expect(page.getByRole("heading", { name: /게스트님, 반갑습니다/ })).toBeVisible(FIRST);
+
+    // 목록: 전시실 사본과 같은 시드 유물 300점
+    await page.goto(`${DB_DOWN_ADMIN_URL}/artifacts`);
+    await expect(page.getByText("전설 속 유물 300점")).toBeVisible();
+    await expect(page.getByRole("link", { name: "엑스칼리버" }).first()).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: NOTICE })).toBeVisible();
+    await expectNoBrokenImages(page);
+    await expectNoA11yViolations(page);
+
+    // 상세: 저장·삭제 단추가 꺼져 있고 이유 문구와 이어져 있다
+    await page.goto(`${DB_DOWN_ADMIN_URL}/artifacts/art_excalibur`);
+    await expect(page.getByRole("heading", { level: 1, name: "엑스칼리버" })).toBeVisible();
+    for (const name of ["저장", "삭제"]) {
+      const button = page.getByRole("button", { name, exact: true });
+      await expect(button).toBeDisabled();
+      await expect(button).toHaveAccessibleDescription(REASON);
+    }
+    await expectNoBrokenImages(page);
+    await expectNoA11yViolations(page);
+
+    // 주석: 목록을 읽을 수 있고, 저장은 꺼져 있다
+    await page.goto(`${DB_DOWN_ADMIN_URL}/artifacts/art_excalibur/annotations`);
+    await expect(page.locator(".openseadragon-canvas")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^주석/ })).toBeVisible();
+    await expect(page.getByLabel("제목").first()).toHaveValue(/.+/);
+    const save = page.getByRole("button", { name: "저장", exact: true });
+    await expect(save).toBeDisabled();
+    await expect(save).toHaveAccessibleDescription(REASON);
+    await expectNoA11yViolations(page);
+    expect(external).toEqual([]);
+  });
+
+  test("공개 API는 지금처럼 실패해 전시실이 자기 사본으로 대신한다(데모 DB를 내보내지 않음)", async ({ request }) => {
+    const res = await request.get(`${DB_DOWN_ADMIN_URL}/api/public/artifacts`);
+    expect(res.ok()).toBe(false);
   });
 });

@@ -2,7 +2,7 @@
 
 import { type Artifact, GALLERIES, KINDS } from "@rizer/domain";
 import { Loader2, Save } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@rizer/ui/components/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@rizer/ui/components/card";
@@ -41,7 +41,19 @@ function toDefaults(artifact?: Editable): Record<string, string> {
  * 오류 문구·설명은 칸에 잇고(fieldA11y), 실패하면 첫 오류 칸으로 초점을 옮긴다(KWCAG 7.3.1).
  * 폼 전체 안내는 다시 마운트되는 폼 바깥의 알림 영역 하나로 알린다(칸마다 알리지 않는다).
  */
-export function ArtifactForm({ artifact, version, readOnly }: { artifact?: Editable; version?: number; readOnly: boolean }) {
+export function ArtifactForm({
+  artifact,
+  version,
+  readOnly,
+  disabledReason,
+}: {
+  artifact?: Editable;
+  version?: number;
+  readOnly: boolean;
+  /** 저장을 끈 이유(운영 DB가 끊긴 데모 모드). 있으면 저장 단추를 끄고 단추 옆에 이 문구를 보여 준다. */
+  disabledReason?: string;
+}) {
+  const reasonId = useId();
   const form = usePageForm(saveArtifactAction, toDefaults(artifact));
   useUnsavedChangesWarning(form.dirty && !readOnly);
   // 낙관적 잠금 기준: 폼이 그린 내용의 버전. 고친 것이 없으면 화면을 다시 읽을 때(공개 전환·이미지 교체 뒤) 새 버전을 따르고
@@ -232,8 +244,13 @@ export function ArtifactForm({ artifact, version, readOnly }: { artifact?: Edita
         {/* 공개 상태는 따로 바꾼다(PublishToggle). 저장할 때는 지금 상태를 그대로 보낸다. */}
         <input type="hidden" name="status" value={artifact?.status ?? "draft"} />
         {/* 저장 단추는 Dock 바로 위에 떠 있는 유리 막대에 둔다. */}
-        <div className="glass sticky bottom-24 z-30 ml-auto flex w-fit justify-end gap-2 p-2">
-          <Button type="submit" disabled={form.pending}>
+        <div className="glass sticky bottom-24 z-30 ml-auto flex w-fit items-center justify-end gap-2 p-2">
+          {disabledReason && (
+            <p id={reasonId} className="max-w-xs px-2 text-sm text-black/70">
+              {disabledReason}
+            </p>
+          )}
+          <Button type="submit" disabled={form.pending || Boolean(disabledReason)} aria-describedby={disabledReason ? reasonId : undefined}>
             {form.pending ? <Loader2 className="animate-spin" aria-hidden /> : <Save aria-hidden />}
             {artifact ? "저장" : "만들기"}
           </Button>

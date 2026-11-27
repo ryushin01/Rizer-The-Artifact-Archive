@@ -1,7 +1,7 @@
 # Rizer — The Artifact Archive
 
 [![CI](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.5.4-e2283c)
+![version](https://img.shields.io/badge/version-1.5.5-e2283c)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 엑스칼리버, 성배, 묠니르, 여의봉 같은 세계 곳곳의 전설이나 판타지 속에 등장하는 유물 300점을 고해상도 딥줌으로 확대해 보고, 사진의 부분마다 달린 해설을 읽는 온라인 전시실입니다. 큐레이터는 관리 화면에서 유물·해설·이미지 주석을 편집합니다.
@@ -92,8 +92,9 @@ pnpm dev           # 관리 화면 http://localhost:3000, 공개 사이트 http:
 - **로컬 실행:** `.env`·DB·비밀값 없이 바로 돕니다(개발 값은 커밋된 `.env.development`, DB는 PGlite 시드). 시드 유물 300점의 딥줌 타일, 전승 지도(정적 SVG), 사본은 저장소에 들어 있습니다.
 - **외부가 모두 끊겨도:** 빌드할 때도, 실행 중에도 localhost 밖으로 요청하지 않습니다. 글꼴은 Google Fonts의 같은 파일(woff2)을 저장소(`apps/<앱>/src/_app/fonts`)에 두고 자체 호스팅하므로 인터넷 없이 `pnpm build`·`pnpm dev`가 되고 화면도 같은 글꼴로 그립니다. `pnpm check offline`이 바깥 연결을 운영체제 수준에서 막고(macOS `sandbox-exec`, Linux 네트워크 네임스페이스) 두 앱을 빌드해 이를 확인합니다(CI의 `offline` 작업).
 - **관리 화면(공개 API)·DB(Neon)가 끊기면:** 공개 사이트가 저장해 둔 사본(`apps/web/src/shared/api/snapshot`)으로 목록·검색(이름·해설·주석, 주석에서 맞은 결과의 바로가기 포함)·상세·투어·영어판·RSS를 그대로 보여 주고 "저장해 둔 사본" 안내(`role="status"`)를 띄웁니다. 사본에 없는 유물은 빈 화면 대신 제목·안내와 사본 아카이브로 가는 링크를 보여 줍니다. 공개 사이트만 따로 띄워도(`pnpm --filter @rizer/web dev`) 유물 300점이 모두 보입니다.
+- **운영 DB(Neon)만 끊기면 관리 화면은:** 서버가 3초 안에 DB에 닿지 못하면 읽기 전용 데모 모드로 엽니다. 전시실 사본과 같은 시드 데이터(유물 300점·해설·주석)를 메모리 DB에 넣어 보여 주고, "데이터베이스에 연결할 수 없어 저장해 둔 사본을 읽기 전용으로 보여 줍니다" 안내(`role="status"`)를 띄웁니다. **게스트로 둘러보기**로 들어가 목록·상세·주석을 볼 수 있고, 저장·삭제 단추와 큐레이터 로그인은 꺼진 채 이유를 알립니다. 판정은 15초마다 다시 해 DB가 돌아오면 원래 화면으로 돌아가고, DB가 정상이면 동작은 그대로입니다.
 - **이미지 저장소(타일 서버·R2·Blob)가 끊기면:** 딥줌 뷰어는 미리보기 사진, 그것도 안 되면 흐린 저해상도 이미지(LQIP, 데이터 URI)를 한 장짜리 이미지로 열어 확대·주석·투어를 그대로 씁니다. 카드·첫 화면·관리 화면 목록 사진도 썸네일 → 미리보기 → LQIP 순서로 바꿔 그려 깨진 이미지가 남지 않습니다.
-- **검사:** `apps/web/e2e/offline.spec.ts`가 외부 요청을 모두 막은 상태, 관리 화면이 꺼진 상태, 이미지 저장소가 끊긴 상태에서 전시실 모든 화면(한국어·영어)과 관리 화면 게스트 화면이 내용과 함께 뜨는지, 외부 요청·깨진 사진·axe 위반이 없는지 봅니다.
+- **검사:** `apps/web/e2e/offline.spec.ts`가 외부 요청을 모두 막은 상태, 관리 화면이 꺼진 상태, 운영 DB가 끊긴 관리 화면(읽기 전용 데모 모드), 이미지 저장소가 끊긴 상태에서 전시실 모든 화면(한국어·영어)과 관리 화면 게스트 화면이 내용과 함께 뜨는지, 외부 요청·깨진 사진·axe 위반이 없는지 봅니다.
 
 ### 품질 검사
 

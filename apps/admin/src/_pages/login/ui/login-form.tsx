@@ -16,15 +16,18 @@ const subscribeNothing = () => () => {};
 /**
  * 이메일·비밀번호 로그인. 성공하면 원래 가려던 화면(callbackUrl)으로 간다.
  * guest가 있으면 "게스트로 둘러보기" 버튼으로 공개된 게스트 계정에 바로 로그인한다(포트폴리오 방문자용).
+ * offline(운영 DB가 끊긴 데모 모드)이면 큐레이터 로그인을 끄고 이유를 알린다. 데모 DB에는 게스트 계정만 있다.
  */
 export function LoginForm({
   callbackUrl,
   initialError,
   guest,
+  offline = false,
 }: {
   callbackUrl: string;
   initialError?: string;
   guest?: { email: string; password: string };
+  offline?: boolean;
 }) {
   const router = useRouter();
   const [error, setError] = useState(initialError);
@@ -71,10 +74,15 @@ export function LoginForm({
           <FieldLabel htmlFor="login-password">비밀번호</FieldLabel>
           <Input id="login-password" name="password" type="password" autoComplete="current-password" required />
         </Field>
-        <Button type="submit" disabled={pending || !hydrated}>
+        <Button type="submit" disabled={pending || !hydrated || offline} aria-describedby={offline ? "login-offline-reason" : undefined}>
           {pending ? <Loader2 className="animate-spin" aria-hidden /> : <LogIn aria-hidden />}
           로그인
         </Button>
+        {offline && (
+          <p id="login-offline-reason" className="text-sm text-black/70">
+            데이터베이스에 연결할 수 없어 큐레이터 로그인은 잠시 쓸 수 없습니다. 게스트로 둘러보세요.
+          </p>
+        )}
         {guest && (
           <>
             <FieldSeparator>또는</FieldSeparator>

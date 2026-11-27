@@ -1,12 +1,14 @@
 import "server-only";
 
 import { hash } from "bcryptjs";
+import postgres from "postgres";
 
 import { getStorage } from "@/server/storage";
 import { SEED_MANIFEST_KEY, type SeedImageManifest } from "@/entities/artifact";
 
 import bundledSeedImages from "./seed-images.json";
 
+import { createDbModeCache, DB_PROBE_TIMEOUT_MS, type DbMode } from "./health";
 import { type Database, openPglite, openPostgres } from "./index";
 import {
   DEV_CURATOR_PASSWORD,
@@ -25,13 +27,73 @@ import {
  * - 시드 이미지(pnpm seed:images가 만든 manifest)가 있으면 이미지가 빈 시드 유물에 붙인다.
  * 개발 서버 HMR로 모듈이 다시 로드돼도 연결을 유지하도록 globalThis에 보관한다.
  */
-const globalForDb = globalThis as { dbPromise?: Promise<Database> };
+const globalForDb = globalThis as {
+  dbPromise?: Promise<Database>;
+  demoDbPromise?: Promise<Database>;
+  dbMode?: () => Promise<DbMode>;
+  probeClient?: postgres.Sql;
+};
 
 export function getDb(): Promise<Database> {
   return (globalForDb.dbPromise ??= open().catch((error) => {
     globalForDb.dbPromise = undefined;
     throw error;
   }));
+}
+
+/**
+ * 관리 화면이 운영 DB(DATABASE_URL)에 닿는지. 닿지 못하면 "demo"(읽기 전용 데모 모드).
+ * - 짧은 시간(DB_PROBE_TIMEOUT_MS) 안에 `select 1`이 돌아오지 않으면 demo로 보고, 잠시(DB_MODE_TTL_MS) 기억한다.
+ *   지나면 다시 확인하므로 DB가 돌아오면 원래 화면으로 돌아간다.
+ * - 확인은 연결 하나짜리 가벼운 클라이언트로 한다. 닿으면 지금처럼 getDb()를 쓰므로 정상일 때 동작은 그대로다.
+ * - PGlite(DATABASE_URL 없음)는 같은 프로세스 안의 DB라 끊기지 않으므로 늘 live.
+ */
+export function getDbMode(): Promise<DbMode> {
+  const url = process.env.DATABASE_URL;
+  if (!url) return Promise.resolve("live");
+  globalForDb.dbMode ??= createDbModeCache(async () => {
+    const client = (globalForDb.probeClient ??= postgres(url, {
+      max: 1,
+      prepare: false,
+      connect_timeout: DB_PROBE_TIMEOUT_MS / 1000,
+      idle_timeout: 30,
+      onnotice: () => {},
+    }));
+    try {
+      await client`select 1`;
+      return true;
+    } catch (error) {
+      console.warn("[db] 운영 DB에 닿지 못해 관리 화면을 읽기 전용 데모 모드로 엽니다:", error instanceof Error ? error.message : error);
+      return false;
+    }
+  });
+  return globalForDb.dbMode();
+}
+
+/**
+ * 관리 화면(로그인·목록·상세·주석 보기)이 읽는 DB. 운영 DB에 닿지 못하면 읽기 전용 데모 DB를 준다.
+ * 공개 API는 이 함수를 쓰지 않는다(끊기면 지금처럼 실패하고, 공개 사이트가 자기 사본으로 대신한다).
+ */
+export async function getConsoleDb(): Promise<Database> {
+  return (await getDbMode()) === "live" ? getDb() : getDemoDb();
+}
+
+/**
+ * 읽기 전용 데모 DB: 메모리 PGlite에 시드(유물 300점·해설·주석, 게스트 계정)를 넣는다.
+ * 공개 사이트의 사본(archive-snapshot.json)도 같은 시드에서 만들므로 같은 데이터다(seed.test.ts가 확인).
+ * 큐레이터 계정은 넣지 않는다(게스트만 입장, 저장·삭제는 막힘).
+ */
+function getDemoDb(): Promise<Database> {
+  return (globalForDb.demoDbPromise ??= openDemo().catch((error) => {
+    globalForDb.demoDbPromise = undefined;
+    throw error;
+  }));
+}
+
+async function openDemo() {
+  const db = await openPglite("memory://");
+  await insertSeedData(db, { guest: await hash(GUEST_PASSWORD, 10) }, await readManifest());
+  return db;
 }
 
 /**

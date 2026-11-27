@@ -60,6 +60,7 @@ export function AnnotationEditor({
   initial,
   version,
   readOnly,
+  disabledReason,
 }: {
   artifactId: string;
   image: DeepZoomImage;
@@ -68,7 +69,10 @@ export function AnnotationEditor({
   /** 편집기가 읽은 주석 목록의 버전(낙관적 잠금 기준) */
   version: number;
   readOnly: boolean;
+  /** 저장을 끈 이유(운영 DB가 끊긴 데모 모드). 있으면 꺼진 저장 단추와 이 문구를 보여 준다. */
+  disabledReason?: string;
 }) {
+  const reasonId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<OpenSeadragon.Viewer | null>(null);
   const annoRef = useRef<OpenSeadragonAnnotator | null>(null);
@@ -395,7 +399,18 @@ export function AnnotationEditor({
               {dirty ? "저장" : "저장됨"}
             </Button>
           )}
+          {disabledReason && (
+            <Button type="button" disabled aria-describedby={reasonId}>
+              <Save aria-hidden />
+              저장
+            </Button>
+          )}
         </div>
+        {disabledReason && (
+          <p id={reasonId} className="text-sm text-black/70">
+            {disabledReason}
+          </p>
+        )}
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" size="sm" onClick={exportJson} disabled={items.length === 0}>
             <Download aria-hidden />

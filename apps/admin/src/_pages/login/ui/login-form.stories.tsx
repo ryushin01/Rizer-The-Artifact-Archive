@@ -37,3 +37,15 @@ export const Guest: StoryObj<typeof meta> = {
     await expect(mocked(signIn)).toHaveBeenCalledWith("credentials", { email: "guest@rizer.dev", password: "guest1234", redirect: false });
   },
 };
+
+/** 운영 DB가 끊긴 데모 모드: 큐레이터 로그인은 꺼지고 이유를 알리며, 게스트 입장은 된다. */
+export const Offline: StoryObj<typeof meta> = {
+  args: { offline: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const login = canvas.getByRole("button", { name: "로그인" });
+    await expect(login).toBeDisabled();
+    await expect(login).toHaveAccessibleDescription(/큐레이터 로그인은 잠시 쓸 수 없습니다/);
+    await expect(canvas.getByRole("button", { name: "게스트로 둘러보기" })).toBeEnabled();
+  },
+};

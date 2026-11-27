@@ -5,8 +5,9 @@ import { safeLocalPath } from "@rizer/domain";
 import { Card, CardContent } from "@rizer/ui/components/card";
 
 import { GUEST_PASSWORD, SEED_USERS } from "@/db/seed";
+import { getDbMode } from "@/db/server";
 import { BrandLogo } from "@/shared/ui/brand-logo";
-import { MenuBar } from "@/widgets/app-shell";
+import { MenuBar, ReadOnlyBanner } from "@/widgets/app-shell";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "로그인" };
@@ -17,7 +18,7 @@ const ERRORS: Record<string, string> = {
 };
 
 async function Form({ searchParams }: { searchParams: PageProps<"/login">["searchParams"] }) {
-  const params = await searchParams;
+  const [params, mode] = await Promise.all([searchParams, getDbMode()]);
   const error = typeof params.error === "string" ? (ERRORS[params.error] ?? "로그인하지 못했습니다.") : undefined;
   return (
     <LoginForm
@@ -25,8 +26,14 @@ async function Form({ searchParams }: { searchParams: PageProps<"/login">["searc
       callbackUrl={safeLocalPath(params.callbackUrl)}
       initialError={error}
       guest={{ email: SEED_USERS.guest.email, password: GUEST_PASSWORD }}
+      offline={mode === "demo"}
     />
   );
+}
+
+/** 운영 DB가 끊겨 읽기 전용 데모 모드면 로그인 전에도 알린다. */
+async function OfflineNotice() {
+  return (await getDbMode()) === "demo" ? <ReadOnlyBanner offline /> : null;
 }
 
 export function LoginPage({ searchParams }: PageProps<"/login">) {
@@ -47,6 +54,11 @@ export function LoginPage({ searchParams }: PageProps<"/login">) {
           <p className="max-w-md text-base leading-relaxed text-black/60">
             전설 유물 아카이브의 유물·해설·주석을 관리합니다. 둘러보기만 하려면 게스트로 들어오세요.
           </p>
+        </div>
+        <div className="w-full max-w-xl empty:hidden">
+          <Suspense fallback={null}>
+            <OfflineNotice />
+          </Suspense>
         </div>
         <Card className="w-full max-w-sm">
           <CardContent>

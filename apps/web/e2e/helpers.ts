@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
-import { ADMIN_URL, CURATOR } from "./env";
+import { ADMIN_URL, CURATOR, DB_DOWN_ADMIN_URL } from "./env";
 
 /** 입장 화면을 건너뛴다(같은 탭에서 이미 지나간 것처럼). */
 export async function skipGate(page: Page) {
@@ -22,7 +22,8 @@ export async function expectNoA11yViolations(page: Page) {
   });
   const axe = new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]);
   // 관리 화면 개편은 레퍼런스 색을 그대로 쓰라는 사용자 지시로 글자 대비 규칙만 끈다(1.4.0). 다른 규칙은 그대로 검사한다.
-  if (page.url().startsWith(ADMIN_URL)) axe.disableRules(["color-contrast"]);
+  // 운영 DB가 끊긴 관리 화면(DB_DOWN_ADMIN_URL)도 같은 관리 화면 빌드다.
+  if ([ADMIN_URL, DB_DOWN_ADMIN_URL].some((url) => page.url().startsWith(url))) axe.disableRules(["color-contrast"]);
   const result = await axe.analyze();
   expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 }
