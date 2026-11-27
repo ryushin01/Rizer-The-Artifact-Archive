@@ -146,6 +146,21 @@ jobs:
       - if: steps.cache.outputs.cache-hit != 'true'
         run: pnpm check seed
 
+  # 인터넷 없이 빌드되는지: 새 네트워크 네임스페이스(바깥 인터페이스 없음)에서 두 앱을 다시 빌드한다(scripts/offline-build.mts).
+  # Ubuntu 24.04는 권한 없는 사용자 네임스페이스를 AppArmor로 막으므로 이 작업에서만 푼다.
+  offline:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          turbo-key: offline
+      - run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: pnpm check offline
+
   # 두 앱 프로덕션 빌드(E2E 값). 결과는 Turborepo 캐시(turbo-…-build-커밋)로 뒤 작업에 넘긴다.
   build:
     needs: changes
@@ -279,7 +294,7 @@ jobs:
   # 필수 검사(main 보호 규칙의 check). 앞 작업이 모두 통과(또는 문서만 바뀌어 건너뜀)해야 통과한다.
   check:
     if: always()
-    needs: [changes, static, unit, storybook, seed, build, e2e, perf, visual]
+    needs: [changes, static, unit, storybook, seed, offline, build, e2e, perf, visual]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

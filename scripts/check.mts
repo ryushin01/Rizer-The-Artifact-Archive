@@ -1,6 +1,6 @@
 // CI(.github/workflows/ci.yml)와 같은 검사를 로컬에서 한 번에 돌린다. CI도 작업마다 이 스크립트의 단계를 부른다.
 //
-//   pnpm check                      모든 단계를 차례로(static → unit → storybook → seed → build → e2e → perf → visual)
+//   pnpm check                      모든 단계를 차례로(static → unit → storybook → seed → offline → build → e2e → perf → visual)
 //   pnpm check static unit          고른 단계만
 //
 //   CHECK_AFFECTED=1   static·unit·storybook을 바뀐 패키지만 돌린다(Turborepo --affected, CI의 PR)
@@ -35,6 +35,9 @@ const STAGES: Record<string, Step[]> = {
   storybook: [{ name: "스토리 테스트", command: ["pnpm", "exec", "turbo", "run", "test:storybook", ...affected] }],
   // E2E용 딥줌 이미지: 네트워크 없이 무늬 이미지를 만들어 타일로 자른다. 이미 만든 유물은 건너뛴다(CI는 결과를 캐시).
   seed: [{ name: "합성 시드 이미지", command: ["pnpm", "--filter", "@rizer/admin", "seed:images", "--synthetic", "--missing"], e2eEnv: true }],
+  // 인터넷 없이 빌드되는지: 바깥 연결을 운영체제 수준에서 막고 다시 빌드한다(scripts/offline-build.mts).
+  // 결과가 Turborepo 캐시에 남아 바로 뒤 build 단계는 그것을 그대로 쓴다.
+  offline: [{ name: "오프라인 빌드", command: ["node", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/offline-build.mts"], e2eEnv: true }],
   build: [{ name: "빌드", command: ["pnpm", "exec", "turbo", "run", "build"], e2eEnv: true }],
   e2e: [{ name: "E2E", command: ["pnpm", "--filter", "@rizer/web", "e2e", ...shard], e2eEnv: true }],
   perf: [

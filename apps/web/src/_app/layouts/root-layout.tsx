@@ -1,12 +1,6 @@
 import type { Locale } from "@rizer/domain";
 import type { Metadata, Viewport } from "next";
-import {
-  Cormorant_Garamond,
-  Nanum_Gothic_Coding,
-  Nanum_Myeongjo,
-  Song_Myung,
-  UnifrakturCook,
-} from "next/font/google";
+import localFont from "next/font/local";
 import { type ReactNode, Suspense } from "react";
 
 import { siteUrl } from "@/shared/config";
@@ -19,33 +13,29 @@ import { StyledRegistry } from "../styles/style-registry";
 import { ClientChrome } from "./client-chrome";
 import { SkipLink } from "./skip-link";
 
+import "../styles/fonts.css";
+
 // 유물 이름은 중세 필사본 같은 블랙레터(영문)와 붓맛이 있는 송명(한글), 해설은 나눔명조, 소장 번호는 나눔고딕코딩.
-// 한글 글꼴은 글자 묶음별 조각 파일이라 미리 받지 않고(preload: false) 화면에 쓰인 조각만 받는다(자체 호스팅).
-const display = UnifrakturCook({
-  subsets: ["latin"],
-  variable: "--font-display-en",
+// 영어판 해설의 영문은 박물관 도록 같은 Cormorant Garamond(한글은 그대로 나눔명조로 이어진다).
+// 글꼴은 모두 저장소(../fonts, Google Fonts의 같은 파일, SIL OFL 1.1)에서 읽어 함께 내보내므로 빌드할 때도, 방문할 때도 바깥에 요청하지 않는다.
+// - 한글 글꼴과 Cormorant Garamond는 글자 묶음별 조각 파일(unicode-range)이라 미리 받지 않고 화면에 쓰인 조각만 받는다:
+//   ../styles/fonts.css(scripts/fonts.mts가 만듦). 글꼴 변수는 html의 rizer-fonts·rizer-fonts-en(영어판만) 클래스가 넣는다.
+// - 첫 화면 제목의 블랙레터 라틴 조각 하나만 next/font/local로 미리 받는다(값은 글자 그대로 써야 한다).
+const display = localFont({
+  src: "../fonts/unifrakturcook/unifrakturcook-700-latin.woff2",
   weight: "700",
-});
-const displayKo = Song_Myung({ variable: "--font-display-ko", weight: "400" });
-const body = Nanum_Myeongjo({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["400", "700", "800"],
-  preload: false,
-});
-// 영어판 해설의 영문은 박물관 도록 같은 Cormorant Garamond. 한글은 그대로 나눔명조로 이어진다.
-// 변수는 영어판 html에만 붙이므로 한국어판에서는 이 글꼴을 받지 않는다.
-const bodyEn = Cormorant_Garamond({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-body-en",
-  weight: ["400", "700"],
-  preload: false,
-});
-const mono = Nanum_Gothic_Coding({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "700"],
-  preload: false,
+  // 대체 글꼴 지표와 글꼴 변수(--font-display-en)는 fonts.css가 예전 next/font/google 값 그대로 넣는다.
+  // 이 변수는 쓰지 않지만 html에 클래스를 붙여 next/font가 이 글꼴을 미리 받게 한다.
+  variable: "--font-display-en-file",
+  adjustFontFallback: false,
+  declarations: [
+    { prop: "font-family", value: "UnifrakturCook" },
+    {
+      prop: "unicode-range",
+      value:
+        "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",
+    },
+  ],
 });
 
 function metadataOf(locale: Locale): Metadata {
@@ -91,7 +81,7 @@ export function RootLayout({
   return (
     <html
       lang={locale}
-      className={`${display.variable} ${displayKo.variable} ${body.variable} ${mono.variable}${locale === "en" ? ` ${bodyEn.variable}` : ""}`}
+      className={`${display.variable} rizer-fonts${locale === "en" ? " rizer-fonts-en" : ""}`}
       suppressHydrationWarning
     >
       <head>

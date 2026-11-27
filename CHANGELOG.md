@@ -1,5 +1,25 @@
 # 변경 기록
 
+## 1.5.4 — 2026-11-27
+
+인터넷 없이 빌드되게 했습니다. 빌드할 때마다 Google Fonts에서 글꼴을 받던 `next/font/google` 대신, 같은 글꼴 파일을 저장소에 두고 읽어 네트워크가 막혀도 `pnpm build`가 됩니다. 화면에 보이는 글꼴·굵기·`font-display`·한글 조각·대체 글꼴(CLS)·파일 크기는 그대로입니다.
+
+### 글꼴
+
+- 글꼴 파일(woff2)과 라이선스(`OFL.txt`, SIL OFL 1.1)를 `apps/<앱>/src/_app/fonts/`에 둡니다. `scripts/fonts.mts --download`가 next/font/google과 같은 요청으로 받아 `styles/fonts.css`를 만들므로, 1.5.3 빌드가 받던 파일과 바이트까지 같습니다
+- 전시실: 송명·나눔명조(400·700·800)·나눔고딕코딩(400·700)·Cormorant Garamond(400·700)는 `fonts.css`로, 제목의 UnifrakturCook 라틴 조각은 `next/font/local`로 미리 받습니다
+- 관리 화면: Bricolage Grotesque·Geist Mono의 라틴 조각은 `next/font/local`로 미리 받고, 나머지 조각(라틴 확장·베트남어·키릴 등)은 `fonts.css`로 같은 글꼴 이름에 이어 붙입니다
+- 예전과 같음: 글꼴 이름, `@font-face` 수(송명 89, 나눔명조 92×3, 나눔고딕코딩 93×2, Cormorant 5×2)와 unicode-range, `font-display: swap`, 미리 받는 파일(전시실 1개·관리 화면 2개), 대체 글꼴 지표(`… Fallback`)
+- 바꾸기 전후 시각 회귀 화면(주요 화면 데스크톱·모바일 14장, Storybook 스토리 20장)을 찍어 비교해 34장 모두 픽셀까지 같았습니다. CSS는 91.66 → 85.35 kB(gzip, 예산 96 kB), JS는 그대로입니다
+- Fontsource 패키지는 쓰지 않았습니다: 같은 글꼴이지만 한글 조각이 40~65% 커서 CI Lighthouse 첫 화면 성능이 0.89로 기준(0.9) 아래로 떨어졌습니다
+- Storybook CSP에서 Google 글꼴 서버(`fonts.googleapis.com`·`fonts.gstatic.com`) 허용을 뺐습니다
+
+### 검사
+
+- `pnpm check offline`(`scripts/offline-build.mts`): 바깥 연결을 운영체제 수준에서 막고(macOS `sandbox-exec`, Linux 네트워크 네임스페이스) 실제로 막혔는지 먼저 확인한 뒤 두 앱을 다시 빌드합니다. 고치기 전에는 Storybook 빌드가 ``Failed to fetch `Song Myung` from Google Fonts``로 실패했습니다
+- CI에 `offline` 작업을 더했습니다(필수 검사 `check`가 기다림)
+- 글꼴 CSS가 저장소 안 파일만 가리키는지, 글꼴·조각 수·대체 글꼴·라이선스가 빠짐없는지 단위 테스트(`fonts.test.ts`)로 봅니다
+
 ## 1.5.3 — 2026-11-27
 
 검사를 늘리고 CI를 빠르게 했습니다. `pnpm check` 하나로 CI와 같은 검사를 로컬에서 돌리고, CI도 작업마다 그 단계를 부릅니다. 화면과 데이터는 그대로입니다(아래 수정 하나 제외). 유료 도구는 쓰지 않습니다.
