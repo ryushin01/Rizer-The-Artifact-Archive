@@ -1,11 +1,24 @@
-# 완료 기준(타입 검사·린트·단위 테스트·스토리 테스트·빌드·E2E)을 푸시·PR마다 실행한다.
+# 완료 기준을 푸시·PR마다 실행한다. 검사 내용은 pnpm check(scripts/check.mts)와 같고, 작업마다 그 단계를 부른다.
+# 로컬에서 같은 검사: pnpm check (단계만: pnpm check static unit …)
+#
+# 빌드 시간: 작업을 나눠 함께 돌리고(정적 검사·단위·스토리·시드·빌드 → E2E 2개·성능·시각 회귀),
+# pnpm·Turborepo(.turbo)·Next(.next/cache)·Playwright 브라우저·합성 시드 이미지를 캐시한다. 토큰이 필요한 원격 캐시는 쓰지 않는다.
+# 빌드 결과는 build 작업이 Turborepo 캐시로 남기고, E2E·성능·시각 회귀 작업은 같은 커밋의 그 캐시를 받아 다시 빌드하지 않는다.
 name: CI
 
 on:
   push:
     branches: [main]
   pull_request:
+  # 손으로 돌리기. update-visual을 켜면 시각 회귀 기준 이미지를 새로 찍어 visual-baseline 결과물로 올린다(받아서 커밋).
+  workflow_dispatch:
+    inputs:
+      update-visual:
+        description: 시각 회귀 기준 이미지 새로 찍기
+        type: boolean
+        default: false
 
+# 같은 브랜치에 새로 푸시하면 이전 실행을 취소한다.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -13,78 +26,268 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  TURBO_CACHE_DIR: .turbo/cache
+  TURBO_TELEMETRY_DISABLED: "1"
+  NEXT_TELEMETRY_DISABLED: "1"
+
 jobs:
-  check:
+  # 문서만 바꾼 PR은 무거운 검사를 건너뛴다(main 푸시는 늘 모두 돈다). 필수 검사(check)는 맨 아래 작업이 지킨다.
+  changes:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    # E2E 포트·값(apps/web/e2e/env.ts와 같다). 공개 사이트는 NEXT_PUBLIC_ 값을 빌드 때 넣으므로 빌드 단계부터 쓴다.
-    env:
-      PGLITE_DATA_DIR: "memory://"
-      SEED_DEMO: "1"
-      CURATOR_PASSWORD: e2e-curator-pass
-      NEXTAUTH_URL: http://localhost:3180
-      NEXTAUTH_SECRET: e2e-only-secret
-      WEB_URL: http://localhost:3181
-      WEB_REVALIDATE_URL: http://localhost:3181/api/revalidate
-      REVALIDATE_SECRET: e2e-revalidate-secret
-      ARCHIVE_API_URL: http://localhost:3180
-      NEXT_PUBLIC_ARCHIVE_API_URL: http://localhost:3180
-      SITE_URL: http://localhost:3181
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+      seed-key: ${{ steps.seed.outputs.key }}
     steps:
       - uses: actions/checkout@v7
-
-      # pnpm 버전은 package.json의 packageManager를 따른다.
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
         with:
-          node-version-file: .node-version
-          cache: pnpm
+          fetch-depth: 0
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          files=$(git diff --name-only "origin/$BASE...HEAD")
+          echo "$files"
+          # docs/와 Markdown(변경 기록 제외: 피드 사본과 단위 테스트가 읽음)만 바뀌었으면 건너뛴다.
+          if echo "$files" | grep -vE '^docs/|\.md$' | grep -q . || echo "$files" | grep -q '^CHANGELOG\.md$'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+      # 합성 시드 이미지 캐시 이름: 시드 목록·타일 코드·E2E 주소가 그대로면 같다.
+      - id: seed
+        env:
+          HASH: ${{ hashFiles('packages/domain/src/seed/**', 'apps/admin/scripts/seed-images.mts', 'apps/admin/src/server/images/**', 'packages/tiles/src/**', 'packages/storage/src/**', 'apps/web/e2e/env.ts') }}
+        run: echo "key=seed-synthetic-$HASH" >> "$GITHUB_OUTPUT"
 
-      - run: pnpm install --frozen-lockfile
+  # 의존성 취약점·타입 검사·린트. PR은 바뀐 패키지만(Turborepo --affected).
+  static:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          turbo-key: static
+      - run: pnpm check static
+        env:
+          CHECK_AFFECTED: ${{ github.event_name == 'pull_request' && '1' || '0' }}
 
-      # 운영 의존성의 높음 이상 취약점만 막는다. 개발 도구는 Dependabot으로 관리한다.
-      - run: pnpm audit --prod --audit-level high
-
-      - run: pnpm typecheck
-      - run: pnpm lint
-      - run: pnpm test:coverage
-
-      - name: 테스트 커버리지 보관
-        if: always()
+  # 단위 테스트와 커버리지(기준 미달이면 실패). 커버리지 표는 작업 요약에 쓴다.
+  unit:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          turbo-key: unit
+      - run: pnpm check unit
+        env:
+          CHECK_AFFECTED: ${{ github.event_name == 'pull_request' && '1' || '0' }}
+      - name: 커버리지 보관(실패 때만)
+        if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: |
-            apps/*/coverage/lcov.info
-            packages/*/coverage/lcov.info
+            apps/*/coverage/
+            packages/*/coverage/
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Playwright 브라우저 설치
-        run: pnpm --filter @rizer/web exec playwright install --with-deps chromium
+  # 두 앱의 모든 스토리를 Chromium에서 그리고 axe 접근성 검사(위반이면 실패).
+  storybook:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          turbo-key: storybook
+      - uses: ./.github/actions/playwright
+      - run: pnpm check storybook
+        env:
+          CHECK_AFFECTED: ${{ github.event_name == 'pull_request' && '1' || '0' }}
 
-      # 모든 스토리를 Chromium에서 그리고 접근성(axe)을 검사한다.
-      - run: pnpm test:storybook
+  # E2E용 합성 딥줌 이미지. 시드·타일 코드가 그대로면 캐시가 있어 다시 만들지 않는다(만들면 약 7분).
+  seed:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - id: cache
+        uses: actions/cache@v6
+        with:
+          path: apps/admin/.data/storage
+          key: ${{ needs.changes.outputs.seed-key }}
+          lookup-only: true
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: ./.github/actions/setup
+        with:
+          turbo-key: seed
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: pnpm check seed
 
-      # E2E용 딥줌 이미지: 네트워크 없이 무늬 이미지를 만들어 타일로 자른다.
-      - run: pnpm --filter @rizer/admin seed:images --synthetic
+  # 두 앱 프로덕션 빌드(E2E 값). 결과는 Turborepo 캐시(turbo-…-build-커밋)로 뒤 작업에 넘긴다.
+  build:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          turbo-key: build
+      # Next 컴파일 캐시(Turbopack·SWC). 데이터 캐시는 들어 있지 않다.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            apps/web/.next/cache
+            apps/admin/.next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+      - run: pnpm check build
 
-      - run: pnpm build
-      - run: pnpm e2e
-
-      # 공개 사이트의 번들 크기와 Lighthouse 점수. Lighthouse는 E2E처럼 어드민과 공개 사이트를 함께 띄운다.
-      - run: pnpm --filter @rizer/web size
-      - run: pnpm --filter @rizer/web lhci
-
-      - name: E2E 실패 기록 보관
+  # E2E를 둘로 나눠 함께 돌린다. build는 같은 커밋의 Turborepo 캐시에서 바로 나온다.
+  e2e:
+    needs: [changes, build, seed]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          turbo-key: build
+      - uses: ./.github/actions/playwright
+      - uses: actions/cache/restore@v6
+        with:
+          path: apps/admin/.data/storage
+          key: ${{ needs.changes.outputs.seed-key }}
+          fail-on-cache-miss: true
+      - run: pnpm check build e2e
+        env:
+          E2E_SHARD: ${{ matrix.shard }}/2
+      - name: E2E 보고서 보관(실패 때만)
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: reports
+          name: e2e-report-${{ matrix.shard }}
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # 번들 크기(size-limit), 무거운 화면의 Web Vitals, Lighthouse CI. 기준은 .size-limit.json·lighthouserc.json.
+  perf:
+    needs: [changes, build, seed]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          turbo-key: build
+      - uses: ./.github/actions/playwright
+      - uses: actions/cache/restore@v6
+        with:
+          path: apps/admin/.data/storage
+          key: ${{ needs.changes.outputs.seed-key }}
+          fail-on-cache-miss: true
+      - run: pnpm check build perf
+      - name: 성능 보고서 보관(실패 때만)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: perf-report
           # .lighthouseci는 숨김 폴더라 따로 켜야 올라간다.
           include-hidden-files: true
           path: |
-            apps/web/test-results/
             apps/web/.lighthouseci/
+            apps/web/playwright-report/
+            apps/web/test-results/
+          if-no-files-found: ignore
           retention-days: 7
+
+  # 시각 회귀: 기준 이미지와 같은 Linux 환경(Playwright 공식 Docker 이미지)에서 찍어 비교한다.
+  visual:
+    needs: [changes, build, seed]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --ipc=host
+    steps:
+      # 캐시 압축(zstd)이 러너와 같아야 앞 작업의 캐시를 받는다. git은 체크아웃과 Turborepo 해시에 쓴다.
+      - run: apt-get update && apt-get install -y --no-install-recommends git zstd
+      - uses: actions/checkout@v7
+      # 컨테이너 안에서는 작업 폴더 소유자가 달라 git이 거절한다(Turborepo가 파일 해시를 git으로 낸다).
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - uses: ./.github/actions/setup
+        with:
+          turbo-key: build
+      - uses: actions/cache/restore@v6
+        with:
+          path: apps/admin/.data/storage
+          key: ${{ needs.changes.outputs.seed-key }}
+          fail-on-cache-miss: true
+      - run: pnpm check build visual
+        env:
+          VISUAL_UPDATE: ${{ inputs.update-visual && '1' || '0' }}
+      - name: 새로 찍은 기준 이미지 보관
+        if: inputs.update-visual
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-baseline
+          path: apps/web/e2e/__screenshots__/
+          retention-days: 7
+      - name: 시각 회귀 차이·새 기준 보관(실패 때만)
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-diff
+          path: |
+            apps/web/test-results/
+            apps/web/playwright-report/
+            apps/web/e2e/__screenshots__/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # 필수 검사(main 보호 규칙의 check). 앞 작업이 모두 통과(또는 문서만 바뀌어 건너뜀)해야 통과한다.
+  check:
+    if: always()
+    needs: [changes, static, unit, storybook, seed, build, e2e, perf, visual]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "$RESULTS"
+          if echo "$RESULTS" | grep -qE '"result": "(failure|cancelled)"'; then
+            echo "실패하거나 취소된 작업이 있습니다."
+            exit 1
+          fi

@@ -8,7 +8,7 @@ export default defineConfig({
   test: {
     coverage: {
       provider: "v8",
-      reporter: ["text-summary", "lcov"],
+      reporter: ["text-summary", "lcov", "json-summary"],
       include: ["src/**/*.{ts,tsx}"],
       exclude: [
         "src/**/*.test.{ts,tsx}",
@@ -17,7 +17,18 @@ export default defineConfig({
         "src/app/**",
         "src/db/migrations/**",
         "src/**/index.ts",
+        // 스토리·테스트용 고정 데이터(fixtures)는 로직이 아니라 뺀다.
+        "src/**/model/fixtures.ts",
       ],
+      thresholds: {
+        // 전체: 1.5.3 때의 값(내림). 이보다 내려가면 실패한다. 화면 컴포넌트는 스토리 테스트·E2E가 맡는다.
+        statements: 56,
+        branches: 53,
+        functions: 51,
+        lines: 56,
+        // 로직 계층(공용 도구·상태·API·서버 액션)은 80% 아래로 내려가면 실패한다.
+        "src/{shared/lib,**/model,**/api}/**": { lines: 80, statements: 80, branches: 80, functions: 80 },
+      },
     },
     projects: [
       // 단위 테스트: 저장소(PGlite)·서버 액션 도우미·작은 컴포넌트 (pnpm test)

@@ -1,6 +1,6 @@
 {
   "name": "@rizer/web",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3001",
@@ -13,7 +13,9 @@
     "test:storybook": "vitest run --project storybook",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o public/storybook --quiet",
-    "e2e": "playwright test",
+    "e2e": "playwright test --project=chromium --project=mobile",
+    "e2e:vitals": "playwright test --project=vitals --workers=1",
+    "visual": "playwright test --project=visual-desktop --project=visual-mobile",
     "screenshots": "SCREENSHOTS=1 playwright test --project=screenshots",
     "size": "size-limit",
     "snapshot": "node scripts/export-snapshot.mts",

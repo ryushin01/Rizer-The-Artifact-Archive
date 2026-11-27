@@ -1,0 +1,20 @@
+# Playwright Chromium: 브라우저는 버전별로 캐시하고, 운영체제 의존 패키지만 매번 설치한다.
+name: Playwright 브라우저
+description: Chromium 캐시와 설치
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      run: echo "version=$(node -p 'require("./apps/web/node_modules/@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.version.outputs.version }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: pnpm --filter @rizer/web exec playwright install --with-deps chromium
+    - if: steps.cache.outputs.cache-hit == 'true'
+      shell: bash
+      run: pnpm --filter @rizer/web exec playwright install-deps chromium
