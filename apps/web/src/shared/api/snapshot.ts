@@ -73,7 +73,19 @@ export async function snapshotList(query: Partial<ArtifactQuery> = {}): Promise<
     .sort((a, b) => (q ? relevance(a.item, q) - relevance(b.item, q) : 0) || order(a.item, b.item) || a.index - b.index)
     .map(({ item }) => item);
   const offset = query.offset ?? 0;
-  return { items: query.limit ? sorted.slice(offset, offset + query.limit) : sorted.slice(offset), total: sorted.length };
+  const page = query.limit ? sorted.slice(offset, offset + query.limit) : sorted.slice(offset);
+  return { items: q ? page.map((item) => withMatchedNote(item, details.get(item.slug), q)) : page, total: sorted.length };
+}
+
+/**
+ * 관리 화면의 검색(withMatchedNotes)과 같이, 이름이 아니라 주석에서 맞은 유물에 그 주석(투어 번호·제목)을 붙인다.
+ * 카드가 그 주석으로 바로 연다(?note=N). 사본의 주석은 화면 순서(영어판은 번역)로 저장되어 있다.
+ */
+function withMatchedNote(item: ArtifactSummary, detail: SnapshotDetail | undefined, q: string): ArtifactSummary {
+  if (!detail || contains(item.title, q) || contains(item.titleOriginal, q)) return item;
+  const index = detail.annotations.findIndex((a) => contains(a.title, q) || contains(a.body, q));
+  const note = detail.annotations[index];
+  return note ? { ...item, matchedNote: { number: index + 1, title: note.title } } : item;
 }
 
 /** 사본에서 공개 유물 하나. 사본에 없으면 null. */

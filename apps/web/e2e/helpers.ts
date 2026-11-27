@@ -65,3 +65,45 @@ export async function createArtifact(page: Page, { slug, title }: { slug: string
   await page.getByRole("button", { name: "만들기" }).click();
   await expect(page.getByText("유물을 만들었습니다")).toBeVisible();
 }
+
+/** 딥줌 뷰어의 주석 번호 버튼이 20프레임 동안 조금도 움직이지 않을 때까지 기다린다(감속하는 끝부분까지). */
+export async function waitForMarkersToSettle(page: Page) {
+  // 번호가 하나도 없으면 아래 검사가 그냥 통과하므로 먼저 확인한다.
+  await expect(page.locator(".rz-marker").first()).toBeVisible();
+  await page.waitForFunction(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const read = () =>
+          [...document.querySelectorAll(".rz-marker")].map((m) => {
+            const r = m.getBoundingClientRect();
+            return `${r.x.toFixed(2)},${r.y.toFixed(2)}`;
+          }).join("|");
+        const start = read();
+        let frames = 0;
+        const check = () => {
+          if (read() !== start) return resolve(false);
+          if (++frames >= 20) return resolve(true);
+          requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      }),
+    undefined,
+    { polling: 100 },
+  );
+}
+
+/**
+ * 화면의 사진이 하나도 깨져 있지 않은지 본다. 받지 못한 사진은 미리보기 → LQIP(데이터 URI)로 바꿔 그리므로,
+ * 다 받은(complete) 사진은 모두 실제 크기가 있어야 한다. 바꿔 그리는 데 시간이 걸려 몇 번 다시 잰다.
+ */
+export async function expectNoBrokenImages(page: Page) {
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.images]
+          .filter((img) => img.getAttribute("src") && img.complete && img.naturalWidth === 0)
+          .map((img) => img.currentSrc || img.src),
+      ),
+    )
+    .toEqual([]);
+}

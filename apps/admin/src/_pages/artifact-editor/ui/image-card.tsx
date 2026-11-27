@@ -1,5 +1,7 @@
+"use client";
+
 /* eslint-disable @next/next/no-img-element -- 스토리지의 미리보기라 next/image 최적화를 거치지 않는다 */
-import type { Artifact } from "@rizer/domain";
+import { type Artifact, imageSources, recoverBrokenImage, showNextImage } from "@rizer/domain";
 import { MessageSquareText } from "lucide-react";
 import Link from "next/link";
 
@@ -29,7 +31,13 @@ export function ImageCard({ artifact, readOnly }: { artifact: Artifact; readOnly
         >
           {image ? (
             <img
+              key={`${image.thumbUrl ?? ""}|${image.previewUrl}`}
               src={image.thumbUrl ?? image.previewUrl}
+              // 타일을 내보내는 공개 사이트에 닿지 못하면 미리보기, 그다음 LQIP로 바꿔 그린다.
+              ref={(img) => {
+                if (img) recoverBrokenImage(img, imageSources(image, "thumb"));
+              }}
+              onError={(event) => showNextImage(event.currentTarget, imageSources(image, "thumb"))}
               alt={artifact.imageAlt}
               className="size-full object-contain"
               style={{ backgroundImage: `url(${image.lqip})`, backgroundSize: "cover" }}

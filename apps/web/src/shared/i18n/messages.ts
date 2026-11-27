@@ -159,6 +159,9 @@ const ko = {
     previewNote: "관리 화면에서 연 미리 보기입니다. 공개하지 않은 유물은 방문자에게 보이지 않습니다.",
     previewExit: "미리 보기 끝내기",
     offline: "아카이브에 잠시 연결할 수 없습니다. 잠시 후 새로고침해 주세요.",
+    offlineTitle: "이 유물을 지금은 불러올 수 없습니다",
+    offlineSnapshot: "관리 서버에 닿지 않는 동안에도 저장해 둔 사본으로 유물 300점을 둘러볼 수 있습니다.",
+    offlineArchive: "사본으로 아카이브 보기",
     preparing: "이미지를 준비하고 있습니다.",
     loading: "유물을 불러오는 중…",
     back: "아카이브",
@@ -192,6 +195,7 @@ const ko = {
     panUp: "위로 이동",
     panDown: "아래로 이동",
     panRight: "오른쪽으로 이동",
+    degraded: "고해상도 타일을 불러오지 못해 미리보기 사진으로 보여 드립니다. 확대·주석은 그대로 쓸 수 있습니다.",
   },
   tour: {
     label: "안내 투어",
@@ -379,6 +383,9 @@ const en: Messages = {
     previewExit: "End preview",
     offline:
       "The archive is temporarily unavailable. Please refresh in a moment.",
+    offlineTitle: "This artifact can't be loaded right now",
+    offlineSnapshot: "While the admin server is unreachable, you can still browse all 300 artifacts from the saved copy.",
+    offlineArchive: "Browse the archive from the saved copy",
     preparing: "The image is being prepared.",
     loading: "Loading artifact…",
     back: "Archive",
@@ -412,6 +419,7 @@ const en: Messages = {
     panUp: "Move up",
     panDown: "Move down",
     panRight: "Move right",
+    degraded: "The high-resolution tiles could not be loaded, so a preview photograph is shown. Zoom and notes still work.",
   },
   tour: {
     label: "Guided tour",

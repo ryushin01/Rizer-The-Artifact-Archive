@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { imageSources } from "@rizer/domain";
 import { expect, within } from "storybook/test";
 
 import { makeSummaryFixture } from "../model/fixtures";
@@ -8,7 +9,7 @@ const image = makeSummaryFixture(0).image!;
 const meta = {
   title: "Entities/Artifact/ArtifactThumb",
   component: ArtifactThumb,
-  args: { src: image.thumbUrl, alt: "", color: image.dominantColor },
+  args: { sources: imageSources(image, "thumb"), alt: "", color: image.dominantColor },
 } satisfies Meta<typeof ArtifactThumb>;
 export default meta;
 
@@ -17,7 +18,7 @@ export const WithImage: StoryObj<typeof meta> = {};
 
 /** 이미지가 없으면 화면 낭독기에 "이미지 없음"을 알린다. */
 export const WithoutImage: StoryObj<typeof meta> = {
-  args: { src: undefined },
+  args: { sources: undefined },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByText("이미지 없음")).toBeInTheDocument();
   },

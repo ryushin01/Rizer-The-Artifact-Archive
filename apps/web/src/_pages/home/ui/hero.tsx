@@ -1,6 +1,6 @@
 "use client";
 
-import type { ArtifactSummary } from "@rizer/domain";
+import { type ArtifactSummary, imageSources, recoverBrokenImage, showNextImage } from "@rizer/domain";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import styled, { css, keyframes } from "styled-components";
@@ -48,8 +48,17 @@ export function Hero({ featured }: { featured: ArtifactSummary[] }) {
         {slides.map((a, i) => (
           <Slide key={a.id} $active={i === index} $reduced={reduced} style={{ backgroundColor: a.image!.dominantColor }}>
             {i < mounted && (
+              // 이미지 저장소에 닿지 못하면 흐린 저해상도 이미지(LQIP)로 바꿔 그려 깨진 이미지가 남지 않게 한다.
               // eslint-disable-next-line @next/next/no-img-element -- 타일 서버의 미리보기
-              <img src={a.image!.previewUrl} alt="" fetchPriority={i === 0 ? "high" : "low"} />
+              <img
+                src={a.image!.previewUrl}
+                alt=""
+                fetchPriority={i === 0 ? "high" : "low"}
+                ref={(img) => {
+                  if (img) recoverBrokenImage(img, imageSources(a.image!, "preview"));
+                }}
+                onError={(event) => showNextImage(event.currentTarget, imageSources(a.image!, "preview"))}
+              />
             )}
           </Slide>
         ))}

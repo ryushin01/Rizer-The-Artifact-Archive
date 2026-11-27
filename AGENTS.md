@@ -64,7 +64,7 @@ pnpm --filter @rizer/web size             # size-limit: JS 480 kB, CSS 96 kB(gzi
 pnpm --filter @rizer/web lhci             # Lighthouse CI(lighthouserc.json)
 ```
 
-- `apps/web/e2e/offline.spec.ts`는 localhost 밖 요청을 모두 막고 두 앱이 내용과 axe 위반 없이 뜨는지, 관리 화면이 꺼진 공개 사이트(3182)가 사본으로 대체하는지 봅니다.
+- `apps/web/e2e/offline.spec.ts`는 외부 요청을 모두 막은 상태, 관리 화면이 꺼진 상태(3182, 사본), 이미지 저장소(`/tiles`·`/files`)가 끊긴 상태에서 전시실 모든 화면(한국어·영어)·Storybook·관리 화면 게스트 화면이 내용과 함께, 외부 요청·깨진 사진·axe 위반 없이 뜨는지 봅니다. 새 화면·상태를 만들면 이 목록(`WEB_SCREENS`)에도 넣습니다.
 - E2E·Lighthouse 환경 값은 CI의 `env`와 `apps/web/e2e/env.ts`에 있습니다. 로컬에서 Lighthouse를 잴 때는 그 값을 넣고 두 앱을 빌드한 뒤 돌립니다.
 - 스토리(`*.stories.tsx`)와 테스트를 컴포넌트 옆에 둡니다. 관리 화면의 서버 액션은 스토리에서 `sb.mock()`과 같은 폴더의 `__mocks__`로 바꿉니다.
 - **Testing Library 원칙:** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)으로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 도구는 단위·컴포넌트 Vitest + `@testing-library/react`(+ `user-event`, `jest-dom`), 사가는 `redux-saga-test-plan`, 화면 흐름 Playwright E2E, 접근성 axe(Storybook 스토리 테스트 `addon-a11y`, E2E의 `@axe-core/playwright`)입니다.

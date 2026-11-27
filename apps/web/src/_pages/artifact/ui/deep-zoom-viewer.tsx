@@ -1,6 +1,6 @@
 "use client";
 
-import type { Annotation, DeepZoomImage } from "@rizer/domain";
+import { type Annotation, type DeepZoomImage, imageSources } from "@rizer/domain";
 import type OpenSeadragon from "openseadragon";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -12,7 +12,7 @@ import { media } from "@/shared/config";
 import { useMessages } from "@/shared/i18n";
 import { IconArrowLeft, IconArrowRight, IconButton, IconExpand, IconHome, IconMinus, IconPlus, MonoLabel } from "@/shared/ui";
 
-import { padRect, regionToImageRect } from "../model/geometry";
+import { boxesOverlap, imageRectToViewport, padRect, regionToImageRect } from "../model/geometry";
 
 type Props = {
   title: string;
@@ -40,6 +40,8 @@ const useFullscreenEnabled = () =>
  * - 전체 화면은 사진만이 아니라 뷰어 틀 전체(도구 막대·이동 버튼 포함)를 표준 Fullscreen API로 띄운다.
  *   요소 전체 화면을 지원하지 않는 브라우저(iPhone Safari)에서는 버튼을 숨긴다. OpenSeadragon의 setFullScreen은
  *   그런 브라우저에서 빠져나올 버튼이 없는 "전체 페이지" 모드로 바꾸기 때문이다.
+ * - 타일 저장소에 닿지 못하면(설명 파일·타일을 받지 못함) 미리보기 사진, 그것도 안 되면 흐린 저해상도 이미지(LQIP, 데이터 URI)를
+ *   한 장짜리 이미지로 열어 화면이 비지 않게 한다. 주석·확대·투어는 원본 크기 기준 좌표라 그대로 쓴다.
  */
 export function DeepZoomViewer({ title, image, imageAlt, annotations, transitionKey }: Props) {
   const t = useMessages().viewer;
@@ -51,7 +53,9 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
   const toolbarRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<OpenSeadragon.Viewer | null>(null);
+  const osdRef = useRef<typeof OpenSeadragon | null>(null);
   const [ready, setReady] = useState(false);
+  const [degraded, setDegraded] = useState(false);
   const [zoomPercent, setZoomPercent] = useState(100);
   const helpId = useId();
   const canFullscreen = useFullscreenEnabled();
@@ -97,7 +101,25 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
         drawer: "canvas",
       });
 
+      // 딥줌 타일을 받지 못하면 대체 이미지를 차례로 연다. stage -1은 딥줌 타일, 0부터는 imageSources의 순서.
+      const fallbacks = imageSources(image, "preview");
+      let stage = -1;
+      const degrade = () => {
+        stage += 1;
+        const url = fallbacks[stage];
+        if (url === undefined || disposed) return;
+        setDegraded(true);
+        viewer.open({ tileSource: { type: "image", url, buildPyramid: false, crossOriginPolicy: "Anonymous" } });
+      };
+      viewer.addHandler("open-failed", degrade);
+      // 설명 파일은 받았는데 타일을 받지 못하면(저장소가 도중에 끊김) 구멍 난 사진 대신 미리보기로 바꾼다.
+      viewer.addHandler("tile-load-failed", () => {
+        if (stage === -1) degrade();
+      });
+
       viewer.addHandler("open", () => {
+        // 대체 이미지로 다시 열면 주석 표시를 새로 얹는다.
+        viewer.clearOverlays();
         annotations.forEach((a, i) => {
           const el = document.createElement("div");
           el.className = "rz-region";
@@ -111,16 +133,14 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
           button.addEventListener("pointerdown", (e) => e.stopPropagation());
           button.addEventListener("click", () => dispatch(selected(a.id)));
           el.appendChild(button);
-          const r = regionToImageRect(a.region, sizeAtMount);
-          viewer.addOverlay({
-            element: el,
-            location: viewer.viewport.imageToViewportRectangle(r.x, r.y, r.width, r.height),
-          });
+          const r = imageRectToViewport(regionToImageRect(a.region, sizeAtMount), sizeAtMount);
+          viewer.addOverlay({ element: el, location: new OSD.Rect(r.x, r.y, r.width, r.height) });
         });
         setReady(true);
       });
       viewer.addHandler("zoom", () => {
-        const z = viewer.viewport.viewportToImageZoom(viewer.viewport.getZoom(true));
+        // 원본 크기 기준 배율(대체 이미지를 열어도 같은 값). 뷰포트 배율 1은 이미지 너비가 화면 너비와 같다는 뜻이다.
+        const z = (viewer.viewport.getZoom(true) * viewer.viewport.getContainerSize().x) / sizeAtMount.width;
         setZoomPercent(Math.round(z * 100));
       });
       // 위쪽 도구 막대와 아래쪽 줄(좁으면 두 줄로 넘어간다)에 사진과 주석 번호가 가리지 않게,
@@ -153,12 +173,26 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
       const observer = new ResizeObserver(fitMargins);
       [toolbarRef.current, bottomRef.current].forEach((el) => el && observer.observe(el));
       unobserve = () => observer.disconnect();
+      // 확대·이동하다 도구 막대·이동 버튼·미니맵 밑으로 들어간 주석 번호는 숨긴다. 가려진 채 초점을 받거나(KWCAG 2.4.11)
+      // 누를 자리가 모자라지 않게(2.5.8) 한다. 그 주석은 투어 버튼과 해설의 주석 목록으로 고를 수 있다.
+      const hideCovered = () => {
+        const covers = [...(toolbarRef.current?.children ?? []), ...(bottomRef.current?.children ?? [])].map((el) =>
+          el.getBoundingClientRect(),
+        );
+        if (viewer.navigator) covers.push(viewer.navigator.element.getBoundingClientRect());
+        hostRef.current?.querySelectorAll<HTMLElement>(".rz-marker").forEach((marker) => {
+          const box = marker.getBoundingClientRect();
+          marker.dataset.covered = String(covers.some((cover) => boxesOverlap(box, cover)));
+        });
+      };
+      viewer.addHandler("update-viewport", hideCovered);
       // 창 너비가 바뀌어도 미니맵과 아래쪽 해상도 표시가 겹치지 않게 미니맵 표시를 맞춘다.
       const syncNavigator = () => viewer.navigator?.setVisible(wideQuery.matches);
       syncNavigator();
       wideQuery.addEventListener("change", syncNavigator);
       unlisten = () => wideQuery.removeEventListener("change", syncNavigator);
       viewerRef.current = viewer;
+      osdRef.current = OSD;
     })();
     return () => {
       disposed = true;
@@ -174,17 +208,15 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
   // 고른 주석으로 확대하고 표시를 바꾼다.
   useEffect(() => {
     const viewer = viewerRef.current;
-    if (!viewer || !ready) return;
+    const OSD = osdRef.current;
+    if (!viewer || !OSD || !ready) return;
     hostRef.current?.querySelectorAll<HTMLElement>(".rz-region").forEach((el) => {
       el.dataset.active = String(el.dataset.id === activeId);
     });
     const target = annotations.find((a) => a.id === activeId);
     if (!target) return;
-    const r = padRect(regionToImageRect(target.region, size), size);
-    viewer.viewport.fitBoundsWithConstraints(
-      viewer.viewport.imageToViewportRectangle(r.x, r.y, r.width, r.height),
-      reduced,
-    );
+    const r = imageRectToViewport(padRect(regionToImageRect(target.region, size), size), size);
+    viewer.viewport.fitBoundsWithConstraints(new OSD.Rect(r.x, r.y, r.width, r.height), reduced);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId, ready]);
 
@@ -220,6 +252,10 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
       <p id={helpId} className="sr-only">
         {t.hint}
       </p>
+      {/* 대체 이미지로 바꾼 것을 화면 낭독기에도 알린다. 상태 영역은 처음부터 두어야 바뀐 내용이 읽힌다. */}
+      <p role="status" className="sr-only">
+        {degraded ? t.degraded : ""}
+      </p>
       <Toolbar ref={toolbarRef}>
         <TourControls />
         <Zoom role="group" aria-label={t.zoomGroup}>
@@ -245,6 +281,7 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
             </IconButton>
           )}
         </Zoom>
+        {degraded && <Degraded aria-hidden>{t.degraded}</Degraded>}
       </Toolbar>
       <Bottom ref={bottomRef}>
         <Pan role="group" aria-label={t.panGroup}>
@@ -328,6 +365,9 @@ const Wrap = styled.section<{ $markers: boolean }>`
       outline-offset: 3px;
     }
   }
+  .rz-marker[data-covered="true"] {
+    visibility: hidden;
+  }
   .rz-region[data-active="true"] .rz-marker {
     background: #fff;
     color: ${({ theme }) => theme.color.ink};
@@ -357,6 +397,16 @@ const Toolbar = styled.div`
   > * {
     pointer-events: auto;
   }
+`;
+/** 대체 이미지 안내. 도구 막대의 둘째 줄을 다 차지해, 막대 높이를 재는 여백 계산에 함께 들어간다. */
+const Degraded = styled.p`
+  flex-basis: 100%;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: rgba(5, 5, 5, 0.75);
+  color: ${({ theme }) => theme.color.text};
+  font-size: 13px;
+  line-height: 1.5;
 `;
 const Zoom = styled.div`
   display: flex;

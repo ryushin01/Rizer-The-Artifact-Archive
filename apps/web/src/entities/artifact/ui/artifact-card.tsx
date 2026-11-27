@@ -1,6 +1,6 @@
 "use client";
 
-import { galleryOf, kindName, type ArtifactSummary } from "@rizer/domain";
+import { galleryOf, imageSources, kindName, recoverBrokenImage, showNextImage, type ArtifactSummary } from "@rizer/domain";
 import Link from "next/link";
 import { useId } from "react";
 import styled from "styled-components";
@@ -32,14 +32,12 @@ export function ArtifactCard({ artifact, priority = false }: { artifact: Artifac
             // 이미지가 바뀌면 새 요소로 그려 미리보기로 바꾼 표시(data-fallback)도 처음부터 다시 쓴다.
             key={`${image.thumbUrl ?? ""}|${image.previewUrl}`}
             src={image.thumbUrl ?? image.previewUrl}
-            // 썸네일을 받지 못하면(없는 파일 등) 한 번만 미리보기로 바꿔 그린다.
-            onError={(event) => {
-              const img = event.currentTarget;
-              if (image.thumbUrl && !img.dataset.fallback) {
-                img.dataset.fallback = "preview";
-                img.src = image.previewUrl;
-              }
+            // 썸네일을 받지 못하면(없는 파일, 이미지 저장소 끊김) 미리보기로, 그것도 안 되면 흐린 저해상도 이미지(LQIP)로 바꿔 그린다.
+            // 서버에서 그린 사진이 화면을 잇기 전에 이미 실패했으면 onError가 불리지 않으므로 처음 붙을 때 한 번 확인한다.
+            ref={(img) => {
+              if (img) recoverBrokenImage(img, imageSources(image, "thumb"));
             }}
+            onError={(event) => showNextImage(event.currentTarget, imageSources(image, "thumb"))}
             alt={artifact.imageAlt}
             // 상세 화면의 딥줌 뷰어(data-zoom-enter-key)로 커지는 화면 전환의 출발점
             data-zoom-exit-key={artifact.slug}
