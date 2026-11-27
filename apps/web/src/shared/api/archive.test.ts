@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fetchArtifact, fetchArtifacts, listUrl, toSearchParams } from "./archive";
+import { fetchArtifact, fetchArtifacts, listUrl, makeArchiveStore, requestArtifacts, toSearchParams } from "./archive";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -18,29 +18,55 @@ describe("listUrl", () => {
   });
 });
 
+/** RTK Query(fetchBaseQuery)는 fetch에 Request를 넘긴다. */
+function sentRequest(fetchMock: ReturnType<typeof vi.fn>): Request {
+  const [input] = fetchMock.mock.calls[0]!;
+  if (!(input instanceof Request)) throw new Error("Request로 부르지 않았습니다");
+  return input;
+}
+
 describe("archive api", () => {
   it("브라우저에서 목록을 부른다", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [], total: 0 })));
     vi.stubGlobal("fetch", fetchMock);
     await expect(fetchArtifacts({ kind: "weapon" })).resolves.toEqual({ items: [], total: 0 });
-    expect(fetchMock.mock.calls[0]![0]).toBe("/api/search?kind=weapon");
+    const url = new URL(sentRequest(fetchMock).url);
+    expect(`${url.pathname}${url.search}`).toBe("/api/search?kind=weapon");
   });
 
-  it("받은 헤더를 지키며 JSON을 달라고 한다", async () => {
+  it("앱 스토어의 dispatch로도 목록을 부른다(아카이브 사가)", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ items: [], total: 3 })));
+    vi.stubGlobal("fetch", fetchMock);
+    const store = makeArchiveStore();
+    await expect(requestArtifacts(store.dispatch, { gallery: "norse", limit: 24 })).resolves.toEqual({ items: [], total: 3 });
+    expect(new URL(sentRequest(fetchMock).url).search).toBe("?gallery=norse&limit=24");
+  });
+
+  it("받은 헤더를 지키며 JSON을 달라고 하고, 늘 원본을 읽는다", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response("{}"));
     vi.stubGlobal("fetch", fetchMock);
     await fetchArtifact("excalibur", { headers: { authorization: "Bearer x" } }, "en", { preview: true });
-    const [url, init] = fetchMock.mock.calls[0]! as [string, RequestInit];
-    expect(url).toMatch(/\/api\/public\/artifacts\/excalibur\?locale=en&preview=1$/);
-    const headers = new Headers(init.headers);
-    expect(headers.get("authorization")).toBe("Bearer x");
-    expect(headers.get("accept")).toBe("application/json");
+    const request = sentRequest(fetchMock);
+    expect(request.url).toMatch(/\/api\/public\/artifacts\/excalibur\?locale=en&preview=1$/);
+    expect(request.headers.get("authorization")).toBe("Bearer x");
+    expect(request.headers.get("accept")).toBe("application/json");
+    expect(request.cache).toBe("no-store");
   });
 
   it("없는 유물은 null, 다른 오류는 던진다", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 404 })));
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html>없음</html>", { status: 404 })));
     await expect(fetchArtifact("nope")).resolves.toBeNull();
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("{}", { status: 500 })));
-    await expect(fetchArtifact("x")).rejects.toThrow("500");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("<html>오류</html>", { status: 500 })));
+    await expect(fetchArtifact("x")).rejects.toThrow("아카이브 응답 500");
+  });
+
+  it("관리 화면에 닿지 못하거나 시간이 지나면 던진다(호출하는 쪽이 사본으로 넘어간다)", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("fetch failed")));
+    await expect(fetchArtifacts({})).rejects.toThrow("아카이브 요청 실패(FETCH_ERROR)");
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((request: Request) => new Promise<Response>((_, reject) => request.signal.addEventListener("abort", () => reject(request.signal.reason)))),
+    );
+    await expect(fetchArtifact("slow", { timeout: 20 })).rejects.toThrow("아카이브 요청 실패(TIMEOUT_ERROR)");
   });
 });

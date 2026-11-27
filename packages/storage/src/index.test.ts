@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { BlobStorage, blobPublicUrlFromToken, LocalStorage, S3Storage, safeKey, storageFromEnv } from "./index";
 
@@ -75,5 +75,25 @@ describe("storageFromEnv", () => {
       "https://abc123.public.blob.vercel-storage.com/artifacts/a/v1/image.dzi",
     );
     expect(() => blobPublicUrlFromToken("nope")).toThrow();
+  });
+});
+
+describe("BlobStorage.get", () => {
+  const storage = new BlobStorage({ token: "t", publicUrl: "https://store.public.blob.vercel-storage.com/" });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("CDN 캐시를 건너뛰어 한 번만 읽고, 없는 파일은 null", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("목록"));
+    vi.stubGlobal("fetch", fetchMock);
+    expect((await storage.get("seed/manifest.json"))?.toString()).toBe("목록");
+    const [request] = fetchMock.mock.calls[0]!;
+    expect(request).toBeInstanceOf(Request);
+    expect(request.url).toMatch(/^https:\/\/store\.public\.blob\.vercel-storage\.com\/seed\/manifest\.json\?v=\d+$/);
+    expect(request.cache).toBe("no-store");
+
+    fetchMock.mockClear();
+    fetchMock.mockResolvedValue(new Response("", { status: 503 }));
+    await expect(storage.get("seed/manifest.json")).resolves.toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

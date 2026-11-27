@@ -1,5 +1,24 @@
 # 변경 기록
 
+## 1.5.1 — 2026-11-27
+
+공개 전시실이 관리 화면의 공개 API를 부르는 코드를 Fetch API 직접 호출에서 RTK Query로 바꿨습니다. 화면·데이터·캐시·오프라인 대체 동작은 바뀌지 않습니다.
+
+### 내부 정리
+
+- `apps/web/src/shared/api/archive.ts`: 유물 목록·상세를 `createApi` + `fetchBaseQuery`의 엔드포인트(`artifacts`, `artifact`)로 정의했습니다. 늘 원본을 읽고(`cache: "no-store"`, `forceRefetch`), 캐시는 지금처럼 Next.js 캐시 태그(`'use cache'`)와 아카이브 슬라이스가 맡습니다
+- 서버(`getArtifacts`·`getArtifact`)는 요청마다 작은 스토어(`makeArchiveStore`)를 만들어 `initiate()`로 부릅니다. 서버끼리의 비밀값 헤더, 8초 시간 초과(`timeout`), 닿지 못하면 저장해 둔 사본으로 답하는 오프라인 대체, 없는 유물(404)은 `null`인 동작은 그대로입니다
+- 브라우저 검색·"더 보기"(아카이브 사가)는 앱 스토어(`makeStore`, RTK Query 리듀서·미들웨어 추가)의 dispatch를 사가 컨텍스트로 받아 부릅니다. `takeLatest`·`takeLeading` 흐름은 그대로입니다
+- 서버 전용 호출 세 곳은 RTK Query 대신 ky로 바꿨습니다(결과가 바이너리이거나 Redux가 없는 곳이라 스토어에 둘 수 없음). 모두 다시 시도하지 않습니다(`retry: 0`)
+  - 공유 이미지의 사진 받기(`opengraph-image.tsx`): 본문까지 5초, 실패하면 사진 없이 그립니다
+  - 관리 화면의 캐시 비우기 알림(`revalidate.ts`): 4초, 실패 응답·연결 실패는 로그만 남기고 저장은 성공합니다(`throwHttpErrors: false`)
+  - 스토리지 패키지의 Blob 읽기(`packages/storage`): 시간 제한 없이 `no-store`로 한 번 읽고, 없는 파일은 `null`
+- 검사: RTK Query 엔드포인트(주소·헤더·`no-store`·404·500·연결 실패·시간 초과), 앱 스토어의 사가 연결, ky 세 곳(요청 모양·다시 시도 없음·실패 처리) 단위 테스트
+
+### 성능 예산
+
+- 공개 사이트 전체 JS 예산을 470 kB에서 480 kB로 올렸습니다(사용자 승인). RTK Query 브라우저 빌드가 약 15.5 kB(gzip)를 더합니다(main 461.0 kB → 476.5 kB). ky는 서버에서만 써서 브라우저 번들에 들어가지 않습니다
+
 ## 1.5.0 — 2026-11-23
 
 공개 전시실이 RSS 피드(`/feed.xml`)를 냅니다. 유물이 추가·수정되거나 새 버전이 나오면 피드 리더로 받아 볼 수 있습니다. 화면과 데이터는 바뀌지 않습니다.

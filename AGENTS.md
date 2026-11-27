@@ -60,7 +60,7 @@ pnpm test:storybook                       # 두 앱의 모든 스토리 + axe
 pnpm --filter @rizer/admin seed:images --synthetic
 pnpm build
 pnpm e2e                                  # Playwright(관리 3180, 공개 3181, 관리 화면 끈 공개 3182, 메모리 DB)
-pnpm --filter @rizer/web size             # size-limit: JS 470 kB, CSS 96 kB(gzip)
+pnpm --filter @rizer/web size             # size-limit: JS 480 kB, CSS 96 kB(gzip)
 pnpm --filter @rizer/web lhci             # Lighthouse CI(lighthouserc.json)
 ```
 
