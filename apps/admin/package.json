@@ -1,6 +1,6 @@
 {
   "name": "@rizer/admin",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
@@ -14,6 +14,7 @@
     "db:generate": "drizzle-kit generate",
     "db:reset": "node -e \"require('fs').rmSync('.data/pglite',{recursive:true,force:true})\" && echo \"개발 DB를 지웠습니다. 다음 실행 때 시드로 다시 만듭니다.\"",
     "seed:images": "tsx scripts/seed-images.mts",
+    "load": "node scripts/load-public-api.mts",
     "export:seed-tiles": "tsx scripts/export-seed-tiles.mts",
     "test:storybook": "vitest run --project storybook",
     "storybook": "storybook dev -p 6007"

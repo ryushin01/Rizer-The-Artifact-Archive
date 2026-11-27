@@ -45,27 +45,22 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 
 ## 4. 검사·테스트 명령
 
-완료 기준: 루트에서 `pnpm typecheck && pnpm lint && pnpm test && pnpm test:storybook && pnpm e2e && pnpm build`가 모두 통과.
+완료 기준: 루트에서 `pnpm check`가 통과(CI와 같은 검사, `scripts/check.mts`). 단계만 돌리려면 `pnpm check static unit`처럼 이름을 줍니다.
 
-CI(`.github/workflows/ci.yml`, `main` 푸시·모든 PR)는 이 순서로 돕니다.
+| 단계 | 내용 |
+|---|---|
+| `static` | `pnpm audit --prod --audit-level high`, 타입 검사(`next typegen` + tsc7), 린트(ESLint + Steiger) |
+| `unit` | Vitest 단위 + 커버리지(로직 계층 `shared/lib`·`*/model`·`*/api`·사가 80%, 전체는 1.5.3 값 아래로 못 내려감. 각 `vitest.config`의 `thresholds`) |
+| `storybook` | 두 앱의 모든 스토리 + axe(위반이면 실패) |
+| `seed` · `build` | 합성 딥줌 이미지(`seed:images --synthetic --missing`), 두 앱 빌드(E2E 값) |
+| `e2e` | Playwright(관리 3180, 공개 3181, 관리 화면 끈 공개 3182, 메모리 DB). `E2E_SHARD=1/2`로 나눔 |
+| `perf` | size-limit(JS 480 kB, CSS 96 kB gzip), Web Vitals(`e2e/vitals.spec.ts`, LCP 2.5초·CLS 0.1), Lighthouse CI(`lighthouserc.json`, 보고서는 파일로만) |
+| `visual` | 시각 회귀(`e2e/visual.spec.ts`, Linux에서만. 기준은 CI의 `update-visual` 수동 실행 결과물) |
 
-```bash
-pnpm install --frozen-lockfile
-pnpm audit --prod --audit-level high
-pnpm typecheck                            # next typegen + tsc7
-pnpm lint                                 # ESLint + Steiger
-pnpm test:coverage                        # Vitest 단위
-pnpm --filter @rizer/web exec playwright install --with-deps chromium
-pnpm test:storybook                       # 두 앱의 모든 스토리 + axe
-pnpm --filter @rizer/admin seed:images --synthetic
-pnpm build
-pnpm e2e                                  # Playwright(관리 3180, 공개 3181, 관리 화면 끈 공개 3182, 메모리 DB)
-pnpm --filter @rizer/web size             # size-limit: JS 480 kB, CSS 96 kB(gzip)
-pnpm --filter @rizer/web lhci             # Lighthouse CI(lighthouserc.json)
-```
-
+- CI(`.github/workflows/ci.yml`, `main` 푸시·모든 PR)는 작업마다 이 단계를 부릅니다. 필수 검사 이름은 마지막 작업 `check`입니다. 번들 예산·Lighthouse 기준 숫자는 사용자 승인 없이 바꾸지 않습니다.
+- 관리 화면 공개 API 부하는 로컬에서만 잽니다: `pnpm --filter @rizer/admin load`(localhost가 아니면 거절).
 - `apps/web/e2e/offline.spec.ts`는 외부 요청을 모두 막은 상태, 관리 화면이 꺼진 상태(3182, 사본), 이미지 저장소(`/tiles`·`/files`)가 끊긴 상태에서 전시실 모든 화면(한국어·영어)·Storybook·관리 화면 게스트 화면이 내용과 함께, 외부 요청·깨진 사진·axe 위반 없이 뜨는지 봅니다. 새 화면·상태를 만들면 이 목록(`WEB_SCREENS`)에도 넣습니다.
-- E2E·Lighthouse 환경 값은 CI의 `env`와 `apps/web/e2e/env.ts`에 있습니다. 로컬에서 Lighthouse를 잴 때는 그 값을 넣고 두 앱을 빌드한 뒤 돌립니다.
+- E2E·Lighthouse 환경 값은 `apps/web/e2e/env.ts` 한 곳에 있고 `pnpm check`가 넣습니다.
 - 스토리(`*.stories.tsx`)와 테스트를 컴포넌트 옆에 둡니다. 관리 화면의 서버 액션은 스토리에서 `sb.mock()`과 같은 폴더의 `__mocks__`로 바꿉니다.
 - **Testing Library 원칙:** 구현 세부가 아니라 사용자가 보는 동작을 검사하고, 요소는 역할·이름(`getByRole`)으로 찾습니다. 버그를 고치면 고치기 전에 실패하는 테스트를 함께 넣습니다. 도구는 단위·컴포넌트 Vitest + `@testing-library/react`(+ `user-event`, `jest-dom`), 사가는 `redux-saga-test-plan`, 화면 흐름 Playwright E2E, 접근성 axe(Storybook 스토리 테스트 `addon-a11y`, E2E의 `@axe-core/playwright`)입니다.
 

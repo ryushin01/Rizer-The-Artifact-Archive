@@ -17,6 +17,7 @@
 
 | 명령 | 설명 |
 |---|---|
+| `pnpm check` | CI와 같은 검사를 모두(`scripts/check.mts`). `pnpm check static unit`처럼 단계만 고를 수 있음 |
 | `pnpm dev` | 관리 화면(3000)과 공개 사이트(3001) |
 | `pnpm dev:admin` | 관리 화면만 |
 | `pnpm typecheck` | TypeScript 7(`tsc7`)로 타입 검사. 도구용 TypeScript는 6입니다(typescript-eslint 호환) |
@@ -29,7 +30,7 @@
 | `pnpm tiles <원본> <출력 폴더> [이름]` | 큰 원본을 로컬에서 타일로 자른다 |
 | `pnpm --filter @rizer/admin db:generate` | `src/db/schema.ts`를 바꾼 뒤 마이그레이션 SQL 생성(커밋한다) |
 
-작업을 마치면 루트에서 `pnpm typecheck && pnpm lint && pnpm test && pnpm test:storybook && pnpm e2e && pnpm build`를 모두 통과시킵니다. CI(`.github/workflows/ci.yml`)도 같은 순서로 돕니다.
+작업을 마치면 루트에서 `pnpm check`를 통과시킵니다. CI(`.github/workflows/ci.yml`)도 작업마다 같은 스크립트의 단계를 부릅니다(아래 [CI](#ci)).
 
 ## 계정
 
@@ -59,11 +60,40 @@
 
 - **단위(Vitest):** 각 패키지·앱의 `*.test.ts(x)`. 저장소 테스트는 테스트마다 새 메모리 PGlite(`createTestDb`)를 씁니다. 사가는 `redux-saga-test-plan`의 `expectSaga`로 확인합니다.
 - **스토리(Storybook + Vitest 브라우저 모드):** 두 앱 컴포넌트 옆의 `*.stories.tsx`. `play` 함수와 axe 검사가 실패하면 테스트가 실패합니다. 공개 사이트에서 스토어가 필요한 스토리는 `parameters.store`로 처음 상태를 넘깁니다. 관리 화면의 서버 액션은 스토리에서 돌 수 없으므로 `.storybook/preview.tsx`의 `sb.mock()`이 같은 폴더의 `__mocks__`로 바꾸고, 스토리는 `mocked(액션).mockResolvedValue(…)`로 결과를 정합니다.
+- **커버리지(`@vitest/coverage-v8`):** `pnpm test:coverage`(또는 `pnpm check unit`). 각 앱·패키지의 `vitest.config`에 기준(`thresholds`)이 있어 내려가면 실패합니다.
+  - 로직 계층 `src/{shared/lib,**/model,**/api}/**`(공용 도구·상태·사가·API·서버 액션): 줄·문·분기·함수 80% 이상
+  - 전체: 1.5.3 때의 값(내림)이 하한입니다. 테스트를 늘려 올라가면 하한도 올립니다. 화면 컴포넌트는 스토리 테스트·E2E가 맡아 단위 커버리지 전체 값은 낮습니다.
+  - 스토리·테스트용 고정 데이터(`model/fixtures.ts`)는 셈에서 뺍니다. CI는 표를 작업 요약(`$GITHUB_STEP_SUMMARY`)에 씁니다(`scripts/coverage-summary.mts`).
 - **E2E(Playwright):** `apps/web/e2e`. 관리 화면에서 만들고 공개하면 공개 사이트에 보이는 흐름까지 확인합니다. 데이터를 바꾸는 테스트는 겹치지 않게 고유한 주소(`Date.now()`)나 다른 유물(뒤랑달)을 씁니다.
 - **오프라인 E2E:** `apps/web/e2e/offline.spec.ts`가 세 상태에서 화면마다 내용, 외부 요청 0건, 깨진 사진 0장(`expectNoBrokenImages`), axe 위반 0건을 확인합니다.
   - 외부 요청을 모두 막은 상태(3181): 전시실 모든 화면(첫 화면·전승 지도, 목록, 이름·주석 검색, 전시실 거르기, 유물 상세 딥줌, 주석 바로가기, 안내 투어, 검색창 입력, 404, 영어판, RSS), Storybook, 관리 화면 게스트(로그인·대시보드·목록·편집·주석 편집기)
   - 관리 화면(공개 API·DB)이 꺼진 상태(3182, `ARCHIVE_API_URL`을 아무도 듣지 않는 주소로 둔 같은 빌드): 같은 전시실 화면 목록을 사본으로 그리는지, 요청 때 그리는 목록에 상태 안내가 뜨는지, 검색 API가 사본으로 답하는지(`x-archive-snapshot: 1`), 사본에도 없는 유물이 제목·안내·아카이브 링크를 보이는지
   - 이미지 저장소가 끊긴 상태(`/tiles/…`·`/files/…`를 끊음): 딥줌 타일만 끊기면 미리보기로 열고 주석·투어가 되는지, 미리보기까지 끊기면 LQIP로 그려 첫 화면·목록·상세에 깨진 사진이 없는지, 관리 화면 목록 사진과 주석 편집기의 안내
+
+- **시각 회귀(`e2e/visual.spec.ts`):** 주요 화면(첫 화면·아카이브·유물 상세·영어판·404·관리 화면 로그인·대시보드, 데스크톱·모바일)과 공개 사이트 Storybook의 모든 스토리를 `toHaveScreenshot`으로 기준 이미지(`e2e/__screenshots__`)와 비교합니다.
+  - 움직임은 멈추거나 가립니다: 사이트 움직임 끄기 + `prefers-reduced-motion`(화면 전환 SSGOI·첫 화면 슬라이드·스크롤 연출), `animations: "disabled"`, 딥줌 타일과 주석 표시는 `e2e/visual.css`로 숨김, 브라우저 시계 고정(관리 화면 시계·요일), 언어·시간대 고정.
+  - 글꼴 렌더링이 운영체제마다 달라 Linux에서만 비교합니다(macOS에서는 건너뜀). CI는 Playwright 공식 Docker 이미지(`mcr.microsoft.com/playwright:v1.65.1-noble`) 안에서 돌립니다.
+  - 화면을 일부러 바꿨으면 기준을 새로 찍습니다: GitHub Actions에서 CI를 브랜치로 손으로 실행하며 `update-visual`을 켜고, 결과물 `visual-baseline`을 받아 `apps/web/e2e/__screenshots__`에 덮어써 커밋합니다. 실패했을 때 올라가는 `visual-diff`에는 기준·실제·차이 이미지가 있습니다.
+- **Web Vitals(`e2e/vitals.spec.ts`):** 첫 화면·아카이브·유물 상세·영어판 첫 화면의 LCP(2.5초 이하)와 CLS(0.1 이하)를 프로덕션 빌드에서 잽니다(Lighthouse CI와 같은 기준). 긴 작업 시간은 기록만 합니다. CPU를 나눠 쓰면 흔들려 워커 하나로 돌립니다(`pnpm --filter @rizer/web e2e:vitals`).
+- **관리 화면 API 부하(로컬 전용):** E2E 값으로 관리 화면을 띄운 뒤 `pnpm --filter @rizer/admin load [-- --concurrency 20 --seconds 20]`. 공개 API의 목록·검색·상세를 섞어 부르고 초당 요청 수와 p50·p95·p99를 찍습니다. localhost가 아닌 주소는 거절합니다(운영 DB 부하 금지). 서버끼리 쓰는 Bearer 비밀값으로 IP별 요청 제한을 받지 않고 서버·DB 자체를 잽니다.
+
+## CI
+
+`.github/workflows/ci.yml`은 `pnpm check`의 단계를 작업으로 나눠 함께 돌립니다. 필수 검사(`main` 보호 규칙)는 마지막 `check` 작업이 모든 작업의 결과를 모아 냅니다.
+
+| 작업 | 단계 | 비고 |
+|---|---|---|
+| `changes` | - | PR이 `docs/`·Markdown(변경 기록 제외)만 바꿨으면 나머지를 건너뜀 |
+| `static` · `unit` · `storybook` | `static` · `unit` · `storybook` | PR은 Turborepo `--affected`로 바뀐 패키지만 |
+| `seed` | `seed` | 합성 시드 이미지를 캐시(시드 목록·타일 코드 해시). 그대로면 만들지 않음(만들면 약 7분) |
+| `build` | `build` | 결과를 Turborepo 캐시로 남김. Next 컴파일 캐시(`.next/cache`)도 캐시 |
+| `e2e` ×2 | `build e2e` | 같은 커밋의 빌드 캐시를 받아 다시 빌드하지 않음. `--shard`로 둘로 나눔 |
+| `perf` | `build perf` | size-limit, Web Vitals, Lighthouse CI |
+| `visual` | `build visual` | Playwright Docker 이미지 안 |
+
+- 캐시: pnpm 저장소(setup-node), `.turbo/cache`(actions/cache, 작업별), `.next/cache`, Playwright 브라우저(버전별), 합성 시드 이미지. 토큰이 필요한 Turborepo 원격 캐시는 쓰지 않습니다.
+- 같은 브랜치에 새로 푸시하면 이전 실행을 취소합니다(`concurrency`).
+- 보고서: 커버리지 표는 작업 요약에 늘 쓰고, E2E 보고서·Lighthouse 보고서·시각 회귀 차이·커버리지 원본은 실패했을 때만 결과물로 올립니다(7일 보관).
 
 ## 오프라인·로컬 실행
 
@@ -130,7 +160,7 @@
 - **Lighthouse:** `pnpm --filter @rizer/web lhci`가 공개 사이트의 첫 화면·유물 목록·엑스칼리버 상세·영문 첫 화면이 데스크톱 기준 성능 90·접근성 100·권장 사항 95·SEO 90점, LCP 2.5초·TBT 200ms·CLS 0.1 이하인지 3번씩 재서 확인합니다. 기준은 `lighthouserc.json`에 있습니다.
 - **접근성 린트:** `eslint-config-next`는 jsx-a11y 규칙을 몇 개만 켭니다. 플러그인은 이미 등록되어 있어 `eslint.config`에서 recommended 규칙만 더해 모두 켭니다.
 
-공개 사이트는 어드민 API에서 유물을 읽으므로 Lighthouse는 `apps/web/scripts/lighthouse-servers.sh`로 E2E와 같은 포트·환경 값(`e2e/env.ts`)에서 두 앱을 함께 띄웁니다. 실행 값은 스크립트가 기본으로 넣지만 `NEXT_PUBLIC_ARCHIVE_API_URL`은 빌드할 때 굳으므로, 로컬에서 잴 때는 `e2e/env.ts`의 값을 환경 변수로 넣고 두 앱을 빌드한 뒤 `pnpm --filter @rizer/web lhci`를 돌립니다(CI는 작업 전체에 같은 값을 넣음).
+공개 사이트는 어드민 API에서 유물을 읽으므로 Lighthouse는 `apps/web/scripts/lighthouse-servers.sh`로 E2E와 같은 포트·환경 값(`e2e/env.ts`)에서 두 앱을 함께 띄웁니다. 실행 값은 스크립트가 기본으로 넣지만 `NEXT_PUBLIC_ARCHIVE_API_URL`은 빌드할 때 굳으므로, 로컬에서는 `pnpm check build perf`로 같은 값으로 빌드하고 잽니다(CI도 같음). 보고서는 `apps/web/.lighthouseci`에 파일로만 남기고(`upload.target: filesystem`), CI는 실패했을 때만 결과물로 올립니다.
 
 유물 상세의 딥줌 뷰어(OpenSeadragon)는 캔버스로 그립니다(`drawer: "canvas"`). 기본인 WebGL 그리기는 GPU가 없는 CI 러너에서 소프트웨어 WebGL로 타일 텍스처를 올려 TBT가 230~370ms까지 나왔고, 데스크톱 설정은 CPU를 감속하지 않아 같은 코드에서도 러너의 CPU 성능(benchmarkIndex 약 2400~4000)에 따라 성능 점수가 0.81~0.99로 갈렸습니다. 캔버스로 바꾼 뒤(1.0.1)에는 느린 러너(약 2500)에서도 TBT 0ms·성능 1.0입니다. 상세의 TBT 기준은 그때 둔 400ms 그대로입니다.
 

@@ -28,6 +28,19 @@ function Runner({ action }: { action: () => Promise<void> }) {
   );
 }
 
+/** 처리 중에도 버튼을 막지 않는 화면. 빠른 연속 클릭은 잠금(ref)만으로 막아야 한다. */
+function UnblockedRunner({ action }: { action: () => Promise<void> }) {
+  const { pending, run } = useGuardedAction();
+  return (
+    <>
+      <button type="button" onClick={() => run(action)}>
+        계속 누를 수 있는 실행
+      </button>
+      <p role="status">{pending ? "처리 중" : "대기"}</p>
+    </>
+  );
+}
+
 const redirectSignal = () => Object.assign(new Error("NEXT_REDIRECT"), { digest: "NEXT_REDIRECT;push;/artifacts;307;" });
 
 describe("useGuardedAction", () => {
@@ -59,6 +72,24 @@ describe("useGuardedAction", () => {
     expect(action).toHaveBeenCalledTimes(1);
     finish();
     await vi.waitFor(() => expect(screen.getByRole("button", { name: "실행" })).toBeEnabled());
+  });
+
+  it("버튼을 막지 않아도 처리 중의 연속 클릭은 한 번만 실행하고, 끝나면 다시 실행할 수 있다", async () => {
+    let finish!: () => void;
+    const action = vi.fn(() => new Promise<void>((r) => (finish = r)));
+    render(<UnblockedRunner action={action} />);
+    const button = screen.getByRole("button", { name: "계속 누를 수 있는 실행" });
+    await userEvent.click(button);
+    await userEvent.click(button);
+    await userEvent.click(button);
+    expect(action).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("status")).toHaveTextContent("처리 중");
+    finish();
+    await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("대기"));
+    await userEvent.click(button);
+    expect(action).toHaveBeenCalledTimes(2);
+    finish();
+    await vi.waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("대기"));
   });
 
   it("화면을 옮기는 신호(redirect)는 삼키지 않고 Next.js에 넘긴다", async () => {

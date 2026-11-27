@@ -1,7 +1,7 @@
 # Rizer — The Artifact Archive
 
 [![CI](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml/badge.svg)](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.5.2-e2283c)
+![version](https://img.shields.io/badge/version-1.5.3-e2283c)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 엑스칼리버, 성배, 묠니르, 여의봉 같은 세계 곳곳의 전설이나 판타지 속에 등장하는 유물 300점을 고해상도 딥줌으로 확대해 보고, 사진의 부분마다 달린 해설을 읽는 온라인 전시실입니다. 큐레이터는 관리 화면에서 유물·해설·이미지 주석을 편집합니다.
@@ -60,7 +60,7 @@
 | 공개 사이트 | styled-components, Redux Toolkit + redux-saga, OpenSeadragon, SSGOI(화면 전환), UnifrakturCook·Song Myung·Nanum Myeongjo·Cormorant Garamond(영어판)·Nanum Gothic Coding |
 | 관리 화면   | shadcn/ui(Base UI) + Tailwind CSS 4(데스크톱 모양: 메뉴 막대·Dock·유리 질감 위젯), Drizzle ORM + PostgreSQL(개발·테스트는 PGlite), Auth.js, Annotorious                              |
 | 이미지·배포 | sharp(DZI 타일·미리보기·LQIP), Vercel Blob(S3 호환 R2 드라이버도 있음), Vercel                                                         |
-| 품질        | ESLint(FSD 경계 규칙), Vitest + Testing Library, redux-saga-test-plan, Storybook 10 스토리 테스트(두 앱, axe), Playwright E2E, eslint-plugin-jsx-a11y, size-limit, Lighthouse CI, GitHub Actions |
+| 품질        | ESLint(FSD 경계 규칙), Vitest + Testing Library + coverage-v8, redux-saga-test-plan, Storybook 10 스토리 테스트(두 앱, axe), Playwright E2E·시각 회귀·Web Vitals, eslint-plugin-jsx-a11y, size-limit, Lighthouse CI, GitHub Actions |
 | 모니터링 | Sentry(DSN이 있을 때만), web-vitals |
 
 ## 시작하기
@@ -76,6 +76,7 @@ pnpm dev           # 관리 화면 http://localhost:3000, 공개 사이트 http:
 
 | 명령                               | 설명                                            |
 | ---------------------------------- | ----------------------------------------------- |
+| `pnpm check`                       | CI와 같은 검사를 모두(단계만: `pnpm check static unit`) |
 | `pnpm typecheck` / `lint` / `test` | 타입 검사 / 린트 / 단위 테스트 (전체 앱·패키지) |
 | `pnpm test:storybook`              | 두 앱의 모든 스토리를 Chromium에서 그리고 접근성 검사 |
 | `pnpm e2e`                         | 두 앱을 프로덕션 빌드로 띄워 E2E 검사           |
@@ -93,6 +94,21 @@ pnpm dev           # 관리 화면 http://localhost:3000, 공개 사이트 http:
 - **관리 화면(공개 API)·DB(Neon)가 끊기면:** 공개 사이트가 저장해 둔 사본(`apps/web/src/shared/api/snapshot`)으로 목록·검색(이름·해설·주석, 주석에서 맞은 결과의 바로가기 포함)·상세·투어·영어판·RSS를 그대로 보여 주고 "저장해 둔 사본" 안내(`role="status"`)를 띄웁니다. 사본에 없는 유물은 빈 화면 대신 제목·안내와 사본 아카이브로 가는 링크를 보여 줍니다. 공개 사이트만 따로 띄워도(`pnpm --filter @rizer/web dev`) 유물 300점이 모두 보입니다.
 - **이미지 저장소(타일 서버·R2·Blob)가 끊기면:** 딥줌 뷰어는 미리보기 사진, 그것도 안 되면 흐린 저해상도 이미지(LQIP, 데이터 URI)를 한 장짜리 이미지로 열어 확대·주석·투어를 그대로 씁니다. 카드·첫 화면·관리 화면 목록 사진도 썸네일 → 미리보기 → LQIP 순서로 바꿔 그려 깨진 이미지가 남지 않습니다.
 - **검사:** `apps/web/e2e/offline.spec.ts`가 외부 요청을 모두 막은 상태, 관리 화면이 꺼진 상태, 이미지 저장소가 끊긴 상태에서 전시실 모든 화면(한국어·영어)과 관리 화면 게스트 화면이 내용과 함께 뜨는지, 외부 요청·깨진 사진·axe 위반이 없는지 봅니다.
+
+### 품질 검사
+
+`pnpm check`(`scripts/check.mts`) 하나로 CI와 같은 검사를 로컬에서 돌리고, CI도 작업마다 같은 스크립트의 단계를 부릅니다. 유료 도구는 쓰지 않습니다.
+
+| 단계 | 검사 | 기준 |
+| --- | --- | --- |
+| `static` | 의존성 취약점, 타입 검사, 린트(FSD 경계·jsx-a11y) | 오류 0 |
+| `unit` | Vitest 단위 + 커버리지(`@vitest/coverage-v8`) | 로직 계층(`shared/lib`·`*/model`·`*/api`·사가) 80% 이상, 전체는 1.5.3 값 아래로 못 내려감 |
+| `storybook` | 두 앱의 모든 스토리 + axe | 접근성 위반이면 실패 |
+| `e2e` | Playwright E2E(오프라인 세 상태 포함), 모든 화면·상태 axe | 실패 0 |
+| `perf` | size-limit, Web Vitals(무거운 화면), Lighthouse CI | JS 480 kB·CSS 96 kB, LCP 2.5초·CLS 0.1, 성능 90·접근성 100·권장 95·SEO 90 |
+| `visual` | 시각 회귀(주요 화면 데스크톱·모바일, Storybook 스토리) | 기준 이미지(Linux, Playwright Docker)와 같음 |
+
+CI는 작업을 나눠 함께 돌리고 pnpm·Turborepo·Next·Playwright·합성 시드 이미지를 캐시해, 15분 남짓 걸리던 검사를 캐시가 찬 실행 기준 약 6분으로 줄였습니다. 자세한 구성과 기준 이미지 갱신 방법은 [개발 가이드](docs/development.md#ci)에 있습니다.
 
 ## 프로젝트 구조
 

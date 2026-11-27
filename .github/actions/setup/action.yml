@@ -1,0 +1,24 @@
+# 작업마다 같은 준비: pnpm·Node(.node-version)·의존성 설치(pnpm 저장소 캐시)·Turborepo 로컬 캐시 복원.
+# 원격 캐시(토큰 필요)는 쓰지 않는다. 캐시 이름(turbo-key)은 작업마다 따로 두고, 같은 작업의 지난 캐시에서 이어 받는다.
+name: 준비
+description: pnpm 설치, Node, 의존성, Turborepo 캐시
+inputs:
+  turbo-key:
+    description: Turborepo 캐시 이름(작업 이름)
+    required: true
+runs:
+  using: composite
+  steps:
+    # pnpm 버전은 package.json의 packageManager를 따른다.
+    - uses: pnpm/action-setup@v6
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .node-version
+        cache: pnpm
+    - run: pnpm install --frozen-lockfile
+      shell: bash
+    - uses: actions/cache@v6
+      with:
+        path: .turbo/cache
+        key: turbo-${{ runner.os }}-${{ inputs.turbo-key }}-${{ github.sha }}
+        restore-keys: turbo-${{ runner.os }}-${{ inputs.turbo-key }}-

@@ -2,9 +2,12 @@ import { defineConfig, devices } from "@playwright/test";
 
 import { ADMIN_PORT, DEAD_ADMIN_URL, E2E_ENV, OFFLINE_WEB_PORT, WEB_PORT } from "./e2e/env";
 
-// CI는 앞 단계의 pnpm build 결과를 그대로 쓴다(빌드 때 같은 E2E_ENV를 넣는다).
+// CI와 pnpm check는 앞 단계의 빌드 결과를 그대로 쓴다(빌드 때 같은 E2E_ENV를 넣는다).
 const buildThen = (dir: string, command: string) =>
-  process.env.CI ? `pnpm --dir ${dir} ${command}` : `pnpm --dir ${dir} build && pnpm --dir ${dir} ${command}`;
+  process.env.CI || process.env.E2E_PREBUILT ? `pnpm --dir ${dir} ${command}` : `pnpm --dir ${dir} build && pnpm --dir ${dir} ${command}`;
+
+/** 시각 회귀는 언어·시간대를 고정해 날짜·숫자 표기가 기계마다 달라지지 않게 한다. */
+const VISUAL = { locale: "ko-KR", timezoneId: "Asia/Seoul" };
 
 /**
  * 공개 사이트와 어드민을 프로덕션 빌드로 함께 띄워 끝에서 끝까지 확인한다.
@@ -16,12 +19,28 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  reporter: "list",
-  expect: { timeout: 10_000 },
+  // CI는 실패했을 때 올릴 HTML 보고서도 만든다(.github/workflows/ci.yml).
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  expect: {
+    timeout: 10_000,
+    // 시각 회귀(visual.spec.ts): 끝이 있는 애니메이션은 끝 상태로 보내고, 글꼴 안티에일리어싱 정도의 차이는 허용한다.
+    toHaveScreenshot: { animations: "disabled", caret: "hide", maxDiffPixelRatio: 0.002, stylePath: "./e2e/visual.css" },
+  },
+  // 기준 이미지는 Linux에서만 만들고 비교하므로 운영체제 이름을 붙이지 않는다(visual.spec.ts가 다른 운영체제에서는 건너뜀).
+  snapshotPathTemplate: "{testDir}/__screenshots__/{projectName}/{arg}{ext}",
   use: { baseURL: `http://localhost:${WEB_PORT}`, trace: "on-first-retry" },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: /mobile\.spec|readme\.screenshots/ },
+    {
+      name: "chromium",
+      use: { ...devices["Desktop Chrome"] },
+      testIgnore: /mobile\.spec|readme\.screenshots|visual\.spec|vitals\.spec/,
+    },
     { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /mobile\.spec/ },
+    // 성능(pnpm check perf): 무거운 화면의 Web Vitals. 워커 하나로 돌린다.
+    { name: "vitals", use: { ...devices["Desktop Chrome"] }, testMatch: /vitals\.spec/ },
+    // 시각 회귀(pnpm check visual): Linux(CI Docker)에서만 기준 이미지와 비교한다.
+    { name: "visual-desktop", use: { ...devices["Desktop Chrome"], ...VISUAL }, testMatch: /visual\.spec/ },
+    { name: "visual-mobile", use: { ...devices["Pixel 7"], ...VISUAL }, testMatch: /visual\.spec/ },
     // README 화면 촬영(pnpm screenshots). 화면 파일을 덮어쓰므로 SCREENSHOTS=1일 때만 넣습니다.
     ...(process.env.SCREENSHOTS === '1'
       ? [{ name: "screenshots", use: { ...devices["Desktop Chrome"] }, testMatch: /readme\.screenshots\.ts/ }]
