@@ -73,6 +73,7 @@ export function AnnotationEditor({
   const viewerRef = useRef<OpenSeadragon.Viewer | null>(null);
   const annoRef = useRef<OpenSeadragonAnnotator | null>(null);
   const [ready, setReady] = useState(false);
+  const [tilesFailed, setTilesFailed] = useState(false);
   const [history, dispatch] = useReducer(historyReducer, initial, (list) =>
     startHistory(list.map((a) => ({ id: a.id, title: a.title, body: a.body, region: a.region }))),
   );
@@ -117,6 +118,9 @@ export function AnnotationEditor({
         maxZoomPixelRatio: 2,
         visibilityRatio: 0.5,
       });
+      // 타일을 내보내는 곳(공개 사이트·스토리지)에 닿지 못하면 알린다. 영역 좌표가 원본 크기 기준이라
+      // 저해상도 사진으로 바꿔 열지 않고(편집하면 좌표가 어긋날 수 있다), 주석 글만 고칠 수 있게 둔다.
+      viewer.addHandler("open-failed", () => setTilesFailed(true));
       const anno = createOSDAnnotator(viewer, {
         drawingEnabled: false,
         userSelectAction: readOnly ? UserSelectAction.SELECT : UserSelectAction.EDIT,
@@ -318,11 +322,11 @@ export function AnnotationEditor({
         <div role="toolbar" aria-label="뷰어 도구" className="flex flex-wrap items-center gap-2">
           {!readOnly && (
             <>
-              <Button type="button" variant={drawing ? "default" : "outline"} size="sm" onClick={toggleDrawing} aria-pressed={drawing} disabled={!ready}>
+              <Button type="button" variant={drawing ? "default" : "outline"} size="sm" onClick={toggleDrawing} aria-pressed={drawing} disabled={!ready || tilesFailed}>
                 <PenSquare aria-hidden />
                 영역 그리기
               </Button>
-              <Button type="button" variant="outline" size="sm" onClick={addFromViewport} disabled={!ready}>
+              <Button type="button" variant="outline" size="sm" onClick={addFromViewport} disabled={!ready || tilesFailed}>
                 <Crosshair aria-hidden />
                 보이는 영역으로 추가
               </Button>
@@ -366,11 +370,14 @@ export function AnnotationEditor({
         </div>
         {/* 뷰어 안에 초점을 받는 캔버스가 있어 role="img"를 쓰지 않는다(자식이 장식으로 바뀐다). 사진 설명은 글로 둔다. */}
         <p className="sr-only">사진: {imageAlt}</p>
+        <p role="alert" className={tilesFailed ? "rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm" : "sr-only"}>
+          {tilesFailed ? "딥줌 타일을 불러오지 못해 흐린 미리보기만 보입니다. 주석 글은 고칠 수 있고, 영역은 타일이 다시 보일 때 고칩니다." : ""}
+        </p>
         <div
           ref={containerRef}
           aria-describedby={hintId}
-          className="relative h-[60vh] min-h-80 overflow-hidden rounded-lg border bg-neutral-900 lg:h-[calc(100vh-14rem)]"
-          style={{ backgroundColor: image.dominantColor }}
+          className="relative h-[60vh] min-h-80 overflow-hidden rounded-lg border bg-neutral-900 bg-contain bg-center bg-no-repeat lg:h-[calc(100vh-14rem)]"
+          style={{ backgroundColor: image.dominantColor, backgroundImage: tilesFailed ? `url(${image.lqip})` : undefined }}
         />
         <p id={hintId} className="text-xs text-muted-foreground">
           {drawing ? "이미지 위를 끌어 사각형을 그립니다. 다 그렸으면 '영역 그리기'를 다시 눌러 끕니다." : "끌어서 움직이고, 휠이나 두 손가락으로 확대합니다."}
@@ -464,7 +471,7 @@ export function AnnotationEditor({
           })}
         </ol>
         {!readOnly && items.length > 0 && (
-          <Button type="button" variant="outline" onClick={addFromViewport} disabled={!ready} className="self-start">
+          <Button type="button" variant="outline" onClick={addFromViewport} disabled={!ready || tilesFailed} className="self-start">
             <Plus aria-hidden />
             주석 추가
           </Button>

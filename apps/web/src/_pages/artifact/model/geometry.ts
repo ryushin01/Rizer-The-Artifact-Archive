@@ -27,3 +27,24 @@ export function padRect(
     height: Math.min(size.height, rect.y + rect.height + padY) - y,
   };
 }
+
+/**
+ * 원본 픽셀 사각형 → OpenSeadragon 뷰포트 좌표(이미지 너비가 1). 받은 그림의 실제 크기와 상관없이 원본 크기로 계산하므로,
+ * 딥줌 타일 대신 미리보기·저해상도 이미지로 바꿔 열어도 주석 영역이 같은 자리에 놓인다.
+ */
+export function imageRectToViewport(
+  rect: { x: number; y: number; width: number; height: number },
+  size: { width: number; height: number },
+) {
+  const scale = 1 / size.width;
+  return { x: rect.x * scale, y: rect.y * scale, width: rect.width * scale, height: rect.height * scale };
+}
+
+type Box = { left: number; top: number; right: number; bottom: number };
+
+/** 두 사각형(화면 좌표)이 겹치는지. 맞닿기만 하거나 크기가 없는(숨은 요소) 사각형은 겹치지 않는다고 본다. */
+export function boxesOverlap(a: Box, b: Box): boolean {
+  const empty = (r: Box) => r.right <= r.left || r.bottom <= r.top;
+  if (empty(a) || empty(b)) return false;
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}

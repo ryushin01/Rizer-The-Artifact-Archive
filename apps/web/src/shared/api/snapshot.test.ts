@@ -36,6 +36,15 @@ describe("저장해 둔 공개 유물 사본", () => {
     expect(items[0]!.slug).toBe("excalibur");
   });
 
+  it("주석에서 맞은 결과에는 관리 화면처럼 그 주석(투어 번호·제목)을 붙이고, 이름이 맞은 결과에는 붙이지 않는다", async () => {
+    const { items } = await snapshotList({ q: "덩굴" });
+    expect(items.find((a) => a.slug === "holy-grail")?.matchedNote).toEqual({ number: 2, title: "포도 덩굴 속 인물" });
+    expect((await snapshotList({ q: "엑스칼리버" })).items[0]?.matchedNote).toBeUndefined();
+    // 영어판은 화면에 보일 번역 주석에서 찾는다.
+    const en = await snapshotList({ q: "vine", locale: "en" });
+    expect(en.items.find((a) => a.slug === "holy-grail")?.matchedNote?.number).toBe(2);
+  });
+
   it("오래된 순은 첫 기록 연도로 정렬한다", async () => {
     const { items } = await snapshotList({ sort: "oldest" });
     const years = items.map((a) => a.recordYear);
