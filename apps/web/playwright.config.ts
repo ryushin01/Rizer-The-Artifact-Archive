@@ -1,6 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
 
-import { ADMIN_PORT, DEAD_ADMIN_URL, E2E_ENV, OFFLINE_WEB_PORT, WEB_PORT } from "./e2e/env";
+import {
+  ADMIN_PORT,
+  DB_DOWN_ADMIN_PORT,
+  DB_DOWN_ADMIN_URL,
+  DEAD_ADMIN_URL,
+  DEAD_DATABASE_URL,
+  E2E_ENV,
+  OFFLINE_WEB_PORT,
+  WEB_PORT,
+} from "./e2e/env";
 
 // CI와 pnpm check는 앞 단계의 빌드 결과를 그대로 쓴다(빌드 때 같은 E2E_ENV를 넣는다).
 const buildThen = (dir: string, command: string) =>
@@ -68,6 +77,14 @@ export default defineConfig({
       reuseExistingServer: !process.env.CI,
       timeout: 300_000,
       env: { ...E2E_ENV, ARCHIVE_API_URL: DEAD_ADMIN_URL },
+    },
+    // 같은 관리 화면 빌드를 운영 DB(PostgreSQL)가 끊긴 상태로 하나 더 띄운다(offline.spec의 읽기 전용 데모 모드).
+    {
+      command: `pnpm --dir ../admin start --port ${DB_DOWN_ADMIN_PORT}`,
+      url: `${DB_DOWN_ADMIN_URL}/login`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 300_000,
+      env: { ...E2E_ENV, DATABASE_URL: DEAD_DATABASE_URL, NEXTAUTH_URL: DB_DOWN_ADMIN_URL },
     },
   ],
 });

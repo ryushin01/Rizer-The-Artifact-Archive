@@ -16,6 +16,16 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 const WAIT = { timeout: 5000 };
 
 describe("ArtifactForm", () => {
+  it("운영 DB가 끊긴 데모 모드면 저장 단추를 끄고 이유를 단추 설명으로 알린다", async () => {
+    const reason = "데이터베이스에 연결할 수 없어 지금은 저장·삭제할 수 없습니다.";
+    render(<ArtifactForm artifact={makeArtifactFixture(0)} version={1} readOnly disabledReason={reason} />);
+    const save = screen.getByRole("button", { name: "저장" });
+    expect(save).toBeDisabled();
+    expect(save).toHaveAccessibleDescription(reason);
+    await userEvent.click(save);
+    expect(saveArtifactAction).not.toHaveBeenCalled();
+  });
+
   it("만들기 버튼을 더블 클릭해도 저장 요청은 한 번이다", async () => {
     let resolve!: (v: unknown) => void;
     saveArtifactAction.mockReturnValue(new Promise((r) => (resolve = r)));

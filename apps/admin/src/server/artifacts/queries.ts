@@ -11,7 +11,7 @@ import {
 
 import { connection } from "next/server";
 
-import { getDb } from "@/db/server";
+import { getConsoleDb, getDb } from "@/db/server";
 import { getStorage } from "@/server/storage";
 
 import { localizeAnnotations, localizeArtifact, searchEnglish } from "./localize";
@@ -25,16 +25,22 @@ const repo = async () => {
   return createArtifactRepository(await getDb());
 };
 
+/** 관리 화면용: 운영 DB가 끊기면 읽기 전용 데모 DB(시드)를 읽는다. 공개 API는 위 repo()로 지금처럼 운영 DB만 읽는다. */
+const consoleRepo = async () => {
+  await connection();
+  return createArtifactRepository(await getConsoleDb());
+};
+
 /** 어드민 목록(비공개 포함). limit을 주면 그 쪽만 읽고 전체 개수를 함께 준다. */
 export async function listForAdmin(query: AdminArtifactQuery) {
   const storage = getStorage();
-  const { rows, total } = await (await repo()).page(query);
+  const { rows, total } = await (await consoleRepo()).page(query);
   return { items: rows.map((r) => toArtifactSummary(r, storage)), total };
 }
 
 /** 어드민 상세(비공개 포함) */
 export async function getForAdmin(id: string) {
-  const r = await repo();
+  const r = await consoleRepo();
   const row = await r.get(id);
   if (!row) return null;
   return {
@@ -46,7 +52,7 @@ export async function getForAdmin(id: string) {
 }
 
 export async function getStats() {
-  const r = await repo();
+  const r = await consoleRepo();
   const storage = getStorage();
   const [stats, recent] = await Promise.all([r.stats(), r.recent(6)]);
   return { stats, recent: recent.map((row) => toArtifactSummary(row, storage)) };

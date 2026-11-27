@@ -7,6 +7,11 @@ export const ADMIN_URL = `http://localhost:${ADMIN_PORT}`;
 export const OFFLINE_WEB_PORT = Number(process.env.E2E_OFFLINE_WEB_PORT ?? 3182);
 export const OFFLINE_WEB_URL = `http://localhost:${OFFLINE_WEB_PORT}`;
 export const DEAD_ADMIN_URL = "http://localhost:3189";
+/** 운영 DB(DATABASE_URL)가 끊긴 관리 화면: 같은 빌드를 아무도 듣지 않는 PostgreSQL 주소로 띄운다(읽기 전용 데모 모드) */
+export const DB_DOWN_ADMIN_PORT = Number(process.env.E2E_DB_DOWN_ADMIN_PORT ?? 3183);
+export const DB_DOWN_ADMIN_URL = `http://localhost:${DB_DOWN_ADMIN_PORT}`;
+/** 접속 정보가 아니라 닿지 않는 로컬 주소다(3199에는 아무것도 없다). */
+export const DEAD_DATABASE_URL = "postgres://rizer:rizer@localhost:3199/rizer";
 export const CURATOR = { email: "curator@rizer.dev", password: "e2e-curator-pass" };
 
 export const E2E_ENV = {

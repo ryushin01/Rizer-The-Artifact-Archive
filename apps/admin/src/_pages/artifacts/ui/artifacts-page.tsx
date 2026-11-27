@@ -8,6 +8,7 @@ import { buttonVariants } from "@rizer/ui/components/button";
 import { Skeleton } from "@rizer/ui/components/skeleton";
 
 import { canEdit } from "@/entities/user";
+import { getDbMode } from "@/db/server";
 import { getCurrentUser } from "@/server/auth/current-user";
 import { listForAdmin } from "@/server/artifacts/queries";
 import { PageHeading, ReadOnlyBanner } from "@/widgets/app-shell";
@@ -27,8 +28,9 @@ async function Content({ searchParams }: { searchParams: PageProps<"/artifacts">
   const status = artifactStatusSchema.safeParse(one(params.status)).data;
   const requested = Math.max(1, Number.parseInt(one(params.page) ?? "1", 10) || 1);
   const query = { q, gallery, status, sort: "featured" as const, limit: PAGE_SIZE };
-  const [user, first] = await Promise.all([
+  const [user, mode, first] = await Promise.all([
     getCurrentUser(),
+    getDbMode(),
     listForAdmin({ ...query, offset: (requested - 1) * PAGE_SIZE }),
   ]);
   const pageCount = Math.max(1, Math.ceil(first.total / PAGE_SIZE));
@@ -49,7 +51,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/artifacts">
           )
         }
       />
-      {!canEdit(user) && <ReadOnlyBanner />}
+      {/* 데모 모드(운영 DB 끊김)의 안내는 콘솔 틀이 위쪽에 띄운다. */}
+      {!canEdit(user) && mode === "live" && <ReadOnlyBanner />}
       <ArtifactFilters q={q} gallery={gallery} status={status} />
       <p className="sr-only" role="status">
         검색 결과 {total}점{pageCount > 1 && `, ${pageCount}쪽 중 ${page}쪽`}

@@ -3,14 +3,14 @@ import { PREVIEW_TTL_MS, verifyPreview } from "@rizer/domain/preview";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getDb } from "@/db/server";
+import { getConsoleDb, getDb } from "@/db/server";
 import { createTestDb } from "@/db/testing";
 import { getCurrentUser } from "@/server/auth/current-user";
 
 import { previewHandler } from "./preview";
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/db/server", () => ({ getDb: vi.fn() }));
+vi.mock("@/db/server", () => ({ getDb: vi.fn(), getConsoleDb: vi.fn() }));
 // 테스트에는 요청 범위가 없으므로 "요청마다 읽기" 표시(connection)만 바꾼다.
 vi.mock(import("next/server"), async (importOriginal) => ({ ...(await importOriginal()), connection: async () => {} }));
 vi.mock("@/server/auth/current-user", () => ({ getCurrentUser: vi.fn() }));
@@ -22,6 +22,8 @@ const open = (id: string) =>
 async function openTestDb() {
   const db = await createTestDb();
   vi.mocked(getDb).mockResolvedValue(db);
+  // 관리 화면 읽기(getForAdmin)는 운영 DB가 정상이면 같은 DB다.
+  vi.mocked(getConsoleDb).mockResolvedValue(db);
   return db;
 }
 

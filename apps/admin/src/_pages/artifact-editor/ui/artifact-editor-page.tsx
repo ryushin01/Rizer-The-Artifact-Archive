@@ -1,18 +1,19 @@
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ArrowLeft, ExternalLink, Trash2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { Alert, AlertDescription } from "@rizer/ui/components/alert";
-import { buttonVariants } from "@rizer/ui/components/button";
+import { Button, buttonVariants } from "@rizer/ui/components/button";
 import { Skeleton } from "@rizer/ui/components/skeleton";
 
 import { StatusBadge } from "@/entities/artifact";
-import { canEdit } from "@/entities/user";
+import { canEdit, OFFLINE_DISABLED_REASON } from "@/entities/user";
 import { ArtifactForm } from "./artifact-form";
 import { DeleteArtifactButton } from "./delete-artifact-button";
 import { PublishToggle } from "./publish-toggle";
+import { getDbMode } from "@/db/server";
 import { getCurrentUser } from "@/server/auth/current-user";
 import { getForAdmin } from "@/server/artifacts/queries";
 import { webUrl } from "@/shared/config";
@@ -57,11 +58,12 @@ export async function generateEditMetadata({ params }: PageProps<"/artifacts/[id
 }
 
 async function EditContent({ params, searchParams }: PageProps<"/artifacts/[id]">) {
-  const [{ id }, query, user] = await Promise.all([params, searchParams, getCurrentUser()]);
+  const [{ id }, query, user, mode] = await Promise.all([params, searchParams, getCurrentUser(), getDbMode()]);
   const found = await getForAdmin(id);
   if (!found) notFound();
   const { artifact } = found;
   const editable = canEdit(user);
+  const offline = mode === "demo";
   return (
     <>
       {backLink}
@@ -103,17 +105,35 @@ async function EditContent({ params, searchParams }: PageProps<"/artifacts/[id]"
             )}
             {editable && <PublishToggle id={artifact.id} status={artifact.status} />}
             {editable && <DeleteArtifactButton id={artifact.id} title={artifact.title} />}
+            {/* 데모 모드(운영 DB 끊김): 삭제를 끈 채 보여 주고 이유를 단추 아래 문구로 잇는다(저장 단추도 같은 문구). */}
+            {offline && (
+              <Button type="button" variant="outline" disabled aria-describedby="offline-disabled-reason">
+                <Trash2 aria-hidden />
+                삭제
+              </Button>
+            )}
           </>
         }
       />
-      {!editable && <ReadOnlyBanner />}
+      {offline ? (
+        <p id="offline-disabled-reason" className="text-sm text-black/70">
+          {OFFLINE_DISABLED_REASON}
+        </p>
+      ) : (
+        !editable && <ReadOnlyBanner />
+      )}
       {query.created && (
         <Alert>
           <AlertDescription>유물을 만들었습니다. 이제 원본 이미지를 올리세요.</AlertDescription>
         </Alert>
       )}
       <ImageCard artifact={artifact} readOnly={!editable} />
-      <ArtifactForm artifact={artifact} version={found.versions.content} readOnly={!editable} />
+      <ArtifactForm
+        artifact={artifact}
+        version={found.versions.content}
+        readOnly={!editable}
+        disabledReason={offline ? OFFLINE_DISABLED_REASON : undefined}
+      />
     </>
   );
 }

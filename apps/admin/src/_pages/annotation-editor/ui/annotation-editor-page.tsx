@@ -7,8 +7,9 @@ import { Suspense } from "react";
 import { buttonVariants } from "@rizer/ui/components/button";
 import { Skeleton } from "@rizer/ui/components/skeleton";
 
-import { canEdit } from "@/entities/user";
+import { canEdit, OFFLINE_DISABLED_REASON } from "@/entities/user";
 import { AnnotationEditor } from "./annotation-editor";
+import { getDbMode } from "@/db/server";
 import { getCurrentUser } from "@/server/auth/current-user";
 import { getForAdmin } from "@/server/artifacts/queries";
 import { PageHeading, ReadOnlyBanner } from "@/widgets/app-shell";
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/artifacts/[id]/an
 }
 
 async function Content({ params }: PageProps<"/artifacts/[id]/annotations">) {
-  const [{ id }, user] = await Promise.all([params, getCurrentUser()]);
+  const [{ id }, user, mode] = await Promise.all([params, getCurrentUser(), getDbMode()]);
   const found = await getForAdmin(id);
   if (!found) notFound();
   const { artifact, annotations } = found;
@@ -35,7 +36,8 @@ async function Content({ params }: PageProps<"/artifacts/[id]/annotations">) {
         title={`${artifact.title} 주석`}
         description="이미지의 한 부분을 골라 설명을 답니다. 목록 순서가 공개 사이트 안내 투어의 순서입니다."
       />
-      {!canEdit(user) && <ReadOnlyBanner />}
+      {/* 데모 모드(운영 DB 끊김)의 안내는 콘솔 틀이 위쪽에 띄운다. */}
+      {!canEdit(user) && mode === "live" && <ReadOnlyBanner />}
       {artifact.image ? (
         <AnnotationEditor
           artifactId={artifact.id}
@@ -44,6 +46,7 @@ async function Content({ params }: PageProps<"/artifacts/[id]/annotations">) {
           initial={annotations}
           version={found.versions.annotations}
           readOnly={!canEdit(user)}
+          disabledReason={mode === "demo" ? OFFLINE_DISABLED_REASON : undefined}
         />
       ) : (
         <p className="text-muted-foreground">먼저 원본 이미지를 올려 주세요.</p>

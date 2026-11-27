@@ -51,3 +51,17 @@ export const ReadOnly: StoryObj<typeof meta> = {
     await expect(within(canvasElement).getByLabelText("이름")).toHaveAttribute("readonly");
   },
 };
+
+/** 운영 DB가 끊긴 데모 모드: 저장 단추를 끄고 단추 옆 문구로 이유를 알린다. */
+export const Offline: StoryObj<typeof meta> = {
+  args: {
+    artifact: makeArtifactFixture(1),
+    readOnly: true,
+    disabledReason: "데이터베이스에 연결할 수 없어 지금은 저장·삭제할 수 없습니다. 연결이 돌아오면 다시 할 수 있습니다.",
+  },
+  play: async ({ canvasElement }) => {
+    const save = within(canvasElement).getByRole("button", { name: "저장" });
+    await expect(save).toBeDisabled();
+    await expect(save).toHaveAccessibleDescription(/데이터베이스에 연결할 수 없어/);
+  },
+};
