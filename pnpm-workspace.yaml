@@ -7,5 +7,12 @@ allowBuilds:
 # 운영 의존성 보안 경고 대응: @vercel/blob → @vercel/cli-config가 고정한 zod 4.1(GHSA-mrhx-c7xc-m3w5)을 같은 메이저의 수정 버전으로
 overrides:
   "zod@<4.6.6": ^4.6.7
+  # 2026-12 Dependabot 보안 경고 대응(개발 도구의 하위 의존)
+  "cross-spawn@>=7 <7.1.0": ^7.1.0
+  "minimatch@>=7 <11.0.8": ^11.0.8
+  "glob@>=13.0.5 <14.0.6": ^14.0.6
+  "get-uri@>=8 <8.0.2": ^8.0.2
+  "esbuild@<0.25.0": ^0.25.0
+  "ws@>=8 <8.23.0": ^8.23.0
 patchedDependencies:
   '@ssgoi/core@7.5.0': patches/@ssgoi__core@7.5.0.patch
