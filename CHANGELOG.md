@@ -1,5 +1,20 @@
 # 변경 기록
 
+## 1.5.6 — 2026-12-05
+
+개발 도구가 쓰는 하위 의존성의 보안 경고(Dependabot)를 고쳤습니다. cross-spawn·minimatch·glob·basic-ftp·esbuild·ws를 고쳐진 버전으로 올렸고, 화면·데이터·운영 동작은 그대로입니다.
+
+### 보안
+
+- `pnpm-workspace.yaml`의 `overrides`로 하위 의존성을 같은 범위의 고쳐진 버전으로 올렸습니다
+  - cross-spawn 7.0.6 → 7.1.2 (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh) — ESLint 등
+  - minimatch 10.2.6·11.0.7 → 11.0.10 (GHSA-g3hv-75wg-m249, GHSA-c859-jr93-m5j4) — typescript-eslint·ts-morph·glob
+  - glob 13.0.7·14.0.4 → 14.0.7 (GHSA-qxr8-q827-836c) — Storybook 문서 생성 플러그인·Sentry 번들 플러그인
+  - basic-ftp 5.3.1 → 6.2.6 (GHSA-5pm8-86m8-9m6r) — get-uri 8.0.1 → 8.0.2(Lighthouse CI의 프록시 의존)
+  - esbuild 0.18.20 → 0.25.12 (GHSA-67mh-4wv8-2f99) — drizzle-kit이 쓰는 @esbuild-kit/core-utils
+  - ws 8.22.1 → 8.23.1 (GHSA-37g9-w4hg-h9qr) — Vitest 브라우저 모드
+- `pnpm audit` 결과 알려진 취약점 0건
+
 ## 1.5.5 — 2026-11-27
 
 운영 DB(Neon)가 끊겨도 관리 화면이 열리게 했습니다. 서버가 짧은 시간 안에 DB에 닿지 못하면, 전시실 사본과 같은 시드 데이터를 읽기 전용 데모 모드로 보여 줍니다. DB가 정상이면 동작은 그대로입니다.
