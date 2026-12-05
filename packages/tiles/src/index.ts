@@ -89,8 +89,7 @@ export async function generateDeepZoom(
   const scale = maxSize ? Math.min(1, maxSize / Math.max(fullWidth, fullHeight)) : 1;
   const width = Math.round(fullWidth * scale);
   const height = Math.round(fullHeight * scale);
-  const resized =
-    scale < 1 ? await original().resize(width, height, { fit: "fill" }).png({ compressionLevel: 1 }).toBuffer() : null;
+  const resized = scale < 1 ? await original().resize(width, height, { fit: "fill" }).png({ compressionLevel: 1 }).toBuffer() : null;
   const source = () => (resized ? sharp(resized, { limitInputPixels: maxPixels }) : original());
 
   await rm(path.join(/*turbopackIgnore: true*/ outDir, `${name}_files`), { recursive: true, force: true });
@@ -128,10 +127,7 @@ export async function generateDeepZoom(
 
 /** 미리보기(파일 경로 또는 Buffer)에서 카드용 썸네일(긴 변 960px WebP)을 만든다. 작은 이미지는 키우지 않는다. */
 export async function writeThumbnail(preview: string | Buffer, outFile: string): Promise<void> {
-  await sharp(preview)
-    .resize(THUMB_SIZE, THUMB_SIZE, { fit: "inside", withoutEnlargement: true })
-    .webp({ quality: 80 })
-    .toFile(outFile);
+  await sharp(preview).resize(THUMB_SIZE, THUMB_SIZE, { fit: "inside", withoutEnlargement: true }).webp({ quality: 80 }).toFile(outFile);
 }
 
 async function countFiles(dir: string): Promise<number> {

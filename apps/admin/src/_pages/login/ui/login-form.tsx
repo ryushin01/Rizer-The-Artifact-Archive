@@ -33,7 +33,11 @@ export function LoginForm({
   const [error, setError] = useState(initialError);
   const [pending, startTransition] = useTransition();
   // 하이드레이션 전에 제출하면 브라우저가 폼을 GET으로 보내 비밀번호가 주소에 실린다. 준비될 때까지 막는다.
-  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  const hydrated = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
 
   // 성공하면 화면을 떠나므로 실패했을 때만 잠금을 푼다.
   const locked = useRef(false);

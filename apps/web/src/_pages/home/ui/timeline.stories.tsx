@@ -32,4 +32,3 @@ export const FilterByEra: StoryObj<typeof meta> = {
     await expect(canvas.getByRole("listitem")).toHaveTextContent("기원전 750년경");
   },
 };
-

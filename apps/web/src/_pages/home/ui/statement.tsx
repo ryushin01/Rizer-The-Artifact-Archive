@@ -124,7 +124,9 @@ const Pager = styled.div`
     height: 3px;
     border-radius: 2px;
     background: ${({ theme }) => theme.color.lineStrong};
-    transition: width 0.4s, background 0.4s;
+    transition:
+      width 0.4s,
+      background 0.4s;
   }
   span[data-active="true"] {
     width: 36px;

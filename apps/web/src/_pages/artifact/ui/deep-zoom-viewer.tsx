@@ -29,7 +29,11 @@ const subscribeFullscreen = (onChange: () => void) => {
 };
 /** 요소 전체 화면을 쓸 수 있는지. 서버에서는 알 수 없으므로 있다고 보고, 없는 브라우저는 하이드레이션 뒤 숨긴다. */
 const useFullscreenEnabled = () =>
-  useSyncExternalStore(subscribeFullscreen, () => Boolean(document.fullscreenEnabled), () => true);
+  useSyncExternalStore(
+    subscribeFullscreen,
+    () => Boolean(document.fullscreenEnabled),
+    () => true,
+  );
 
 /**
  * 딥줌 뷰어(OpenSeadragon). 화면에 보이는 타일만 내려받는다.
@@ -243,7 +247,9 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
   return (
     <Wrap ref={wrapRef} aria-label={t.label(title)} $markers={markersVisible} data-zoom-enter-key={transitionKey}>
       {/* 뷰어 안에 초점을 받는 캔버스와 주석 버튼이 있어 role="img"를 쓰지 않고, 사진 설명은 글로 둔다. */}
-      <p className="sr-only">{t.photo}: {imageAlt}</p>
+      <p className="sr-only">
+        {t.photo}: {imageAlt}
+      </p>
       <Stage
         ref={hostRef}
         aria-describedby={helpId}
@@ -270,13 +276,7 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
             <IconHome />
           </IconButton>
           {canFullscreen && (
-            <IconButton
-              type="button"
-              aria-label={t.fullscreen}
-              aria-pressed={fullscreen}
-              onClick={toggleFullscreen}
-              disabled={!ready}
-            >
+            <IconButton type="button" aria-label={t.fullscreen} aria-pressed={fullscreen} onClick={toggleFullscreen} disabled={!ready}>
               <IconExpand />
             </IconButton>
           )}
@@ -334,7 +334,9 @@ const Wrap = styled.section<{ $markers: boolean }>`
     display: ${({ $markers }) => ($markers ? "block" : "none")};
     border: 1px dashed rgba(244, 242, 238, 0.35);
     border-radius: 6px;
-    transition: border-color 0.3s, background 0.3s;
+    transition:
+      border-color 0.3s,
+      background 0.3s;
     pointer-events: none;
   }
   .rz-region[data-active="true"] {
@@ -355,7 +357,9 @@ const Wrap = styled.section<{ $markers: boolean }>`
     font-family: ${({ theme }) => theme.font.mono};
     font-size: 13px;
     cursor: pointer;
-    box-shadow: 0 0 0 4px rgba(226, 40, 60, 0.3), 0 4px 14px rgba(0, 0, 0, 0.5);
+    box-shadow:
+      0 0 0 4px rgba(226, 40, 60, 0.3),
+      0 4px 14px rgba(0, 0, 0, 0.5);
     transition: transform 0.2s;
     &:hover {
       transform: scale(1.12);

@@ -52,7 +52,9 @@ describe("generateDeepZoom", () => {
 
   it("작은 원본은 미리보기·썸네일을 키우지 않는다", async () => {
     const out = path.join(dir, "small");
-    const tiny = await sharp({ create: { width: 300, height: 200, channels: 3, background: "#123456" } }).png().toBuffer();
+    const tiny = await sharp({ create: { width: 300, height: 200, channels: 3, background: "#123456" } })
+      .png()
+      .toBuffer();
     await generateDeepZoom(tiny, out);
     for (const file of ["preview.webp", "thumb.webp"]) {
       const meta = await sharp(path.join(out, file)).metadata();

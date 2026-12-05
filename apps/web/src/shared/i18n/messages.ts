@@ -4,17 +4,14 @@ import type { Locale } from "@rizer/domain";
 const ko = {
   meta: {
     title: "Rizer — 전설 유물 아카이브",
-    description:
-      "엑스칼리버, 성배, 묠니르. 전설 속 유물을 초고해상도 딥줌으로 확대해 보고 부분마다 달린 해설을 읽는 온라인 전시실.",
+    description: "엑스칼리버, 성배, 묠니르. 전설 속 유물을 초고해상도 딥줌으로 확대해 보고 부분마다 달린 해설을 읽는 온라인 전시실.",
     ogLocale: "ko_KR",
     archiveTitle: "아카이브",
-    archiveDescription:
-      "세계 곳곳의 전설 속 유물을 이름, 전시실, 종류로 찾아봅니다.",
+    archiveDescription: "세계 곳곳의 전설 속 유물을 이름, 전시실, 종류로 찾아봅니다.",
     artifactFallback: "유물",
     ogAlt: "Rizer Archive 유물 공유 이미지",
     ogFallbackTitle: "전설 속 유물",
-    ogFallbackPower:
-      "전설 속 유물을 딥줌으로 확대해 보고 해설을 읽는 온라인 전시실",
+    ogFallbackPower: "전설 속 유물을 딥줌으로 확대해 보고 해설을 읽는 온라인 전시실",
   },
   newWindow: " (새 창)",
   skipLink: "본문 바로가기",
@@ -47,8 +44,7 @@ const ko = {
     nowViewing: (title: string) => `지금 보는 유물: ${title}`,
   },
   statement: {
-    title:
-      "전설이 남긴 것이 한 자루의 검, 하나의 잔, 하나의 성물이라면 — 그 모습을 가까이 들여다볼 수 있다면",
+    title: "전설이 남긴 것이 한 자루의 검, 하나의 잔, 하나의 성물이라면 — 그 모습을 가까이 들여다볼 수 있다면",
     words: ["한 자루의 검", "하나의 잔", "하나의 성물"],
   },
   collection: {
@@ -62,20 +58,17 @@ const ko = {
   },
   realms: {
     title: "열 갈래의 신화, 열 개의 전시실",
-    description:
-      "유물은 처음 등장한 신화와 전설에 따라 전시실로 나뉩니다. 전시실을 고르면 그 전설의 유물만 모아 봅니다.",
+    description: "유물은 처음 등장한 신화와 전설에 따라 전시실로 나뉩니다. 전시실을 고르면 그 전설의 유물만 모아 봅니다.",
     soon: "준비 중",
     more: (names: string, rest: number) => `${names} 외 ${rest}점`,
   },
   map: {
     title: "전설이 전해진 곳",
-    description:
-      "대서양 끝의 섬에서 동해까지, 유물 이야기가 전해진 땅입니다. 이름을 고르면 그 전시실로 들어갑니다.",
+    description: "대서양 끝의 섬에서 동해까지, 유물 이야기가 전해진 땅입니다. 이름을 고르면 그 전시실로 들어갑니다.",
   },
   timeline: {
     title: "처음 글로 남은 순간",
-    description:
-      "전설은 입에서 입으로 먼저 전해졌습니다. 이 연표는 각 유물이 문헌에 처음 기록된 때를 따라갑니다.",
+    description: "전설은 입에서 입으로 먼저 전해졌습니다. 이 연표는 각 유물이 문헌에 처음 기록된 때를 따라갑니다.",
     eras: "시대",
     /** 가로로 넘기는 연표 영역의 이름. 섹션 제목과 같으면 같은 이름의 영역이 둘이 된다. */
     scroller: "연표 목록",
@@ -139,14 +132,12 @@ const ko = {
     clear: "조건 지우기",
     results: "검색 결과",
     retry: "다시 시도",
-    empty:
-      "조건에 맞는 유물이 없습니다. 검색어를 줄이거나 다른 전시실을 골라 보세요.",
+    empty: "조건에 맞는 유물이 없습니다. 검색어를 줄이거나 다른 전시실을 골라 보세요.",
     shown: (total: number, shown: number) => `${total}점 중 ${shown}점`,
     more: "유물 더 보기",
     moreLoading: "불러오는 중…",
     moreError: "더 불러오지 못했습니다. 버튼을 다시 눌러 주세요.",
-    moreDone: (added: number, total: number, shown: number) =>
-      `${added}점을 더 불러왔습니다. ${total}점 중 ${shown}점을 보고 있습니다.`,
+    moreDone: (added: number, total: number, shown: number) => `${added}점을 더 불러왔습니다. ${total}점 중 ${shown}점을 보고 있습니다.`,
     loadError: "유물 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
   },
   card: {
@@ -172,11 +163,9 @@ const ko = {
     notes: "사진 속 주석",
     story: "해설",
     credit: "사진 속 실제 소장품",
-    composite: (n: number) =>
-      `아래 소장품 사진 ${n}장을 이어 붙여 이 아카이브가 만든 합성 이미지입니다.`,
+    composite: (n: number) => `아래 소장품 사진 ${n}장을 이어 붙여 이 아카이브가 만든 합성 이미지입니다.`,
     photoBefore: "사진은 ",
-    photoAfter:
-      "입니다. 전설 속 유물의 모습을 떠올리게 하는 실제 소장품입니다.",
+    photoAfter: "입니다. 전설 속 유물의 모습을 떠올리게 하는 실제 소장품입니다.",
     related: (gallery: string) => `${gallery}의 다른 유물`,
     untranslated: "",
   },
@@ -210,12 +199,12 @@ const ko = {
     copyFailed: "복사하지 못했습니다. 주소 표시줄의 주소를 복사해 주세요.",
   },
   snapshot: {
-    notice: "관리 서버에 잠시 연결할 수 없어, 이 사이트에 저장해 둔 사본으로 전시를 보여 드립니다. 최근 수정한 내용은 빠져 있을 수 있습니다.",
+    notice:
+      "관리 서버에 잠시 연결할 수 없어, 이 사이트에 저장해 둔 사본으로 전시를 보여 드립니다. 최근 수정한 내용은 빠져 있을 수 있습니다.",
   },
   notFound: {
     pageTitle: "페이지를 찾을 수 없습니다 · Rizer Archive",
-    message:
-      "찾는 유물이 아카이브에 없습니다. 주소가 바뀌었거나 아직 공개하지 않은 유물입니다.",
+    message: "찾는 유물이 아카이브에 없습니다. 주소가 바뀌었거나 아직 공개하지 않은 유물입니다.",
     action: "아카이브로 가기",
     error: "화면을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
     errorCode: (code: string) => ` (오류 번호 ${code})`,
@@ -232,13 +221,11 @@ const en: Messages = {
       "Excalibur, the Holy Grail, Mjölnir. Zoom deep into legendary artifacts and read the story behind every detail in this online gallery.",
     ogLocale: "en_US",
     archiveTitle: "Archive",
-    archiveDescription:
-      "Search legendary artifacts from around the world by name, gallery and type.",
+    archiveDescription: "Search legendary artifacts from around the world by name, gallery and type.",
     artifactFallback: "Artifact",
     ogAlt: "Rizer Archive artifact share image",
     ogFallbackTitle: "Legendary Artifact",
-    ogFallbackPower:
-      "An online gallery for zooming into legendary artifacts and reading their stories",
+    ogFallbackPower: "An online gallery for zooming into legendary artifacts and reading their stories",
   },
   newWindow: " (opens in a new window)",
   skipLink: "Skip to main content",
@@ -271,8 +258,7 @@ const en: Messages = {
     nowViewing: (title: string) => `Now showing: ${title}`,
   },
   statement: {
-    title:
-      "If a legend left behind a blade, a vessel, a relic — and you could look at it up close",
+    title: "If a legend left behind a blade, a vessel, a relic — and you could look at it up close",
     words: ["A single blade", "A single cup", "A sacred relic"],
   },
   collection: {
@@ -286,8 +272,7 @@ const en: Messages = {
   },
   realms: {
     title: "Ten mythologies, ten galleries",
-    description:
-      "Artifacts are grouped by the myths and legends in which they first appear. Choose a gallery to see only that tradition.",
+    description: "Artifacts are grouped by the myths and legends in which they first appear. Choose a gallery to see only that tradition.",
     soon: "Coming soon",
     more: (names: string, rest: number) => `${names} and ${rest} more`,
   },
@@ -339,8 +324,7 @@ const en: Messages = {
   },
   cta: {
     button: "Browse the archive",
-    caption:
-      "Blades, cups, rings, flutes. Take a closer look at what legend left behind.",
+    caption: "Blades, cups, rings, flutes. Take a closer look at what legend left behind.",
   },
   count: (n: number) => String(n),
   archive: {
@@ -368,10 +352,8 @@ const en: Messages = {
     more: "Show more artifacts",
     moreLoading: "Loading…",
     moreError: "Could not load more. Please press the button again.",
-    moreDone: (added: number, total: number, shown: number) =>
-      `Loaded ${added} more. Showing ${shown} of ${total}.`,
-    loadError:
-      "Could not load the artifact list. Please try again in a moment.",
+    moreDone: (added: number, total: number, shown: number) => `Loaded ${added} more. Showing ${shown} of ${total}.`,
+    loadError: "Could not load the artifact list. Please try again in a moment.",
   },
   card: {
     firstRecord: (year: string) => `First recorded ${year}`,
@@ -381,8 +363,7 @@ const en: Messages = {
     preview: "Preview",
     previewNote: "This preview was opened from the admin. Visitors can't see unpublished artifacts.",
     previewExit: "End preview",
-    offline:
-      "The archive is temporarily unavailable. Please refresh in a moment.",
+    offline: "The archive is temporarily unavailable. Please refresh in a moment.",
     offlineTitle: "This artifact can't be loaded right now",
     offlineSnapshot: "While the admin server is unreachable, you can still browse all 300 artifacts from the saved copy.",
     offlineArchive: "Browse the archive from the saved copy",
@@ -396,13 +377,11 @@ const en: Messages = {
     notes: "Notes on the photograph",
     story: "Story",
     credit: "The object in the photo",
-    composite: (n: number) =>
-      `A composite image made by this archive from the ${n} museum photographs below.`,
+    composite: (n: number) => `A composite image made by this archive from the ${n} museum photographs below.`,
     photoBefore: "The photograph shows ",
     photoAfter: ", a real museum object that evokes the legendary artifact.",
     related: (gallery: string) => `More from ${gallery}`,
-    untranslated:
-      "This entry has not been translated yet and appears in Korean.",
+    untranslated: "This entry has not been translated yet and appears in Korean.",
   },
   viewer: {
     label: (title: string) => `Deep zoom viewer: ${title}`,
@@ -439,11 +418,9 @@ const en: Messages = {
   },
   notFound: {
     pageTitle: "Page not found · Rizer Archive",
-    message:
-      "This artifact is not in the archive. The address may have changed, or it has not been published yet.",
+    message: "This artifact is not in the archive. The address may have changed, or it has not been published yet.",
     action: "Go to the archive",
-    error:
-      "Something went wrong loading this page. Please try again in a moment.",
+    error: "Something went wrong loading this page. Please try again in a moment.",
     errorCode: (code: string) => ` (error ${code})`,
     retry: "Try again",
   },

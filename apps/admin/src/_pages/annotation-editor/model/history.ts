@@ -11,9 +11,7 @@ export type History = { past: Item[][]; present: Item[]; future: Item[][]; last?
 
 export type HistoryAction =
   /** 목록을 바꾼다. update는 순수 함수여야 한다. coalesce가 같고 1초 안이면 앞의 변경과 묶는다. */
-  | { type: "apply"; update: (list: Item[]) => Item[]; at: number; coalesce?: string }
-  | { type: "undo" }
-  | { type: "redo" };
+  { type: "apply"; update: (list: Item[]) => Item[]; at: number; coalesce?: string } | { type: "undo" } | { type: "redo" };
 
 /** 기록을 너무 많이 쌓지 않는다(메모리). */
 const LIMIT = 100;

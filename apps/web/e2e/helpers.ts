@@ -75,10 +75,12 @@ export async function waitForMarkersToSettle(page: Page) {
     () =>
       new Promise<boolean>((resolve) => {
         const read = () =>
-          [...document.querySelectorAll(".rz-marker")].map((m) => {
-            const r = m.getBoundingClientRect();
-            return `${r.x.toFixed(2)},${r.y.toFixed(2)}`;
-          }).join("|");
+          [...document.querySelectorAll(".rz-marker")]
+            .map((m) => {
+              const r = m.getBoundingClientRect();
+              return `${r.x.toFixed(2)},${r.y.toFixed(2)}`;
+            })
+            .join("|");
         const start = read();
         let frames = 0;
         const check = () => {

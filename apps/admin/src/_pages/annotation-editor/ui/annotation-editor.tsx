@@ -97,8 +97,7 @@ export function AnnotationEditor({
   useUnsavedChangesWarning(dirty && !readOnly);
 
   /** 목록을 바꾼다(실행 취소 기록에 남긴다). coalesce가 같은 변경은 1초 안이면 하나로 묶는다(글자 입력). */
-  const apply = (update: (list: Item[]) => Item[], coalesce?: string) =>
-    dispatch({ type: "apply", update, coalesce, at: eventTime() });
+  const apply = (update: (list: Item[]) => Item[], coalesce?: string) => dispatch({ type: "apply", update, coalesce, at: eventTime() });
   /** Annotorious의 사각형을 목록과 맞춘다(실행 취소·가져오기처럼 목록을 통째로 바꿀 때). */
   const syncShapes = (list: Item[]) =>
     annoRef.current?.setAnnotations(list.map((i) => toAnnotoriousShape(i.id, i.region, size)) as never, true);
@@ -131,10 +130,7 @@ export function AnnotationEditor({
         style: { fill: "#e11d48", fillOpacity: 0.15, stroke: "#e11d48", strokeWidth: 2 },
       });
       anno.setDrawingTool("rectangle");
-      anno.setAnnotations(
-        initial.map((a) => toAnnotoriousShape(a.id, a.region, sizeAtMount)) as never,
-        true,
-      );
+      anno.setAnnotations(initial.map((a) => toAnnotoriousShape(a.id, a.region, sizeAtMount)) as never, true);
       anno.on("createAnnotation", (created) => {
         const shape = created as unknown as Shape;
         const region = pixelsToRegion(shape.target.selector.geometry, sizeAtMount);
@@ -271,7 +267,9 @@ export function AnnotationEditor({
       setSelected(null);
       toast.success(`주석 ${imported.length}개를 가져왔습니다. 저장을 눌러야 반영됩니다.`);
     } catch (error) {
-      toast.error(error instanceof SyntaxError ? "JSON 파일을 읽지 못했습니다." : error instanceof Error ? error.message : "가져오지 못했습니다.");
+      toast.error(
+        error instanceof SyntaxError ? "JSON 파일을 읽지 못했습니다." : error instanceof Error ? error.message : "가져오지 못했습니다.",
+      );
     } finally {
       if (fileRef.current) fileRef.current.value = "";
     }
@@ -326,7 +324,14 @@ export function AnnotationEditor({
         <div role="toolbar" aria-label="뷰어 도구" className="flex flex-wrap items-center gap-2">
           {!readOnly && (
             <>
-              <Button type="button" variant={drawing ? "default" : "outline"} size="sm" onClick={toggleDrawing} aria-pressed={drawing} disabled={!ready || tilesFailed}>
+              <Button
+                type="button"
+                variant={drawing ? "default" : "outline"}
+                size="sm"
+                onClick={toggleDrawing}
+                aria-pressed={drawing}
+                disabled={!ready || tilesFailed}
+              >
                 <PenSquare aria-hidden />
                 영역 그리기
               </Button>
@@ -367,7 +372,14 @@ export function AnnotationEditor({
             <Button type="button" variant="ghost" size="icon-sm" onClick={() => zoom(1 / 1.5)} aria-label="축소" disabled={!ready}>
               <ZoomOut aria-hidden />
             </Button>
-            <Button type="button" variant="ghost" size="icon-sm" onClick={() => viewerRef.current?.viewport.goHome()} aria-label="전체 보기" disabled={!ready}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => viewerRef.current?.viewport.goHome()}
+              aria-label="전체 보기"
+              disabled={!ready}
+            >
               <Home aria-hidden />
             </Button>
           </div>
@@ -375,7 +387,9 @@ export function AnnotationEditor({
         {/* 뷰어 안에 초점을 받는 캔버스가 있어 role="img"를 쓰지 않는다(자식이 장식으로 바뀐다). 사진 설명은 글로 둔다. */}
         <p className="sr-only">사진: {imageAlt}</p>
         <p role="alert" className={tilesFailed ? "rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm" : "sr-only"}>
-          {tilesFailed ? "딥줌 타일을 불러오지 못해 흐린 미리보기만 보입니다. 주석 글은 고칠 수 있고, 영역은 타일이 다시 보일 때 고칩니다." : ""}
+          {tilesFailed
+            ? "딥줌 타일을 불러오지 못해 흐린 미리보기만 보입니다. 주석 글은 고칠 수 있고, 영역은 타일이 다시 보일 때 고칩니다."
+            : ""}
         </p>
         <div
           ref={containerRef}
@@ -384,7 +398,9 @@ export function AnnotationEditor({
           style={{ backgroundColor: image.dominantColor, backgroundImage: tilesFailed ? `url(${image.lqip})` : undefined }}
         />
         <p id={hintId} className="text-xs text-muted-foreground">
-          {drawing ? "이미지 위를 끌어 사각형을 그립니다. 다 그렸으면 '영역 그리기'를 다시 눌러 끕니다." : "끌어서 움직이고, 휠이나 두 손가락으로 확대합니다."}
+          {drawing
+            ? "이미지 위를 끌어 사각형을 그립니다. 다 그렸으면 '영역 그리기'를 다시 눌러 끕니다."
+            : "끌어서 움직이고, 휠이나 두 손가락으로 확대합니다."}
         </p>
       </section>
 
@@ -422,7 +438,13 @@ export function AnnotationEditor({
                 <Upload aria-hidden />
                 JSON 가져오기
               </Button>
-              <input ref={fileRef} type="file" accept=".json,.jsonld,application/json,application/ld+json" hidden onChange={(e) => importJson(e.target.files?.[0])} />
+              <input
+                ref={fileRef}
+                type="file"
+                accept=".json,.jsonld,application/json,application/ld+json"
+                hidden
+                onChange={(e) => importJson(e.target.files?.[0])}
+              />
             </>
           )}
         </div>
@@ -450,13 +472,33 @@ export function AnnotationEditor({
                   </Button>
                   {!readOnly && (
                     <div className="flex shrink-0">
-                      <Button type="button" variant="ghost" size="icon-sm" onClick={() => move(index, -1)} disabled={index === 0} aria-label={`${index + 1}번 주석을 위로`}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => move(index, -1)}
+                        disabled={index === 0}
+                        aria-label={`${index + 1}번 주석을 위로`}
+                      >
                         <ArrowUp aria-hidden />
                       </Button>
-                      <Button type="button" variant="ghost" size="icon-sm" onClick={() => move(index, 1)} disabled={index === items.length - 1} aria-label={`${index + 1}번 주석을 아래로`}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => move(index, 1)}
+                        disabled={index === items.length - 1}
+                        aria-label={`${index + 1}번 주석을 아래로`}
+                      >
                         <ArrowDown aria-hidden />
                       </Button>
-                      <Button type="button" variant="ghost" size="icon-sm" onClick={() => remove(item.id)} aria-label={`${index + 1}번 주석 삭제`}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => remove(item.id)}
+                        aria-label={`${index + 1}번 주석 삭제`}
+                      >
                         <Trash2 aria-hidden />
                       </Button>
                     </div>
@@ -466,11 +508,24 @@ export function AnnotationEditor({
                   <FieldGroup className="gap-3">
                     <Field>
                       <FieldLabel htmlFor={`${item.id}-title`}>제목</FieldLabel>
-                      <Input id={`${item.id}-title`} value={item.title} readOnly={readOnly} maxLength={80} onChange={(e) => update(item.id, { title: e.target.value }, `title:${item.id}`)} />
+                      <Input
+                        id={`${item.id}-title`}
+                        value={item.title}
+                        readOnly={readOnly}
+                        maxLength={80}
+                        onChange={(e) => update(item.id, { title: e.target.value }, `title:${item.id}`)}
+                      />
                     </Field>
                     <Field>
                       <FieldLabel htmlFor={`${item.id}-body`}>설명</FieldLabel>
-                      <Textarea id={`${item.id}-body`} value={item.body} readOnly={readOnly} rows={4} maxLength={1200} onChange={(e) => update(item.id, { body: e.target.value }, `body:${item.id}`)} />
+                      <Textarea
+                        id={`${item.id}-body`}
+                        value={item.body}
+                        readOnly={readOnly}
+                        rows={4}
+                        maxLength={1200}
+                        onChange={(e) => update(item.id, { body: e.target.value }, `body:${item.id}`)}
+                      />
                     </Field>
                     <fieldset className="grid grid-cols-4 gap-2">
                       <legend className="mb-1 text-xs text-muted-foreground">영역(이미지 크기에 대한 백분율)</legend>

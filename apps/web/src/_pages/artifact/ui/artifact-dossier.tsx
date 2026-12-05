@@ -91,7 +91,11 @@ export function ArtifactDossier({
           <Notes>
             {annotations.map((a, i) => (
               <li key={a.id}>
-                <NoteButton type="button" aria-pressed={a.id === activeId} onClick={() => dispatch(selected(a.id === activeId ? null : a.id))}>
+                <NoteButton
+                  type="button"
+                  aria-pressed={a.id === activeId}
+                  onClick={() => dispatch(selected(a.id === activeId ? null : a.id))}
+                >
                   <span className="n">{String(i + 1).padStart(2, "0")}</span>
                   <span className="t">{a.title}</span>
                 </NoteButton>
@@ -136,8 +140,7 @@ export function ArtifactDossier({
         ) : (
           <p>
             {t.photoBefore}
-            {source.objectTitle}({[source.objectCulture, source.objectDate].filter(Boolean).join(", ")})
-            {t.photoAfter}
+            {source.objectTitle}({[source.objectCulture, source.objectDate].filter(Boolean).join(", ")}){t.photoAfter}
           </p>
         )}
       </Credit>

@@ -35,7 +35,20 @@ describe("expectedVersion", () => {
     expect(expectedVersion("0")).toBe(0);
     expect(expectedVersion("12")).toBe(12);
     expect(expectedVersion(7)).toBe(7);
-    for (const value of [undefined, null, "", " 1", "1.5", "-1", "1e3", "2026-11-16T00:00:00.000Z", -1, 1.5, Number.NaN, "9007199254740993"]) {
+    for (const value of [
+      undefined,
+      null,
+      "",
+      " 1",
+      "1.5",
+      "-1",
+      "1e3",
+      "2026-11-16T00:00:00.000Z",
+      -1,
+      1.5,
+      Number.NaN,
+      "9007199254740993",
+    ]) {
       expect(expectedVersion(value), String(value)).toBeUndefined();
     }
   });

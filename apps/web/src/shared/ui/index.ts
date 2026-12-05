@@ -1,14 +1,4 @@
-export {
-  Button,
-  Container,
-  Display,
-  GlowBackdrop,
-  IconButton,
-  LinkButton,
-  MonoLabel,
-  RedDot,
-  VisuallyHidden,
-} from "./primitives";
+export { Button, Container, Display, GlowBackdrop, IconButton, LinkButton, MonoLabel, RedDot, VisuallyHidden } from "./primitives";
 export {
   IconArrowLeft,
   IconArrowRight,

@@ -26,11 +26,7 @@ function NavTiles({ active }: { active: string | undefined }) {
       </li>
       <li aria-hidden className="mx-0.5 h-10 w-px self-center bg-black/10" />
       <li className="relative">
-        <Link
-          href="/artifacts"
-          className={dockTile("blue")}
-          aria-current={active === "/artifacts" ? "page" : undefined}
-        >
+        <Link href="/artifacts" className={dockTile("blue")} aria-current={active === "/artifacts" ? "page" : undefined}>
           <Folder fill="currentColor" aria-hidden />
           <DockLabel>유물</DockLabel>
         </Link>

@@ -19,7 +19,11 @@ const GATE_KEY = "rizer:gate";
 const subscribeNothing = () => () => {};
 /** 이번 탭에서 이미 지나갔는지. 서버에서는 알 수 없으므로 false(입장 화면은 CSS가 숨긴다). */
 const useSeenOnLoad = () =>
-  useSyncExternalStore(subscribeNothing, () => document.documentElement.dataset.gate === "seen", () => false);
+  useSyncExternalStore(
+    subscribeNothing,
+    () => document.documentElement.dataset.gate === "seen",
+    () => false,
+  );
 
 /**
  * 입장 화면을 품은 body의 자식만 남기고 나머지를 inert로 막는다. 이미 inert였던 요소는 건드리지 않는다.

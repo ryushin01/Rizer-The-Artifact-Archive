@@ -15,11 +15,7 @@ import { type ActionResult, CONFLICT_MESSAGE, expectedVersion, MISSING_VERSION_M
  * version은 편집기가 읽은 주석 목록의 버전이다. 그 뒤에 다른 곳이 저장했으면 덮어쓰지 않는다(낙관적 잠금).
  * 저장하면 새 버전을 돌려줘 다음 저장의 기준으로 쓰게 한다. 버전이 없으면 잠금을 건너뛰지 않도록 저장하지 않는다.
  */
-export async function saveAnnotationsAction(
-  id: string,
-  list: unknown,
-  version: number,
-): Promise<ActionResult & { version?: number }> {
+export async function saveAnnotationsAction(id: string, list: unknown, version: number): Promise<ActionResult & { version?: number }> {
   if (!(await getEditor())) return { ok: false, message: READ_ONLY_MESSAGE };
   const expected = expectedVersion(version);
   if (expected === undefined) return { ok: false, message: MISSING_VERSION_MESSAGE };

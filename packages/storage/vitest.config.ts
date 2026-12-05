@@ -7,8 +7,8 @@ export default defineConfig({
       reporter: ["text-summary", "lcov", "json-summary"],
       include: ["src/**/*.ts"],
       exclude: ["src/**/*.test.ts"],
-      // 1.5.3 때의 값(내림). 이보다 내려가면 실패한다. 테스트를 늘려 올라가면 이 숫자도 올린다.
-      thresholds: { statements: 60, branches: 57, functions: 58, lines: 58 },
+      // 1.5.7 때의 값(내림). 이보다 내려가면 실패한다. 테스트를 늘려 올라가면 이 숫자도 올린다.
+      thresholds: { statements: 65, branches: 61, functions: 61, lines: 63 },
     },
   },
 });

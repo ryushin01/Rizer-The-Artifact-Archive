@@ -104,7 +104,13 @@ type Body = { purpose?: unknown; value?: unknown };
  */
 export function fromWebAnnotations(data: unknown, size?: { width: number; height: number }): Omit<AnnotationInput, "order">[] {
   const record = data && typeof data === "object" ? (data as { items?: unknown; type?: unknown }) : null;
-  const list: unknown[] = Array.isArray(data) ? data : Array.isArray(record?.items) ? record.items : record?.type === "Annotation" ? [data] : [];
+  const list: unknown[] = Array.isArray(data)
+    ? data
+    : Array.isArray(record?.items)
+      ? record.items
+      : record?.type === "Annotation"
+        ? [data]
+        : [];
   if (list.length === 0) throw new Error("주석을 찾지 못했습니다. W3C Web Annotation JSON인지 확인해 주세요.");
   return list.map((raw, i) => {
     const label = `${i + 1}번째 주석`;

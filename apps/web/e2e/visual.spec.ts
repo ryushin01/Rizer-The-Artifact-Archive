@@ -51,10 +51,22 @@ test.beforeEach(async ({ page }) => {
 
 const WEB_PAGES = [
   { name: "home", path: "/", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
-  { name: "archive", path: "/artifacts", ready: (page: Page) => expect(page.getByRole("list", { name: "검색 결과" }).getByRole("listitem")).toHaveCount(24) },
-  { name: "artifact", path: "/artifacts/excalibur", ready: (page: Page) => expect(page.getByRole("heading", { level: 1, name: "엑스칼리버" })).toBeVisible() },
+  {
+    name: "archive",
+    path: "/artifacts",
+    ready: (page: Page) => expect(page.getByRole("list", { name: "검색 결과" }).getByRole("listitem")).toHaveCount(24),
+  },
+  {
+    name: "artifact",
+    path: "/artifacts/excalibur",
+    ready: (page: Page) => expect(page.getByRole("heading", { level: 1, name: "엑스칼리버" })).toBeVisible(),
+  },
   { name: "home-en", path: "/en", ready: (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible() },
-  { name: "not-found", path: "/no-such-page", ready: (page: Page) => expect(page.getByRole("heading", { name: /Lost Relic/ })).toBeVisible() },
+  {
+    name: "not-found",
+    path: "/no-such-page",
+    ready: (page: Page) => expect(page.getByRole("heading", { name: /Lost Relic/ })).toBeVisible(),
+  },
 ];
 
 test.describe("전시실 화면", () => {

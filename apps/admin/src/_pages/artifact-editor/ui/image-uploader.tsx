@@ -103,7 +103,10 @@ export function ImageUploader({ artifactId, hasImage, disabled }: { artifactId: 
         onChange={onChange}
         disabled={disabled || busy}
       />
-      <Button type="button" variant="outline" onClick={() => inputRef.current?.click()}
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => inputRef.current?.click()}
         disabled={disabled || busy}
         className="w-fit"
         aria-label={`${label}, 파일 선택`}

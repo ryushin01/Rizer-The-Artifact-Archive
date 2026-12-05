@@ -19,18 +19,8 @@
         "WEB_URL",
         "STATIC_TILES_URL"
       ],
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "!**/*.test.ts",
-        "!**/*.test.tsx",
-        "!e2e/**"
-      ],
-      "outputs": [
-        ".next/**",
-        "!.next/cache/**",
-        "storybook-static/**",
-        "public/storybook/**"
-      ]
+      "inputs": ["$TURBO_DEFAULT$", "!**/*.test.ts", "!**/*.test.tsx", "!e2e/**"],
+      "outputs": [".next/**", "!.next/cache/**", "storybook-static/**", "public/storybook/**"]
     },
     "typecheck": {
       "dependsOn": ["^typecheck"]

@@ -17,8 +17,7 @@ export async function previewHandler(request: NextRequest) {
   const slug = slugSchema.safeParse(params.get("slug")).data;
   const locale = localeSchema.safeParse(params.get("locale")).data ?? "ko";
   const secret = process.env.REVALIDATE_SECRET;
-  const valid =
-    secret && slug && (await verifyPreview(secret, slug, Number(params.get("exp")), params.get("sig") ?? ""));
+  const valid = secret && slug && (await verifyPreview(secret, slug, Number(params.get("exp")), params.get("sig") ?? ""));
   if (!valid) {
     return new NextResponse("미리 보기 링크가 맞지 않거나 만료됐습니다. 관리 화면에서 다시 눌러 주세요.", {
       status: 401,

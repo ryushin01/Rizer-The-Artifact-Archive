@@ -2,8 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { modeChanged, motionSlice, selectReducedMotion, systemChanged, toggled } from "./slice";
 
-const reduce = (actions: Parameters<typeof motionSlice.reducer>[1][]) =>
-  actions.reduce(motionSlice.reducer, motionSlice.getInitialState());
+const reduce = (actions: Parameters<typeof motionSlice.reducer>[1][]) => actions.reduce(motionSlice.reducer, motionSlice.getInitialState());
 
 describe("motion slice", () => {
   it("system이면 운영체제 설정을 따른다", () => {

@@ -34,21 +34,14 @@ describe("움직임 설정 사가", () => {
   it("저장해 둔 사이트 설정을 불러오고 운영체제 설정을 따라 html에 표시한다", async () => {
     stubSystem(true);
     localStorage.setItem("rizer:motion", "full");
-    await expectSaga(motionSaga)
-      .withReducer(withMotion, START)
-      .put(modeChanged("full"))
-      .put(systemChanged(true))
-      .silentRun(50);
+    await expectSaga(motionSaga).withReducer(withMotion, START).put(modeChanged("full")).put(systemChanged(true)).silentRun(50);
     // 사이트 설정(full)이 운영체제 설정(줄이기)보다 앞선다.
     expect(document.documentElement.dataset.motion).toBe("full");
   });
 
   it("토글하면 설정을 저장하고 html 표시를 바꾼다", async () => {
     stubSystem(false);
-    await expectSaga(motionSaga)
-      .withReducer(withMotion, START)
-      .dispatch(toggled())
-      .silentRun(50);
+    await expectSaga(motionSaga).withReducer(withMotion, START).dispatch(toggled()).silentRun(50);
     expect(localStorage.getItem("rizer:motion")).toBe("reduce");
     expect(document.documentElement.dataset.motion).toBe("reduce");
   });

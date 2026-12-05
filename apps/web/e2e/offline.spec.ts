@@ -312,8 +312,16 @@ test.describe("관리 화면: 외부 요청을 모두 막은 상태", () => {
   });
 
   const GUEST_SCREENS = [
-    { name: "대시보드", path: "/", ready: (page: Page) => expect(page.getByRole("heading", { name: /게스트님, 반갑습니다/ })).toBeVisible() },
-    { name: "유물 목록", path: "/artifacts", ready: (page: Page) => expect(page.getByRole("link", { name: "엑스칼리버" }).first()).toBeVisible() },
+    {
+      name: "대시보드",
+      path: "/",
+      ready: (page: Page) => expect(page.getByRole("heading", { name: /게스트님, 반갑습니다/ })).toBeVisible(),
+    },
+    {
+      name: "유물 목록",
+      path: "/artifacts",
+      ready: (page: Page) => expect(page.getByRole("link", { name: "엑스칼리버" }).first()).toBeVisible(),
+    },
     {
       name: "유물 편집",
       path: "/artifacts/art_excalibur",

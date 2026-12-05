@@ -36,7 +36,9 @@ describe("유물 구조화 데이터", () => {
   });
 
   it("글 속의 </script>가 스크립트를 끝내지 못하게 한다", () => {
-    const text = jsonLdText(artifactStructuredData({ ...artifact, summary: "</script><script>alert(1)</script>" }, "ko", "https://rizer.test"));
+    const text = jsonLdText(
+      artifactStructuredData({ ...artifact, summary: "</script><script>alert(1)</script>" }, "ko", "https://rizer.test"),
+    );
     expect(text).not.toContain("</script>");
     expect(JSON.parse(text)["@graph"][0].description).toBe("</script><script>alert(1)</script>");
   });

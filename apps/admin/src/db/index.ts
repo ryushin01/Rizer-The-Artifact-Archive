@@ -37,4 +37,3 @@ export async function openPostgres(url: string): Promise<Database> {
   await migratePostgres(db, { migrationsFolder: MIGRATIONS });
   return db as unknown as Database;
 }
-

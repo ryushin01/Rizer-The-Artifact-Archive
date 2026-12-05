@@ -8,7 +8,13 @@ const meta = {
   title: "Pages/Login/LoginForm",
   component: LoginForm,
   args: { callbackUrl: "/", guest: { email: "guest@rizer.dev", password: "guest1234" } },
-  decorators: [(Story) => <div style={{ maxWidth: 360 }}><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div style={{ maxWidth: 360 }}>
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof LoginForm>;
 export default meta;
 

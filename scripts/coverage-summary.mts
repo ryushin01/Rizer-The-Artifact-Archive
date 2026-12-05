@@ -24,7 +24,9 @@ for (const target of TARGETS) {
   }
   const summary: unknown = JSON.parse(readFileSync(file, "utf8"));
   if (!isSummary(summary)) continue;
-  rows.push(`| ${target} | ${METRICS.map((m) => `${pct(summary.total[m])} (${summary.total[m].covered}/${summary.total[m].total})`).join(" | ")} |`);
+  rows.push(
+    `| ${target} | ${METRICS.map((m) => `${pct(summary.total[m])} (${summary.total[m].covered}/${summary.total[m].total})`).join(" | ")} |`,
+  );
 }
 
 const table = [

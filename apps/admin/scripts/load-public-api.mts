@@ -59,6 +59,8 @@ const elapsed = (performance.now() - began) / 1000;
 durations.sort((a, b) => a - b);
 const at = (p: number) => durations[Math.min(durations.length - 1, Math.floor(durations.length * p))] ?? 0;
 console.log(`요청 ${durations.length}개, 초당 ${(durations.length / elapsed).toFixed(1)}개`);
-console.log(`응답 시간 p50 ${at(0.5).toFixed(0)}ms · p95 ${at(0.95).toFixed(0)}ms · p99 ${at(0.99).toFixed(0)}ms · 최대 ${(durations.at(-1) ?? 0).toFixed(0)}ms`);
+console.log(
+  `응답 시간 p50 ${at(0.5).toFixed(0)}ms · p95 ${at(0.95).toFixed(0)}ms · p99 ${at(0.99).toFixed(0)}ms · 최대 ${(durations.at(-1) ?? 0).toFixed(0)}ms`,
+);
 console.log(`상태: ${[...statuses].map(([s, n]) => `${s} ${n}`).join(", ")}`);
 if ([...statuses.keys()].some((s) => s !== "200")) process.exitCode = 1;

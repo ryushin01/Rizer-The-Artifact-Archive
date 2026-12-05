@@ -13,13 +13,7 @@ export function Faq() {
     <Section id="faq" aria-labelledby="faq-title">
       <Container>
         <Grid>
-          <SectionHeader
-            index="05"
-            label="Questions"
-            titleId="faq-title"
-            title={t.title}
-            tone="light"
-          />
+          <SectionHeader index="05" label="Questions" titleId="faq-title" title={t.title} tone="light" />
           <List>
             {t.items.map((item, i) => (
               <details key={item.q} open={i === 0}>

@@ -16,7 +16,10 @@ export function createUserRepository(db: Database) {
     },
 
     async findForLogin(email: string) {
-      const [row] = await db.select().from(users).where(eq(users.email, key(email)));
+      const [row] = await db
+        .select()
+        .from(users)
+        .where(eq(users.email, key(email)));
       if (!row) return null;
       const { passwordHash, ...user } = row;
       return { user: user as User, passwordHash };

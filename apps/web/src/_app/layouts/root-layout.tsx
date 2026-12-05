@@ -71,19 +71,9 @@ export const viewport: Viewport = {
  */
 const PRE_PAINT = `try{var d=document.documentElement;if(sessionStorage.getItem("rizer:gate")==="1")d.dataset.gate="seen";var m=localStorage.getItem("rizer:motion");var r=m==="reduce"||(m!=="full"&&matchMedia("(prefers-reduced-motion: reduce)").matches);d.dataset.motion=r?"reduce":"full"}catch(e){}`;
 
-export function RootLayout({
-  children,
-  locale = "ko",
-}: {
-  children: ReactNode;
-  locale?: Locale;
-}) {
+export function RootLayout({ children, locale = "ko" }: { children: ReactNode; locale?: Locale }) {
   return (
-    <html
-      lang={locale}
-      className={`${display.variable} rizer-fonts${locale === "en" ? " rizer-fonts-en" : ""}`}
-      suppressHydrationWarning
-    >
+    <html lang={locale} className={`${display.variable} rizer-fonts${locale === "en" ? " rizer-fonts-en" : ""}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: PRE_PAINT }} />
         <noscript>
@@ -98,11 +88,7 @@ export function RootLayout({
               <div id="page">
                 {children}
                 <SiteFooter
-                  adminUrl={
-                    process.env.NEXT_PUBLIC_ARCHIVE_API_URL
-                      ? `${process.env.NEXT_PUBLIC_ARCHIVE_API_URL}/login`
-                      : undefined
-                  }
+                  adminUrl={process.env.NEXT_PUBLIC_ARCHIVE_API_URL ? `${process.env.NEXT_PUBLIC_ARCHIVE_API_URL}/login` : undefined}
                 />
               </div>
               <Suspense fallback={null}>
@@ -116,6 +102,4 @@ export function RootLayout({
   );
 }
 
-export const RootLayoutEn = ({ children }: { children: ReactNode }) => (
-  <RootLayout locale="en">{children}</RootLayout>
-);
+export const RootLayoutEn = ({ children }: { children: ReactNode }) => <RootLayout locale="en">{children}</RootLayout>;

@@ -9,7 +9,7 @@
 - 화면 축: 전시실(공개 웹) · 큐레이터 어드민
 - RSS: 전시실 `/feed.xml`(RSS 2.0, 한국어, 유물 소식 30건 + 변경 기록, 최대 50건). `<head>`에 자동 발견 링크(`alternates.types`). 변경 기록은 서버리스에 `CHANGELOG.md`가 없어 `apps/web/src/shared/feed/changelog-entries.json` 사본을 쓰므로, **CHANGELOG.md를 고치는 PR(버전 올림)은 `pnpm --filter @rizer/web changelog`를 돌려 사본도 함께 커밋**합니다(안 하면 단위 테스트가 실패).
 - 운영: 전시실 https://rizer-ryushin01.vercel.app · 관리 화면 https://rizer-admin-ryushin01.vercel.app/login (**게스트로 둘러보기**로 읽기 전용 입장) · Storybook https://rizer-ryushin01.vercel.app/storybook/index.html
-- 먼저 `README.md`, `docs/development.md`(명령·환경 변수·알려진 함정), `docs/architecture.md`(데이터 흐름·FSD·상태 관리·접근성)를 읽습니다.
+- 먼저 `README.md`, `docs/development.md`(명령·환경 변수·알려진 함정), `docs/architecture.md`(데이터 흐름·FSD·상태 관리·접근성)를 읽습니다. 그 밖에 `docs/deployment.md`, `docs/API.md`, `docs/INTEGRATION.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`가 있습니다.
 
 ## 2. 기술 스택과 구조
 
@@ -49,7 +49,7 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 
 | 단계 | 내용 |
 |---|---|
-| `static` | `pnpm audit --prod --audit-level high`, 타입 검사(`next typegen` + tsc7), 린트(ESLint + Steiger) |
+| `static` | `pnpm audit --prod --audit-level high`, 서식(Prettier), 스타일 린트(Stylelint), 타입 검사(`next typegen` + tsc7), 린트(ESLint + Steiger) |
 | `unit` | Vitest 단위 + 커버리지(로직 계층 `shared/lib`·`*/model`·`*/api`·사가 80%, 전체는 1.5.3 값 아래로 못 내려감. 각 `vitest.config`의 `thresholds`) |
 | `storybook` | 두 앱의 모든 스토리 + axe(위반이면 실패) |
 | `seed` · `offline` · `build` | 합성 딥줌 이미지(`seed:images --synthetic --missing`), 바깥 연결을 막은 채 두 앱 빌드(`scripts/offline-build.mts`, 인터넷 없이 빌드되는지), 두 앱 빌드(E2E 값) |
@@ -57,6 +57,7 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 | `perf` | size-limit(JS 480 kB, CSS 96 kB gzip), Web Vitals(`e2e/vitals.spec.ts`, LCP 2.5초·CLS 0.1), Lighthouse CI(`lighthouserc.json`, 보고서는 파일로만) |
 | `visual` | 시각 회귀(`e2e/visual.spec.ts`, Linux에서만. 기준은 CI의 `update-visual` 수동 실행 결과물) |
 
+- 커밋 전: husky가 `lint-staged`(`lint-staged.config.mjs`)로 바뀐 파일에 ESLint(앱별)·Stylelint·Prettier를 돌립니다(`prepare`가 설치, `--no-verify` 금지).
 - CI(`.github/workflows/ci.yml`, `main` 푸시·모든 PR)는 작업마다 이 단계를 부릅니다. 필수 검사 이름은 마지막 작업 `check`입니다. 번들 예산·Lighthouse 기준 숫자는 사용자 승인 없이 바꾸지 않습니다.
 - 관리 화면 공개 API 부하는 로컬에서만 잽니다: `pnpm --filter @rizer/admin load`(localhost가 아니면 거절).
 - `apps/web/e2e/offline.spec.ts`는 외부 요청을 모두 막은 상태, 관리 화면이 꺼진 상태(3182, 사본), 운영 DB가 끊긴 관리 화면(3183, 읽기 전용 데모 모드), 이미지 저장소(`/tiles`·`/files`)가 끊긴 상태에서 전시실 모든 화면(한국어·영어)·Storybook·관리 화면 게스트 화면이 내용과 함께, 외부 요청·깨진 사진·axe 위반 없이 뜨는지 봅니다. 새 화면·상태를 만들면 이 목록(`WEB_SCREENS`)에도 넣습니다.
@@ -67,7 +68,7 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 ## 5. 코드 스타일
 
 - TypeScript strict(`packages/config/tsconfig.base.json`을 모든 앱·패키지가 이어받음), `any`·`as` 단언·`@ts-ignore` 금지. 타입 검사는 `tsc7`(`packages/config`의 TypeScript 7), 도구용 TypeScript는 6입니다.
-- **포매터 없음:** Prettier·Biome 설정이 없습니다(표준과 다른 점). 주변 코드 모양(큰따옴표, 세미콜론)을 그대로 따르고, 포매터를 새로 들이지 않습니다.
+- **서식:** Prettier(`.prettierrc.json`, `printWidth: 140`, 큰따옴표·세미콜론은 기본값)를 따르고 `pnpm format`이 고칩니다. 마크다운·생성 파일·시드 자료는 `.prettierignore`로 뺍니다. Biome은 쓰지 않습니다. CSS는 Stylelint(`stylelint.config.mjs`)를 따릅니다.
 - 위 FSD·스타일 체계 규칙을 지킵니다. `apps/admin`은 CommonJS 패키지라 tsx 스크립트는 `.mts`로 씁니다.
 - 유물 데이터의 원본은 `packages/domain/src/seed`(카탈로그·주석)입니다. 바꾸면 `docs/credits.md`와 영어 번역(`seed/en`)도 맞춥니다. 사진은 CC0 소장품만 쓰고 출처(`source`)를 밝힙니다.
 - 데이터를 읽는 서버 컴포넌트는 Suspense 안에 둡니다(CI 빌드 프리렌더 오류). 그 밖의 함정은 `docs/development.md`의 `알려진 함정` 표를 먼저 봅니다.

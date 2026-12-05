@@ -7,7 +7,13 @@ const meta = {
   title: "Pages/Artifact/PreviewBanner",
   component: PreviewBanner,
   args: { exitTo: "/artifacts" },
-  decorators: [(Story) => <div style={{ maxWidth: 480 }}><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div style={{ maxWidth: 480 }}>
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof PreviewBanner>;
 export default meta;
 

@@ -80,7 +80,11 @@ export function SiteNav() {
             </li>
           ))}
           <li>
-            <Link href={path("/artifacts")} aria-current={stripLocale(pathname).startsWith("/artifacts") ? "page" : undefined} className="archive">
+            <Link
+              href={path("/artifacts")}
+              aria-current={stripLocale(pathname).startsWith("/artifacts") ? "page" : undefined}
+              className="archive"
+            >
               {t.archive}
             </Link>
           </li>
@@ -162,7 +166,9 @@ const Links = styled.ul`
     font-size: 12px;
     letter-spacing: 0.08em;
     color: ${({ theme }) => theme.color.muted};
-    transition: background 0.2s, color 0.2s;
+    transition:
+      background 0.2s,
+      color 0.2s;
     &:hover {
       color: ${({ theme }) => theme.color.text};
     }

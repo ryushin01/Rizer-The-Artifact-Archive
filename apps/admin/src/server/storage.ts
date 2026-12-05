@@ -23,11 +23,7 @@ const globalForStorage = globalThis as { storage?: Storage };
  * 로컬 파일을 직접 읽는 /files 라우트가 쓴다.
  */
 export function getBaseStorage(): Storage {
-  return (globalForStorage.storage ??= storageFromEnv(
-    process.env,
-    path.join(process.cwd(), ".data/storage"),
-    `${adminOrigin()}/files`,
-  ));
+  return (globalForStorage.storage ??= storageFromEnv(process.env, path.join(process.cwd(), ".data/storage"), `${adminOrigin()}/files`));
 }
 
 /**
@@ -44,7 +40,6 @@ export function getStorage(): Storage {
     get: (key) => base.get(key),
     removePrefix: (prefix) => base.removePrefix(prefix),
     presignUpload: (key, contentType) => base.presignUpload(key, contentType),
-    publicUrl: (key) =>
-      key.startsWith(STATIC_TILES_PREFIX) ? `${staticTilesOrigin()}/${key}` : base.publicUrl(key),
+    publicUrl: (key) => (key.startsWith(STATIC_TILES_PREFIX) ? `${staticTilesOrigin()}/${key}` : base.publicUrl(key)),
   };
 }

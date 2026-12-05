@@ -1,5 +1,23 @@
 # 변경 기록
 
+## 1.5.7 — 2026-12-05
+
+개발 도구와 문서를 더했습니다. 화면·데이터·운영 동작은 그대로입니다.
+
+### 개발 도구
+
+- husky + lint-staged(`lint-staged.config.mjs`): 커밋할 때 바뀐 파일에 ESLint(앱별 `--fix`)·Stylelint(`--fix`)·Prettier를 돌립니다. `prepare`로 설치하며 CI·`.git`이 없는 곳에서도 실패하지 않습니다
+- Prettier(`.prettierrc.json`, 줄 너비 140): 예전에는 포매터가 없었습니다. 줄 너비는 기존 코드와 diff가 가장 적은 값으로 골랐고, 전체 서식 정리는 별도 커밋입니다. `eslint-config-prettier`로 겹치는 규칙을 끄고 `pnpm format`·`pnpm format:check`(`pnpm check static`에 포함)를 더했습니다. 마크다운·생성 파일·시드 자료·공개 정적 파일은 대상에서 뺐습니다(`.prettierignore`)
+- Stylelint(`stylelint-config-standard`, `pnpm lint:css`, `pnpm check static`에 포함): 두 앱과 `packages/ui`의 CSS를 검사합니다(Tailwind v4 지시어 허용, 생성 파일 `fonts.css` 제외). 기존 위반은 자동 수정했습니다(색 표기 `oklch(0.985 0 0)` → `oklch(98.5% 0 0deg)`, 알파 `0.05` → `5%` 등, 값은 같음)
+
+### 수정
+
+- 전체 서식 정리로 줄이 나뉘어 `@rizer/storage`의 줄 커버리지가 기준(58%) 아래(57.14%)로 내려갔습니다. `LocalStorage.stream`(큰 파일 스트림 읽기, 없는 파일·폴더는 null) 테스트를 더해 63.63%로 올리고 기준을 지금 값(문장 65·분기 61·함수 61·줄 63)으로 올렸습니다
+
+### 문서
+
+- `SECURITY.md`, `ROADMAP.md`, `docs/API.md`, `docs/INTEGRATION.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/001-admin-owns-data-web-reads-api.md`, `.github/PULL_REQUEST_TEMPLATE.md`. 아키텍처·배포·개발 가이드는 `docs/architecture.md`·`docs/deployment.md`·`docs/development.md`가 이미 있어 그대로 두었습니다. 접근성 린트(jsx-a11y)도 이미 있습니다
+
 ## 1.5.6 — 2026-12-05
 
 개발 도구가 쓰는 하위 의존성의 보안 경고(Dependabot)를 고쳤습니다. cross-spawn·minimatch·glob·basic-ftp·esbuild·ws를 고쳐진 버전으로 올렸고, 화면·데이터·운영 동작은 그대로입니다.

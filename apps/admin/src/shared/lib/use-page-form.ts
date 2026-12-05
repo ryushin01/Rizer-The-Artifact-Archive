@@ -16,10 +16,7 @@ type FormValues = Record<string, string | string[]>;
  * attempt를 form의 key로 써서 다시 마운트해야 defaultValue가 복원된다.
  * 액션이 던지면(연결 끊김, 서버 오류) 오류 화면으로 넘기지 않고 입력값을 그대로 둔 채 안내한다.
  */
-export function usePageForm(
-  action: (prev: FormState, formData: FormData) => Promise<FormState>,
-  defaults: FormValues,
-) {
+export function usePageForm(action: (prev: FormState, formData: FormData) => Promise<FormState>, defaults: FormValues) {
   // pending은 다음 렌더에야 true가 되어 빠른 연속 클릭을 못 막으므로 ref로 잠근다.
   // 성공해서 화면을 떠나는 경우(redirect)에는 잠금을 풀지 않는다(이동 신호를 다시 던지므로 아래에 닿지 않는다).
   const locked = useRef(false);

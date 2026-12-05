@@ -11,7 +11,12 @@ const { exitPreviewHandler, previewHandler } = await import("./preview");
 
 const SECRET = "test-revalidate-secret";
 
-async function previewUrl({ slug = "excalibur", locale, secret = SECRET, exp = Date.now() + 60_000 }: { slug?: string; locale?: string; secret?: string; exp?: number } = {}) {
+async function previewUrl({
+  slug = "excalibur",
+  locale,
+  secret = SECRET,
+  exp = Date.now() + 60_000,
+}: { slug?: string; locale?: string; secret?: string; exp?: number } = {}) {
   const sig = await signPreview(secret, slug, exp);
   const params = new URLSearchParams({ slug, exp: String(exp), sig, ...(locale && { locale }) });
   return new NextRequest(`http://localhost:3001/api/preview?${params}`);

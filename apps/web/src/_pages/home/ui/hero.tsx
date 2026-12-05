@@ -70,9 +70,7 @@ export function Hero({ featured }: { featured: ArtifactSummary[] }) {
             <br />
             Archived
           </Display>
-          <Lead>
-            {t.lead}
-          </Lead>
+          <Lead>{t.lead}</Lead>
           <Actions>
             <LinkButton href={path("/artifacts")} $variant="light">
               {t.enter}

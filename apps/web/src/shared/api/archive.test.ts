@@ -65,7 +65,10 @@ describe("archive api", () => {
     await expect(fetchArtifacts({})).rejects.toThrow("아카이브 요청 실패(FETCH_ERROR)");
     vi.stubGlobal(
       "fetch",
-      vi.fn((request: Request) => new Promise<Response>((_, reject) => request.signal.addEventListener("abort", () => reject(request.signal.reason)))),
+      vi.fn(
+        (request: Request) =>
+          new Promise<Response>((_, reject) => request.signal.addEventListener("abort", () => reject(request.signal.reason))),
+      ),
     );
     await expect(fetchArtifact("slow", { timeout: 20 })).rejects.toThrow("아카이브 요청 실패(TIMEOUT_ERROR)");
   });

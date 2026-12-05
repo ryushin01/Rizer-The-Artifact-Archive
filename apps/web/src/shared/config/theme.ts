@@ -25,8 +25,7 @@ export const theme = {
     // 대체 글꼴: 웹 글꼴을 받기 전이나 받지 못해도 전시실 분위기가 남도록 고른다.
     // 표시 글꼴은 블랙레터(Old English Text MT, 오피스가 깔린 윈도·맥) 다음 운영체제 명조,
     // 본문은 운영체제 명조(맥 AppleMyungjo, 안드로이드 Noto Serif CJK KR, 윈도 바탕), 번호는 고정폭.
-    display:
-      "var(--font-display-en), var(--font-display-ko), 'Old English Text MT', AppleMyungjo, 'Noto Serif CJK KR', Batang, serif",
+    display: "var(--font-display-en), var(--font-display-ko), 'Old English Text MT', AppleMyungjo, 'Noto Serif CJK KR', Batang, serif",
     // 영어판은 --font-body-en(Cormorant Garamond)이 앞에 오고, 한국어판은 이 변수가 없어 나눔명조부터 쓴다.
     body: "var(--font-body-en, var(--font-body)), var(--font-body), AppleMyungjo, 'Noto Serif CJK KR', Batang, 'Times New Roman', serif",
     mono: "var(--font-mono), ui-monospace, 'SF Mono', Menlo, Consolas, D2Coding, monospace",

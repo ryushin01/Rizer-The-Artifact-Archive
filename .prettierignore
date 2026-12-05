@@ -1,0 +1,22 @@
+pnpm-lock.yaml
+node_modules
+.next
+out
+build
+coverage
+storybook-static
+playwright-report
+test-results
+.lighthouseci
+.turbo
+# 마크다운은 손으로 맞춘 표를 지키려고 뺀다
+*.md
+# 생성·수집한 자료
+apps/*/public
+apps/*/src/db/migrations
+apps/web/src/shared/api/snapshot
+apps/web/src/shared/feed/changelog-entries.json
+packages/domain/src/seed
+docs/images
+# 생성 파일(scripts/fonts.mts)
+**/fonts.css

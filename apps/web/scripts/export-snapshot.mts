@@ -23,8 +23,7 @@ async function get(path: string): Promise<unknown> {
 }
 
 /** 정적 타일의 절대 주소(http://…/tiles/…)를 공개 사이트 기준 경로(/tiles/…)로 */
-const localize = (value: unknown): unknown =>
-  JSON.parse(JSON.stringify(value).replace(/"https?:\/\/[^"/]+\/tiles\//g, '"/tiles/'));
+const localize = (value: unknown): unknown => JSON.parse(JSON.stringify(value).replace(/"https?:\/\/[^"/]+\/tiles\//g, '"/tiles/'));
 
 type List = { items: { slug: string }[]; total: number };
 type Detail = { artifact: unknown; annotations: unknown[]; related: { slug: string }[] };

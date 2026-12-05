@@ -22,8 +22,7 @@ export function Collection({ artifacts, total }: { artifacts: ArtifactSummary[];
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-    const update = () =>
-      setEdge({ start: track.scrollLeft < 8, end: track.scrollLeft + track.clientWidth >= track.scrollWidth - 8 });
+    const update = () => setEdge({ start: track.scrollLeft < 8, end: track.scrollLeft + track.clientWidth >= track.scrollWidth - 8 });
     update();
     track.addEventListener("scroll", update, { passive: true });
     return () => track.removeEventListener("scroll", update);
@@ -35,13 +34,7 @@ export function Collection({ artifacts, total }: { artifacts: ArtifactSummary[];
     <Section id="collection" aria-labelledby="collection-title">
       <Container>
         <Head>
-          <SectionHeader
-            index="01"
-            label="The Collection"
-            titleId="collection-title"
-            title={t.title}
-            description={t.description}
-          />
+          <SectionHeader index="01" label="The Collection" titleId="collection-title" title={t.title} description={t.description} />
           <Arrows>
             <IconButton type="button" aria-label={t.prev} onClick={() => scroll(-1)} disabled={edge.start}>
               <IconArrowLeft />
