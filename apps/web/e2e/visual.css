@@ -1,9 +1,11 @@
 /* 시각 회귀(visual.spec.ts)에서만 넣는 스타일. 받는 시점·움직임에 따라 달라지는 것을 가린다. */
+
 /* 딥줌 타일은 받는 순서에 따라 흐린 단계가 달라 사진과 주석 표시를 가린다(뷰어 틀·도구 막대는 그대로 비교). */
 .openseadragon-container,
 .rz-region {
   visibility: hidden !important;
 }
+
 /* 입력 커서, 스크롤 막대 */
 * {
   caret-color: transparent !important;
