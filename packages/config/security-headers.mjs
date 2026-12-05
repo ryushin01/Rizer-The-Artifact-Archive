@@ -37,3 +37,16 @@ export function securityHeaders({ imgSrc = [], connectSrc = [], mediaSrc = [], a
     { key: "Strict-Transport-Security", value: "max-age=31536000" },
   ];
 }
+
+/**
+ * Cloudflare Pages의 `_headers` 파일 내용(정적 데모). next.config의 headers()와 같은 값을 경로 규칙마다 적는다.
+ * 여러 규칙이 함께 맞으면 Pages가 헤더를 모두 붙이므로, 앞 규칙의 값을 바꿀 때는 detach로 먼저 뗀다(`! 이름`).
+ * @param {{ path: string; headers: { key: string; value: string }[]; detach?: string[] }[]} rules
+ */
+export function pagesHeadersFile(rules) {
+  return `${rules
+    .map(({ path, headers, detach = [] }) =>
+      [path, ...detach.map((key) => `  ! ${key}`), ...headers.map(({ key, value }) => `  ${key}: ${value}`)].join("\n"),
+    )
+    .join("\n\n")}\n`;
+}

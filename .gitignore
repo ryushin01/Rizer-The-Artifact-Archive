@@ -69,3 +69,6 @@ storybook-static/
 apps/admin/.data/
 
 .lighthouseci
+
+# 정적 데모의 타일 사이트(apps/web/scripts/build-static.mts --tiles)
+.tiles-out/

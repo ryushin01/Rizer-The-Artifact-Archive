@@ -1,8 +1,9 @@
 import { galleryName, kindName } from "@rizer/domain";
-import { connection } from "next/server";
 
-import { getArtifacts } from "@/shared/api/index.server";
+import { atRequestTime, getArtifacts } from "@/shared/api/index.server";
 import { siteUrl } from "@/shared/config";
+
+export { staticRouteParams as generateStaticParams } from "@/shared/config";
 import { buildRss, changelogFeedItems, type RssItem } from "@/shared/feed";
 import changelogEntries from "@/shared/feed/changelog-entries.json";
 
@@ -15,7 +16,7 @@ const MAX_ARTIFACTS = 30;
  * 어드민에 닿지 못하면 저장해 둔 사본으로 만들므로 외부 연결 없이도 피드가 나온다.
  */
 export async function GET(): Promise<Response> {
-  await connection();
+  await atRequestTime();
   const base = siteUrl();
   const { items } = await getArtifacts();
 

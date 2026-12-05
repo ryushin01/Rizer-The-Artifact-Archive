@@ -2,7 +2,7 @@
 
 import { Eye, Loader2, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { signIn } from "@/shared/auth";
 import { type FormEvent, useRef, useState, useSyncExternalStore, useTransition } from "react";
 
 import { Button } from "@rizer/ui/components/button";

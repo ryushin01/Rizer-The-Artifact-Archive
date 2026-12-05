@@ -1,9 +1,12 @@
 {
   "name": "@rizer/web",
-  "version": "1.5.8",
+  "version": "1.6.0",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3001",
+    "build:static": "node scripts/build-static.mts",
+    "deploy:static": "node scripts/build-static.mts && pnpm dlx wrangler@4.161.0 pages deploy out --project-name rizer-web-ryushin01 --branch main --commit-dirty=true",
+    "deploy:tiles": "node scripts/build-static.mts --tiles && pnpm dlx wrangler@4.161.0 pages deploy .tiles-out --project-name rizer-tiles-ryushin01 --branch main --commit-dirty=true",
     "build": "pnpm run build-storybook && next build",
     "start": "next start --port 3001",
     "lint": "eslint && steiger src",

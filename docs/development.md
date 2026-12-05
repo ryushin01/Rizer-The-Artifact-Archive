@@ -26,7 +26,8 @@
 | `pnpm test:storybook` | 두 앱의 모든 스토리를 Chromium에서 그리고 axe 접근성 검사 |
 | `pnpm storybook` | 공개 사이트 Storybook 개발 서버(6006). 관리 화면은 `pnpm --filter @rizer/admin storybook`(6007) |
 | `pnpm e2e` | 두 앱을 프로덕션 빌드로 띄워 E2E(관리 3180, 공개 3181, 메모리 DB) |
-| `pnpm build` | 프로덕션 빌드 |
+| `pnpm build` | 프로덕션 빌드(서버 모드) |
+| `pnpm --filter @rizer/web build:static` / `pnpm --filter @rizer/admin build:static` | 정적 데모 빌드(`NEXT_PUBLIC_DEMO=1`, 각 앱 `out/`). 배포는 `deploy:static`·`deploy:tiles`([배포](deployment.md)) |
 | `pnpm tiles <원본> <출력 폴더> [이름]` | 큰 원본을 로컬에서 타일로 자른다 |
 | `pnpm --filter @rizer/admin db:generate` | `src/db/schema.ts`를 바꾼 뒤 마이그레이션 SQL 생성(커밋한다) |
 
@@ -153,6 +154,8 @@
 | 운영에서만 주석 편집기가 "does not allow unsafe-eval" | Annotorious 번들 안의 PixiJS가 eval을 씀. 개발 모드 CSP는 eval을 허용해 드러나지 않음 | 관리 화면 CSP에만 `allowEval`. E2E가 주석 편집기의 페이지 오류를 확인한다 |
 | 운영에서 저장해도 공개 사이트가 그대로 | 알림은 닿지만, 공개 사이트가 다시 그릴 때 CDN에 남은 공개 API의 옛 응답(`s-maxage=60`)을 읽음 | 공개 API는 `no-store`. 캐시는 공개 사이트의 `use cache` + 태그가 맡는다. 알림도 저장 요청 안에서 기다린다(최대 4초) |
 | Vercel 배포에서만 CSP에 공개 사이트 주소가 빠짐 | Vercel이 Turborepo로 빌드하면 `turbo.json`에 적지 않은 환경 변수는 빌드에 넘어가지 않음 | 빌드 때 읽는 변수(`next.config.ts`의 CSP 등)는 `turbo.json`의 `build.env`에 적는다 |
+| 정적 데모 빌드에서 `.demo` 파일이 내보낸 값이 undefined | `*.demo.ts(x)`에서 `"./같은-이름"`을 다시 내보내면 데모 빌드는 그 이름으로 `.demo` 파일 자신을 고름 | `.demo` 파일에는 값을 직접 두고(메타데이터 등), 원본과 함께 쓸 것은 다른 이름의 모듈로 뺀다(`snapshot-search.ts`) |
+| 정적 데모 빌드가 `force-static` 오류로 멈춤 | 정적 내보내기는 GET 라우트(사이트맵·피드·공유 이미지)에 `dynamic`·`revalidate`·`generateStaticParams` 중 하나를 요구하는데 앞의 둘은 Cache Components와 함께 못 쓰고 다시 내보낼 수도 없음 | 데모 빌드는 Cache Components를 끄고, 라우트는 `staticRouteParams`·`generateOgParams`(데모에서만 함수)를 `generateStaticParams`로 내보낸다 |
 | 영어판에 한국어 해설이 나옴 | 시드 한국어를 고치면 번역 대조가 어긋나 해당 필드는 한국어로 남음(의도한 동작) | 시드를 고칠 때 `packages/domain/src/seed/en`의 번역도 맞춘다 |
 | 라우트 파일을 옮긴 뒤 `.next/dev/types`에서 타입 오류 | 옛 경로의 생성 타입이 남음 | `apps/web/.next/dev`를 지우고 다시 검사 |
 | 운영 404 화면 제목이 사이트 기본 제목으로 나옴 | `metadata`는 루트 `app/not-found`만 지원. 언어별 라우트 그룹의 not-found에서 내보낸 값은 운영의 미리 그린 404 셸에 빠짐(로컬 `next start`에서는 우연히 보임) | `NotFoundScreen`이 `document.title`을 맞춘다. `<title>`을 새로 그리면 제목 요소가 두 개가 됨 |

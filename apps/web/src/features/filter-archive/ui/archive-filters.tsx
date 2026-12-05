@@ -21,8 +21,9 @@ const SORTS: { value: ArtifactQuery["sort"]; label: "sortFeatured" | "sortOldest
 /**
  * 아카이브 검색·필터. 바꿀 때마다 사가가 목록을 다시 불러온다(검색어는 잠시 기다림).
  * 전시실은 라디오 버튼이라 화살표 키로 고를 수 있다.
+ * initialQ: 검색칸의 처음 값을 스토어 대신 정할 때(정적 데모가 주소의 검색어를 넣을 때).
  */
-export function ArchiveFilters() {
+export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
   const dispatch = useDispatch();
   const locale = useLocale();
   const t = useMessages().archive;
@@ -42,7 +43,7 @@ export function ArchiveFilters() {
               id={`${id}-q`}
               type="search"
               placeholder={t.placeholder}
-              defaultValue={query.q ?? ""}
+              defaultValue={initialQ ?? query.q ?? ""}
               maxLength={SEARCH_MAX_LENGTH}
               onChange={(e) => dispatch(queryChanged({ q: e.target.value.trim() || undefined }))}
               autoComplete="off"

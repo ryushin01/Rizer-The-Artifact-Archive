@@ -10,7 +10,7 @@
 
 ## 비밀값
 
-- 비밀값(`DATABASE_URL`, `NEXTAUTH_SECRET`, `CURATOR_PASSWORD`, `BLOB_READ_WRITE_TOKEN`, `S3_*`, `REVALIDATE_SECRET`)은 Vercel 환경 변수에만 두고 커밋하지 않습니다. 이름은 각 앱의 `.env.example`과 `docs/deployment.md`에 있습니다
+- 비밀값(`DATABASE_URL`, `NEXTAUTH_SECRET`, `CURATOR_PASSWORD`, `BLOB_READ_WRITE_TOKEN`, `S3_*`, `REVALIDATE_SECRET`)은 서버 모드의 호스팅(Vercel) 환경 변수에만 두고 커밋하지 않습니다. 공개 데모(Cloudflare Pages 정적 데모)는 비밀값을 하나도 쓰지 않습니다(게스트 로그인은 브라우저 안 세션, 데이터는 빌드 때 넣은 시드). 이름은 각 앱의 `.env.example`과 `docs/deployment.md`에 있습니다
 - `NEXT_PUBLIC_*`에 비밀값을 넣지 않습니다(`NEXT_PUBLIC_ARCHIVE_API_URL` 등 공개 주소만). 빌드 때 읽는 변수는 `turbo.json`의 `build.env`에 적습니다
 - 공개 데모에 운영 DB 접속 정보나 유료 키를 넣지 않습니다. 개발은 `.env` 없이 PGlite로 돕니다
 

@@ -1,1 +1,1 @@
-export { AnnotationEditorPage, generateMetadata } from "./ui/annotation-editor-page";
+export { AnnotationEditorPage, generateMetadata, generateStaticParams } from "./ui/annotation-editor-page";

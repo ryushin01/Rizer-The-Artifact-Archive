@@ -5,7 +5,7 @@ import { Suspense } from "react";
 
 import { TourSync } from "@/features/annotation-tour";
 import { getArtifact, getArtifacts } from "@/shared/api/index.server";
-import { siteUrl } from "@/shared/config";
+import { isStaticDemo, siteUrl } from "@/shared/config";
 import { localePath, MESSAGES } from "@/shared/i18n";
 import { SnapshotNotice } from "@/shared/ui";
 
@@ -24,6 +24,9 @@ export async function generateStaticParams() {
   const { items } = await getArtifacts();
   return items.length ? items.map((a) => ({ slug: a.slug })) : [{ slug: "excalibur" }];
 }
+
+/** 정적 데모는 유물마다 공유 이미지를 빌드 때 파일로 만든다(서버 모드는 요청 때 그리고 캐시한다). */
+export const generateOgParams = isStaticDemo ? generateStaticParams : undefined;
 
 async function metadataFor({ params }: Props, locale: Locale): Promise<Metadata> {
   const { slug } = await params;

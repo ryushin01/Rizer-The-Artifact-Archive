@@ -7,7 +7,7 @@
    │              ▲                                              │
    │              └──── POST /api/revalidate (저장할 때) ◀────────┤
    └── 검색(redux-saga) ─▶ web /api/search ─('use cache' 거침)───▶│
-   └── 딥줌 타일(DZI) ───▶ 시드: 공개 사이트 /tiles 정적 파일 · 새 이미지: 스토리지(Vercel Blob · 개발은 admin /files)
+   └── 딥줌 타일(DZI) ───▶ 시드: 공개 사이트 /tiles 정적 파일(정적 데모는 타일 사이트) · 새 이미지: 스토리지(Vercel Blob · 개발은 admin /files)
                                                                   │
                                        apps/admin ──▶ PostgreSQL(Neon · 개발은 PGlite)
 ```
@@ -16,6 +16,7 @@
 - **공개 사이트(apps/web)는 DB를 모릅니다.** 서버에서 공개 API를 `'use cache'` + `cacheTag`로 읽어 두고, 관리 화면이 저장하면 `/api/revalidate`로 태그를 비웁니다. 개발 중에 PGlite를 한 프로세스만 열게 되는 장점도 있습니다.
 - **브라우저는 관리 화면을 직접 부르지 않습니다.** 아카이브 검색(사가)은 공개 사이트의 `/api/search`를 부르고, 이것이 같은 캐시를 거쳐 공개 API를 읽습니다. 같은 검색은 DB까지 가지 않고, 저장하면 태그가 비워집니다.
 - **공개 API의 요청 제한:** 누구나 부를 수 있는 주소라 IP마다 분당 120번으로 막습니다(인스턴스 안의 고정 창, 429 + `Retry-After`, `@rizer/domain/rate-limit`). 공개 사이트의 서버는 두 앱이 함께 가진 비밀값(`REVALIDATE_SECRET`)을 Bearer로 보내 제한을 받지 않으므로, 검색어를 바꿔 가며 캐시를 비켜 가는 요청은 공개 사이트의 `/api/search`가 같은 한도로 셉니다.
+- **정적 데모(공개 운영, `NEXT_PUBLIC_DEMO=1`):** 위 서버 흐름 없이 두 앱을 정적 파일로 내보냅니다(Cloudflare Pages, [배포](deployment.md)). 공개 사이트는 저장해 둔 사본(시드)으로 모든 화면을 빌드 때 그리고 검색은 브라우저가 사본에서 찾으며, 관리 화면은 빌드 때 메모리 PGlite의 시드로 게스트 화면을 그리고 로그인은 브라우저 안 세션으로 합니다. 서버 전용 모듈은 같은 이름의 `*.demo.ts(x)`가 데모 빌드에서 먼저 골라지고(`turbopack.resolveExtensions`), 서버 전용 라우트는 `route.server.ts`로 서버 모드에서만 라우트가 됩니다. 화면 컴포넌트는 두 모드가 같습니다.
 - 이미지는 DB에 **스토리지 키**로 저장하고, 공개 API가 응답할 때 공개 주소로 바꿉니다. 스토리지 도메인(개발 포트, Blob 도메인)이 바뀌어도 데이터를 고치지 않습니다. `tiles/`로 시작하는 시드 타일 키는 공개 사이트의 정적 파일 주소로 바꿉니다(Blob 작업 한도 때문, [배포](deployment.md)).
 
 ## 화면 구조: Feature-Sliced Design

@@ -1,14 +1,16 @@
 # Rizer — The Artifact Archive
 
 [![CI](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.5.8-e2283c)
+![version](https://img.shields.io/badge/version-1.6.0-e2283c)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 엑스칼리버, 성배, 묠니르, 여의봉 같은 세계 곳곳의 전설이나 판타지 속에 등장하는 유물 300점을 고해상도 딥줌으로 확대해 보고, 사진의 부분마다 달린 해설을 읽는 온라인 전시실입니다. 큐레이터는 관리 화면에서 유물·해설·이미지 주석을 편집합니다.
 
-**[전시실 보기](https://rizer-ryushin01.vercel.app/)** · **[관리 화면 보기](https://rizer-admin-ryushin01.vercel.app/login)**: 로그인 화면에서 **게스트로 둘러보기**를 누르면 읽기 전용으로 들어갑니다. · **[디자인 시스템(Storybook)](https://rizer-ryushin01.vercel.app/storybook/index.html)**
+**[전시실 보기](https://rizer-web-ryushin01.pages.dev/)** · **[관리 화면 보기](https://rizer-admin-ryushin01.pages.dev/login)**: 로그인 화면에서 **게스트로 둘러보기**를 누르면 읽기 전용으로 들어갑니다. · **[디자인 시스템(Storybook)](https://rizer-web-ryushin01.pages.dev/storybook/)**
 
-> **RSS 피드:** 유물 추가·수정 소식과 변경 기록(릴리스)을 [`/feed.xml`](https://rizer-ryushin01.vercel.app/feed.xml)(RSS 2.0, 한국어, 최근 50건)로 냅니다. 사이트 `<head>`에 자동 발견 링크가 있어 피드 리더에 사이트 주소만 넣어도 찾습니다.
+> **공개 데모(Cloudflare Pages):** 2026-12-06부터 서버 없는 정적 데모로 운영합니다. 전시실은 시드 유물 300점(한국어·영어) 사본으로 모든 화면·검색·딥줌·주석 투어가 되고, 관리 화면은 이 브라우저 안의 게스트 세션으로 대시보드·목록(검색·필터·쪽)·편집·주석 화면을 둘러봅니다. 저장·삭제·업로드·공개 전환은 게스트처럼 거절되고, 큐레이터 로그인·캐시 비우기·초안 미리보기는 서버 모드(`NEXT_PUBLIC_DEMO` 없이 빌드)에서만 됩니다. 로그아웃하면 데모 세션이 지워집니다. 자세히: [배포](docs/deployment.md).
+
+> **RSS 피드:** 유물 추가·수정 소식과 변경 기록(릴리스)을 [`/feed.xml`](https://rizer-web-ryushin01.pages.dev/feed.xml)(RSS 2.0, 한국어, 최근 50건)로 냅니다. 사이트 `<head>`에 자동 발견 링크가 있어 피드 리더에 사이트 주소만 넣어도 찾습니다.
 
 > **프로젝트 상태:** 포트폴리오 프로젝트입니다. 전설 속 유물은 실물이 없으므로, 모습이 닮은 실제 소장품의 공개 도메인(CC0) 사진을 빌려 쓰고, 출처는 아래 [출처](#출처)에 밝힙니다. 해설·주석·합성 이미지는 이 프로젝트에서 새로 만들었습니다.
 
@@ -59,7 +61,7 @@
 | 공통        | pnpm 워크스페이스 + Turborepo, Next.js 16 (App Router, Cache Components), React 19, TypeScript, zod                                    |
 | 공개 사이트 | styled-components, Redux Toolkit + redux-saga, OpenSeadragon, SSGOI(화면 전환), UnifrakturCook·Song Myung·Nanum Myeongjo·Cormorant Garamond(영어판)·Nanum Gothic Coding |
 | 관리 화면   | shadcn/ui(Base UI) + Tailwind CSS 4(데스크톱 모양: 메뉴 막대·Dock·유리 질감 위젯), Drizzle ORM + PostgreSQL(개발·테스트는 PGlite), Auth.js, Annotorious                              |
-| 이미지·배포 | sharp(DZI 타일·미리보기·LQIP), Vercel Blob(S3 호환 R2 드라이버도 있음), Vercel                                                         |
+| 이미지·배포 | sharp(DZI 타일·미리보기·LQIP), Cloudflare Pages(정적 데모 3개 사이트), 서버 모드는 Vercel + Vercel Blob(S3 호환 R2 드라이버도 있음) |
 | 품질        | ESLint(FSD 경계 규칙), Vitest + Testing Library + coverage-v8, redux-saga-test-plan, Storybook 10 스토리 테스트(두 앱, axe), Playwright E2E·시각 회귀·Web Vitals, eslint-plugin-jsx-a11y, size-limit, Lighthouse CI, GitHub Actions |
 | 모니터링 | Sentry(DSN이 있을 때만), web-vitals |
 
@@ -133,7 +135,7 @@ packages/
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | [개발 가이드](docs/development.md)             | 명령, 환경 변수, 시드 이미지, 테스트                                                     |
 | [아키텍처](docs/architecture.md)               | 앱 구성, 데이터 흐름, 딥줌·주석, 상태 관리, 접근성                                       |
-| [배포](docs/deployment.md)                     | Vercel 프로젝트 둘, Neon, Vercel Blob, 시드 타일 정적 제공                               |
+| [배포](docs/deployment.md)                     | Cloudflare Pages 정적 데모(전시실·관리 화면·타일), Vercel 서버 모드로 되돌리는 방법       |
 | [접근성 점검](docs/accessibility.md)           | KWCAG 2.2 33개 항목별 점검 기록과 한계                                                   |
 | [이미지 출처](docs/credits.md)                 | 유물별 사진 출처와 라이선스                                                              |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md) | 공개 사이트 조회와 저장 후 갱신, 아카이브 검색(redux-saga), 원본 업로드와 딥줌 타일 생성 |
