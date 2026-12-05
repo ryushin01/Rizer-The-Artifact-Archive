@@ -1,0 +1,39 @@
+# 운영 런북
+
+## 확인할 곳
+
+- 전시실 https://rizer-ryushin01.vercel.app · 관리 화면 https://rizer-admin-ryushin01.vercel.app/login(**게스트로 둘러보기**) · Storybook https://rizer-ryushin01.vercel.app/storybook/index.html
+- 배포·함수 로그: Vercel 팀 `ryushin0s-projects`의 `rizer-web`·`rizer-admin`
+- DB: Neon `rizer-db`, 업로드 이미지: Vercel Blob `rizer-archive`
+- 오류 수집: `docs/development.md`의 모니터링 설정이 있는 배포만
+
+## 심각도
+
+| 등급  | 정의                                        | 목표        | 예시                                            |
+| ----- | ------------------------------------------- | ----------- | ----------------------------------------------- |
+| SEV-1 | 전시실이나 관리 화면이 열리지 않음          | 즉시        | 배포 뒤 5xx·빈 화면, 마이그레이션 실패          |
+| SEV-2 | 주요 기능 일부 오류, 우회 가능              | 1시간       | 유물 목록 오류, 딥줌 타일 404, 저장 후 반영 안 됨 |
+| SEV-3 | 사소한 화면 깨짐                            | 다음 릴리스 | 특정 화면 너비의 정렬 어긋남                    |
+
+## 대응 절차
+
+1. 세 주소가 200인지, 최근 배포 시각과 발생 시각이 맞는지 확인
+2. 배포 직후 문제면 수정보다 롤백이 먼저입니다: Vercel Deployments에서 직전 정상 배포를 **Instant Rollback**(또는 Promote to Production). 코드는 `git revert` PR로 되돌립니다(`main`에 직접 푸시하지 않음)
+3. 마이그레이션은 관리 화면이 DB를 열 때 자동 적용되어 운영 Neon에도 바로 반영됩니다. 문제가 되면 적용된 마이그레이션을 고치지 말고 새 마이그레이션으로 바로잡습니다
+4. 로컬에서 재현합니다(`.env` 없이 PGlite). 고치기 전에 실패하는 테스트를 넣습니다
+
+## 자주 겪는 상황
+
+- **전시실에 "사본" 안내(`role="status"`)가 보임**: 공개 API(`ARCHIVE_API_URL`)에 8초 안에 닿지 못해 `archive-snapshot.json`으로 답하는 중입니다. 관리 화면 상태와 주소·환경 변수를 확인합니다
+- **관리 화면이 읽기 전용 데모 모드**: 운영 DB(Neon)에 3초 안에 닿지 못해 시드 데이터를 보여 주는 중입니다. Neon 상태와 `DATABASE_URL`을 확인합니다
+- **저장했는데 전시실에 반영 안 됨**: 관리 화면이 전시실 `/api/revalidate`를 부르지 못한 경우입니다. 두 프로젝트의 `REVALIDATE_SECRET`이 같은지, `WEB_REVALIDATE_URL`이 맞는지 확인합니다
+- **딥줌 타일이 안 뜸**: 시드 타일은 전시실 `/tiles`, 새 이미지는 스토리지입니다. `STORAGE_DRIVER`와 `STORAGE_PUBLIC_URL`(또는 Blob 공개 도메인이 CSP에 들어 있는지)을 확인합니다. Blob의 고급 작업 월 2,000회 한도 때문에 시드 타일은 Blob에 두지 않습니다(`docs/deployment.md`)
+- **429 응답**: 공개 API가 IP마다 분당 120번 한도를 넘은 경우입니다. `Retry-After`만큼 기다립니다
+- **초안 미리보기 링크가 503**: `REVALIDATE_SECRET`이 설정되지 않은 경우입니다
+- **공개 사이트 주소를 바꿀 때**: 환경 변수만 먼저 바꾸지 말고 `docs/deployment.md`의 순서를 따릅니다
+- **Vercel 배포 한도(하루 100회, 계정 전체)**: 병합·릴리스까지만 하고 다음 날 Vercel API로 다시 겁니다
+- **시각 회귀 실패**: 기준 이미지는 Linux 기준이며 CI의 `update-visual` 수동 실행 결과물로 다시 만듭니다
+
+## 사후 분석
+
+SEV-1·2는 복구 뒤 48시간 안에 발생·복구 시각, 근본 원인, 재발 방지(테스트·린트·CI 보강)를 PR 본문과 `CHANGELOG.md`에 남깁니다.
