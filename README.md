@@ -1,7 +1,7 @@
 # Rizer — The Artifact Archive
 
 [![CI](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.5.7-e2283c)
+![version](https://img.shields.io/badge/version-1.5.8-e2283c)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 엑스칼리버, 성배, 묠니르, 여의봉 같은 세계 곳곳의 전설이나 판타지 속에 등장하는 유물 300점을 고해상도 딥줌으로 확대해 보고, 사진의 부분마다 달린 해설을 읽는 온라인 전시실입니다. 큐레이터는 관리 화면에서 유물·해설·이미지 주석을 편집합니다.
@@ -81,6 +81,7 @@ pnpm dev           # 관리 화면 http://localhost:3000, 공개 사이트 http:
 | `pnpm test:storybook`              | 두 앱의 모든 스토리를 Chromium에서 그리고 접근성 검사 |
 | `pnpm e2e`                         | 두 앱을 프로덕션 빌드로 띄워 E2E 검사           |
 | `pnpm --filter @rizer/web size` / `lhci` | 공개 사이트 번들 크기 / Lighthouse 기준 검사 (먼저 빌드 필요) |
+| `pnpm --filter @rizer/web analyze` / `@rizer/admin analyze` | 앱별 번들 분석 화면(Turbopack `next analyze`, 빌드 결과물은 만들지 않음) |
 | `pnpm build`                       | 프로덕션 빌드                                   |
 | `pnpm tiles <원본> <출력 폴더>`    | 큰 원본을 로컬에서 딥줌 타일로 자르기           |
 | `pnpm --dir apps/web screenshots` | README 화면 다시 찍기 (먼저 `pnpm seed:images`) |
