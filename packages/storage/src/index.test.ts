@@ -36,6 +36,20 @@ describe("LocalStorage", () => {
     expect(await storage.presignUpload()).toBeNull();
   });
 
+  it("큰 파일을 스트림으로 읽고, 없는 파일이나 폴더는 null로 답한다", async () => {
+    const storage = new LocalStorage(path.join(root, "stream-store"), "/files/");
+    await storage.put("art/b/y.txt", Buffer.from("hello"), "text/plain");
+
+    const found = await storage.stream("art/b/y.txt");
+    expect(found?.size).toBe(5);
+    const chunks: Buffer[] = [];
+    for await (const chunk of found?.stream ?? []) chunks.push(Buffer.from(chunk));
+    expect(Buffer.concat(chunks).toString()).toBe("hello");
+
+    expect(await storage.stream("art/b/없는파일.txt")).toBeNull();
+    expect(await storage.stream("art/b")).toBeNull();
+  });
+
   it("폴더의 파일들을 prefix 아래로 복사한다", async () => {
     const src = path.join(root, "src");
     await mkdir(path.join(src, "t/0"), { recursive: true });
