@@ -1,5 +1,6 @@
 // Next.js 앱 공통 ESLint 설정. 앱마다 eslint.config.mjs에서 펼쳐 쓴다.
 import { globalIgnores } from "eslint/config";
+import prettier from "eslint-config-prettier";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
@@ -29,5 +30,7 @@ export const nextAppConfig = [
       ],
     },
   },
+  // Prettier와 겹치는 서식 규칙을 끈다(마지막에 둔다).
+  prettier,
   globalIgnores([".next/**", "out/**", "build/**", "coverage/**", "storybook-static/**", "public/storybook/**", "next-env.d.ts"]),
 ];

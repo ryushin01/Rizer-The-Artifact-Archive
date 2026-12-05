@@ -25,6 +25,8 @@ const STAGES: Record<string, Step[]> = {
   static: [
     // 운영 의존성의 높음 이상 취약점만 막는다. 개발 도구는 Dependabot으로 관리한다.
     { name: "의존성 취약점", command: ["pnpm", "audit", "--prod", "--audit-level", "high"] },
+    { name: "서식(Prettier)", command: ["pnpm", "format:check"] },
+    { name: "스타일 린트(Stylelint)", command: ["pnpm", "lint:css"] },
     { name: "타입 검사·린트", command: ["pnpm", "exec", "turbo", "run", "typecheck", "lint", ...affected] },
   ],
   unit: [

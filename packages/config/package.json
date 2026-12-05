@@ -24,6 +24,7 @@
     "tsc7": "./bin/tsc7.mjs"
   },
   "dependencies": {
+    "eslint-config-prettier": "^10.1.9",
     "typescript-7": "npm:typescript@7.0.2"
   }
 }
