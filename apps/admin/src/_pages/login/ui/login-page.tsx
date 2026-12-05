@@ -40,11 +40,7 @@ export function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <>
       <MenuBar />
-      <main
-        id="main"
-        tabIndex={-1}
-        className="flex min-h-svh flex-col items-center justify-center gap-8 px-4 pt-16 pb-12 outline-none"
-      >
+      <main id="main" tabIndex={-1} className="flex min-h-svh flex-col items-center justify-center gap-8 px-4 pt-16 pb-12 outline-none">
         <div className="flex flex-col items-center gap-4 text-center">
           {/* 앱 아이콘처럼 둥근 사각 타일에 브랜드 로고(블랙레터 R). 이름은 아래 제목이 전하므로 꾸밈 그림으로 둔다. */}
           <div className="flex size-16 items-center justify-center rounded-[24%] border border-black/10 bg-white shadow-[0_2px_6px_rgba(0,0,0,0.2)]">

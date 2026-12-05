@@ -7,8 +7,7 @@ import { getForAdmin } from "@/server/artifacts/queries";
 import { getCurrentUser } from "@/server/auth/current-user";
 import { webUrl } from "@/shared/config";
 
-const text = (body: string, status: number) =>
-  new NextResponse(body, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
+const text = (body: string, status: number) => new NextResponse(body, { status, headers: { "content-type": "text/plain; charset=utf-8" } });
 
 /**
  * 공개 사이트에서 미리 보기(비공개 유물도 공개 화면 모양으로 본다).

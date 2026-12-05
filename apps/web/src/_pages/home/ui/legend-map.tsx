@@ -43,13 +43,7 @@ export function LegendMap({ artifacts }: { artifacts: RealmItem[] }) {
   return (
     <Section id="map" aria-labelledby="map-title">
       <Container>
-        <SectionHeader
-          index="03"
-          label="Where They Were Told"
-          titleId="map-title"
-          title={t.title}
-          description={t.description}
-        />
+        <SectionHeader index="03" label="Where They Were Told" titleId="map-title" title={t.title} description={t.description} />
         <MapArea>
           {/* eslint-disable-next-line @next/next/no-img-element -- 크기가 정해진 장식용 정적 SVG */}
           <img src="/map/eurasia-dots.svg" alt="" loading="lazy" width={1000} height={500} />

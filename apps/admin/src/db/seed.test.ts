@@ -44,7 +44,16 @@ describe("시드 동기화", () => {
     expect(await insertMissingSeedArtifacts(db, {})).toBe(0);
     expect(await repo.getBySlug("vajra")).toBeNull();
     // 시드가 아닌 유물을 지우면 기록하지 않는다.
-    const { id: _id, slug: _slug, createdAt: _c, updatedAt: _u, image: _i, annotationCount: _n, source, ...input } = (await repo.getBySlug("gram"))!;
+    const {
+      id: _id,
+      slug: _slug,
+      createdAt: _c,
+      updatedAt: _u,
+      image: _i,
+      annotationCount: _n,
+      source,
+      ...input
+    } = (await repo.getBySlug("gram"))!;
     const custom = await repo.create({ ...input, slug: "custom-relic", title: "새 유물" }, source);
     await repo.remove(custom);
     expect((await db.select().from(deletedSeedSlugs)).map((r) => r.slug)).toEqual(["vajra"]);
@@ -67,7 +76,19 @@ describe("시드 동기화", () => {
     await repo.update(gram.id, { ...input, slug: "gram", title: "고친 그람" }, source, new Date(Date.now() + 60_000));
     await repo.replaceAnnotations(gram.id, [], new Date(Date.now() + 60_000));
 
-    const image = { dziKey: "tiles/art_vajra/v2/image.dzi", previewKey: "tiles/art_vajra/v2/preview.webp", originalKey: "", width: 10, height: 10, tileSize: 510, format: "webp" as const, lqip: "data:image/webp;base64,AA", dominantColor: "#000000", tileCount: 1, version: "2" };
+    const image = {
+      dziKey: "tiles/art_vajra/v2/image.dzi",
+      previewKey: "tiles/art_vajra/v2/preview.webp",
+      originalKey: "",
+      width: 10,
+      height: 10,
+      tileSize: 510,
+      format: "webp" as const,
+      lqip: "data:image/webp;base64,AA",
+      dominantColor: "#000000",
+      tileCount: 1,
+      version: "2",
+    };
     expect(await refreshUntouchedSeedArtifacts(db, { vajra: image, gram: image })).toEqual({ fields: 1, images: 1, annotations: 1 });
 
     const vajra = (await repo.getBySlug("vajra"))!;
@@ -85,7 +106,19 @@ describe("시드 동기화", () => {
 
   it("이미지가 빈 시드 유물에만 이미지를 붙인다", async () => {
     const db = await createTestDb();
-    const image = { dziKey: "tiles/x/image.dzi", previewKey: "tiles/x/preview.webp", originalKey: "", width: 10, height: 10, tileSize: 254, format: "webp" as const, lqip: "data:image/webp;base64,AA", dominantColor: "#000000", tileCount: 1, version: "1" };
+    const image = {
+      dziKey: "tiles/x/image.dzi",
+      previewKey: "tiles/x/preview.webp",
+      originalKey: "",
+      width: 10,
+      height: 10,
+      tileSize: 254,
+      format: "webp" as const,
+      lqip: "data:image/webp;base64,AA",
+      dominantColor: "#000000",
+      tileCount: 1,
+      version: "1",
+    };
     expect(await syncSeedImages(db, { vajra: image, gram: image })).toBe(2);
     expect(await syncSeedImages(db, { vajra: { ...image, version: "2" } })).toBe(0);
     expect(await syncSeedImages(db, {})).toBe(0);
@@ -93,7 +126,17 @@ describe("시드 동기화", () => {
 
   it("손대지 않은 시드 유물에 썸네일이 새로 생기면 붙인다", async () => {
     const db = await createTestDb();
-    const image = { dziKey: "tiles/art_vajra/v2/image.dzi", previewKey: "tiles/art_vajra/v2/preview.webp", originalKey: "", width: 10, height: 10, lqip: "data:image/webp;base64,AA", dominantColor: "#000000", tileCount: 1, version: "2" };
+    const image = {
+      dziKey: "tiles/art_vajra/v2/image.dzi",
+      previewKey: "tiles/art_vajra/v2/preview.webp",
+      originalKey: "",
+      width: 10,
+      height: 10,
+      lqip: "data:image/webp;base64,AA",
+      dominantColor: "#000000",
+      tileCount: 1,
+      version: "2",
+    };
     await refreshUntouchedSeedArtifacts(db, { vajra: image });
     const withThumb = { ...image, thumbKey: "tiles/art_vajra/v2/thumb.webp" };
     expect(await refreshUntouchedSeedArtifacts(db, { vajra: withThumb })).toMatchObject({ images: 1 });

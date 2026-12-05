@@ -15,7 +15,12 @@ describe("viewer geometry", () => {
   });
 
   it("원본 픽셀을 뷰포트 좌표(이미지 너비 1)로 바꾼다: 대신 연 미리보기의 크기와 상관없다", () => {
-    expect(imageRectToViewport({ x: 400, y: 1000, width: 1000, height: 200 }, size)).toEqual({ x: 0.1, y: 0.25, width: 0.25, height: 0.05 });
+    expect(imageRectToViewport({ x: 400, y: 1000, width: 1000, height: 200 }, size)).toEqual({
+      x: 0.1,
+      y: 0.25,
+      width: 0.25,
+      height: 0.05,
+    });
   });
 
   it("주석 번호가 도구 막대 밑으로 들어갔는지 화면 사각형이 겹치는지로 판단한다", () => {

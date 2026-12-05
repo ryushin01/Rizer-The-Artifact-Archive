@@ -8,7 +8,13 @@ const meta = {
   title: "Entities/ArtifactCard",
   component: ArtifactCard,
   args: { artifact: ARTIFACT_FIXTURES[0]! },
-  decorators: [(Story) => <div style={{ maxWidth: 320 }}><Story /></div>],
+  decorators: [
+    (Story) => (
+      <div style={{ maxWidth: 320 }}>
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof ArtifactCard>;
 export default meta;
 

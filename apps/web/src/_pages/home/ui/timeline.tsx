@@ -36,13 +36,7 @@ export function Timeline({ artifacts }: { artifacts: TimelineItem[] }) {
   return (
     <Section id="timeline" aria-labelledby="timeline-title">
       <Container>
-        <SectionHeader
-          index="04"
-          label="First Records"
-          titleId="timeline-title"
-          title={t.title}
-          description={t.description}
-        />
+        <SectionHeader index="04" label="First Records" titleId="timeline-title" title={t.title} description={t.description} />
         <Eras role="group" aria-label={t.eras}>
           {ERAS.map((e) => (
             <EraButton key={e.id} type="button" aria-pressed={era === e.id} onClick={() => setEra(e.id)}>

@@ -6,10 +6,7 @@ import { ADMIN_URL, CURATOR } from "./env";
 import { createArtifact, expectNoA11yViolations, expectNotFound, loginAsCurator, skipGate } from "./helpers";
 
 /** 1×1 PNG. 업로드·타일링 흐름만 확인한다. */
-const PNG = Buffer.from(
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=",
-  "base64",
-);
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64");
 
 test.describe("어드민: 게스트", () => {
   test("둘러볼 수 있지만 저장은 거절된다", async ({ page }) => {
@@ -77,10 +74,14 @@ test.describe("어드민: 큐레이터", () => {
     expect(exported.items.length).toBeGreaterThan(1);
 
     const one = { ...exported, items: exported.items.slice(0, 1) };
-    await page.locator('input[type="file"]').setInputFiles({ name: "notes.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(one)) });
+    await page
+      .locator('input[type="file"]')
+      .setInputFiles({ name: "notes.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(one)) });
     await expect(page.getByText(/주석 1개를 가져왔습니다/)).toBeVisible();
 
-    await page.locator('input[type="file"]').setInputFiles({ name: "broken.json", mimeType: "application/json", buffer: Buffer.from("{ not json") });
+    await page
+      .locator('input[type="file"]')
+      .setInputFiles({ name: "broken.json", mimeType: "application/json", buffer: Buffer.from("{ not json") });
     await expect(page.getByText("JSON 파일을 읽지 못했습니다.")).toBeVisible();
     // 저장하지 않고 떠나므로 시드 주석은 그대로다.
   });

@@ -82,7 +82,9 @@ const Card = styled.article`
   background: ${({ theme }) => theme.color.surface};
   border: 1px solid ${({ theme }) => theme.color.line};
   overflow: hidden;
-  transition: border-color 0.3s, transform 0.5s ${({ theme }) => theme.ease.out};
+  transition:
+    border-color 0.3s,
+    transform 0.5s ${({ theme }) => theme.ease.out};
   &:hover {
     border-color: ${({ theme }) => theme.color.lineStrong};
     transform: translateY(-4px);

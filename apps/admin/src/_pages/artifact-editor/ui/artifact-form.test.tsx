@@ -131,7 +131,12 @@ describe("ArtifactForm", () => {
   it("고치지 않고 저장했다가 충돌로 실패하면, 화면을 다시 읽어도 보낸 값의 버전을 그대로 둔다", async () => {
     const artifact = makeArtifactFixture(0);
     const sent = () => document.querySelector<HTMLInputElement>('input[name="expectedVersion"]')?.value;
-    saveArtifactAction.mockResolvedValue({ status: "error", formError: "먼저 저장했습니다.", fieldErrors: {}, values: { title: artifact.title, expectedVersion: "1" } });
+    saveArtifactAction.mockResolvedValue({
+      status: "error",
+      formError: "먼저 저장했습니다.",
+      fieldErrors: {},
+      values: { title: artifact.title, expectedVersion: "1" },
+    });
     const { rerender } = render(<ArtifactForm artifact={artifact} version={1} readOnly={false} />);
     await userEvent.click(screen.getByRole("button", { name: "저장" }));
     await vi.waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("먼저 저장했습니다."), WAIT);

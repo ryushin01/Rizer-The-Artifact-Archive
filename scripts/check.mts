@@ -36,10 +36,18 @@ const STAGES: Record<string, Step[]> = {
   // 모든 스토리를 Chromium에서 그리고 접근성(axe, 위반이면 실패)을 검사한다.
   storybook: [{ name: "스토리 테스트", command: ["pnpm", "exec", "turbo", "run", "test:storybook", ...affected] }],
   // E2E용 딥줌 이미지: 네트워크 없이 무늬 이미지를 만들어 타일로 자른다. 이미 만든 유물은 건너뛴다(CI는 결과를 캐시).
-  seed: [{ name: "합성 시드 이미지", command: ["pnpm", "--filter", "@rizer/admin", "seed:images", "--synthetic", "--missing"], e2eEnv: true }],
+  seed: [
+    { name: "합성 시드 이미지", command: ["pnpm", "--filter", "@rizer/admin", "seed:images", "--synthetic", "--missing"], e2eEnv: true },
+  ],
   // 인터넷 없이 빌드되는지: 바깥 연결을 운영체제 수준에서 막고 다시 빌드한다(scripts/offline-build.mts).
   // 결과가 Turborepo 캐시에 남아 바로 뒤 build 단계는 그것을 그대로 쓴다.
-  offline: [{ name: "오프라인 빌드", command: ["node", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/offline-build.mts"], e2eEnv: true }],
+  offline: [
+    {
+      name: "오프라인 빌드",
+      command: ["node", "--disable-warning=MODULE_TYPELESS_PACKAGE_JSON", "scripts/offline-build.mts"],
+      e2eEnv: true,
+    },
+  ],
   build: [{ name: "빌드", command: ["pnpm", "exec", "turbo", "run", "build"], e2eEnv: true }],
   e2e: [{ name: "E2E", command: ["pnpm", "--filter", "@rizer/web", "e2e", ...shard], e2eEnv: true }],
   perf: [

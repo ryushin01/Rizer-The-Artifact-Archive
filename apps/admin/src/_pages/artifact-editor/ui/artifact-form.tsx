@@ -88,7 +88,11 @@ export function ArtifactForm({
     };
   };
 
-  const text = (name: string, label: string, opts: { description?: ReactNode; placeholder?: string; type?: string; className?: string } = {}) => {
+  const text = (
+    name: string,
+    label: string,
+    opts: { description?: ReactNode; placeholder?: string; type?: string; className?: string } = {},
+  ) => {
     const { control, after } = parts(name, opts.description);
     return (
       <Field data-invalid={form.invalid(name)} className={opts.className}>
@@ -222,9 +226,7 @@ export function ArtifactForm({
             <CardTitle>
               <h2>이미지 출처</h2>
             </CardTitle>
-            <CardDescription>
-              전설 속 유물은 실물이 없으므로, 모습이 닮은 공개 도메인(CC0) 소장품 사진을 빌려 씁니다.
-            </CardDescription>
+            <CardDescription>전설 속 유물은 실물이 없으므로, 모습이 닮은 공개 도메인(CC0) 소장품 사진을 빌려 씁니다.</CardDescription>
           </CardHeader>
           <CardContent>
             <FieldGroup className="grid gap-4 md:grid-cols-2">

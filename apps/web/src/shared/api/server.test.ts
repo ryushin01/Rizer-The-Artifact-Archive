@@ -56,7 +56,7 @@ describe("서버에서 읽는 공개 API", () => {
     expect(await getArtifact("nope")).toBeNull();
   });
 
-  it("관리 화면이 꺼지면 사본의 유물을, 사본에도 없으면 \"offline\"을 돌려준다", async () => {
+  it('관리 화면이 꺼지면 사본의 유물을, 사본에도 없으면 "offline"을 돌려준다', async () => {
     fetchArtifact.mockRejectedValue(offline);
     const copy = await getArtifact("excalibur", "en");
     expect(copy).toMatchObject({ offline: true, artifact: { slug: "excalibur", title: "Excalibur" } });

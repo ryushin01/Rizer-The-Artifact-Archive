@@ -124,7 +124,10 @@ describe("유물", () => {
       const en = SEED_EN[seed.slug]!;
       expect(en.annotations.length, seed.slug).toBe(SEED_ANNOTATIONS[seed.slug]?.length);
       const { title, owner, maker, power, firstRecord, summary, story, imageAlt } = en;
-      expect(artifactInputSchema.safeParse({ ...seed, title, owner, maker, power, firstRecord, summary, story, imageAlt }).success, seed.slug).toBe(true);
+      expect(
+        artifactInputSchema.safeParse({ ...seed, title, owner, maker, power, firstRecord, summary, story, imageAlt }).success,
+        seed.slug,
+      ).toBe(true);
       en.annotations.forEach((a) => expect(annotationInputSchema.shape.title.safeParse(a.title).success, a.title).toBe(true));
       expect(/[가-힣]/.test(`${title}${power}${summary}${story}${imageAlt}`), seed.slug).toBe(false);
     }

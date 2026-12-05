@@ -2,13 +2,7 @@ import { createReadStream } from "node:fs";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import {
-  DeleteObjectsCommand,
-  GetObjectCommand,
-  ListObjectsV2Command,
-  PutObjectCommand,
-  S3Client,
-} from "@aws-sdk/client-s3";
+import { DeleteObjectsCommand, GetObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { del as blobDel, issueSignedToken, list as blobList, presignUrl, put as blobPut } from "@vercel/blob";
 import ky from "ky";
@@ -23,12 +17,7 @@ export interface Storage {
   readonly driver: "local" | "s3" | "blob";
   put(key: string, body: Buffer, contentType: string, cacheControl?: string): Promise<void>;
   /** 로컬 폴더 안의 파일들을 prefix 아래로 올린다. 타일처럼 파일이 많을 때 쓴다. */
-  putFiles(
-    localDir: string,
-    files: string[],
-    prefix: string,
-    contentTypeOf: (file: string) => string,
-  ): Promise<void>;
+  putFiles(localDir: string, files: string[], prefix: string, contentTypeOf: (file: string) => string): Promise<void>;
   get(key: string): Promise<Buffer | null>;
   removePrefix(prefix: string): Promise<void>;
   /** 공개 주소 */
@@ -162,9 +151,7 @@ export class S3Storage implements Storage {
     const Prefix = `${safeKey(prefix)}/`;
     let token: string | undefined;
     do {
-      const list = await this.client.send(
-        new ListObjectsV2Command({ Bucket: this.config.bucket, Prefix, ContinuationToken: token }),
-      );
+      const list = await this.client.send(new ListObjectsV2Command({ Bucket: this.config.bucket, Prefix, ContinuationToken: token }));
       const keys = (list.Contents ?? []).map((o) => ({ Key: o.Key! }));
       if (keys.length) {
         await this.client.send(new DeleteObjectsCommand({ Bucket: this.config.bucket, Delete: { Objects: keys } }));
@@ -178,11 +165,9 @@ export class S3Storage implements Storage {
   }
 
   async presignUpload(key: string, contentType: string) {
-    return getSignedUrl(
-      this.client,
-      new PutObjectCommand({ Bucket: this.config.bucket, Key: safeKey(key), ContentType: contentType }),
-      { expiresIn: 600 },
-    );
+    return getSignedUrl(this.client, new PutObjectCommand({ Bucket: this.config.bucket, Key: safeKey(key), ContentType: contentType }), {
+      expiresIn: 600,
+    });
   }
 }
 
@@ -221,7 +206,12 @@ export class BlobStorage implements Storage {
   async get(key: string) {
     // CDN 캐시를 건너뛰어 방금 쓴 목록도 읽는다.
     // 시간 제한·다시 시도 없이 한 번 읽고, 없는 파일(2xx가 아님)은 null로 둔다.
-    const res = await ky.get(`${this.publicUrl(key)}?v=${Date.now()}`, { cache: "no-store", timeout: false, retry: 0, throwHttpErrors: false });
+    const res = await ky.get(`${this.publicUrl(key)}?v=${Date.now()}`, {
+      cache: "no-store",
+      timeout: false,
+      retry: 0,
+      throwHttpErrors: false,
+    });
     return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
   }
 
@@ -229,7 +219,11 @@ export class BlobStorage implements Storage {
     let cursor: string | undefined;
     do {
       const page = await blobList({ prefix: `${safeKey(prefix)}/`, cursor, limit: 1000, token: this.config.token });
-      if (page.blobs.length) await blobDel(page.blobs.map((b) => b.url), { token: this.config.token });
+      if (page.blobs.length)
+        await blobDel(
+          page.blobs.map((b) => b.url),
+          { token: this.config.token },
+        );
       cursor = page.hasMore ? page.cursor : undefined;
     } while (cursor);
   }

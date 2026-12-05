@@ -73,7 +73,14 @@ export async function listPublished(query: ArtifactQuery): Promise<ArtifactListR
   const { locale, ...rest } = query;
   if (locale !== "en") {
     const { rows, total } = await r.page({ ...rest, status: "published" });
-    return { items: await withMatchedNotes(r, rows.map((row) => toArtifactSummary(row, storage)), rest.q), total };
+    return {
+      items: await withMatchedNotes(
+        r,
+        rows.map((row) => toArtifactSummary(row, storage)),
+        rest.q,
+      ),
+      total,
+    };
   }
   const matched = rest.q ? searchEnglish(rest.q) : undefined;
   const filter = { ...rest, status: "published" as const, alsoSlugs: matched?.all, rankSlugs: matched?.titles };

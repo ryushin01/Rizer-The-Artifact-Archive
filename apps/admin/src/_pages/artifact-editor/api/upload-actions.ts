@@ -6,22 +6,13 @@ import { getDb } from "@/db/server";
 import { READ_ONLY_MESSAGE } from "@/entities/user";
 import { createArtifactRepository } from "@/server/artifacts/repository";
 import { getEditor } from "@/server/auth/guard";
-import {
-  ACCEPTED_TYPES,
-  extensionOf,
-  imageErrorMessage,
-  MAX_UPLOAD_BYTES,
-  originalKey,
-  tileAndUpload,
-} from "@/server/images/process";
+import { ACCEPTED_TYPES, extensionOf, imageErrorMessage, MAX_UPLOAD_BYTES, originalKey, tileAndUpload } from "@/server/images/process";
 import { notifyWeb } from "@/server/revalidate";
 import { getStorage } from "@/server/storage";
 import type { ActionResult } from "@/shared/lib/form";
 
 export type UploadTicket =
-  | { ok: true; mode: "presigned"; url: string; key: string }
-  | { ok: true; mode: "direct"; url: string }
-  | { ok: false; message: string };
+  { ok: true; mode: "presigned"; url: string; key: string } | { ok: true; mode: "direct"; url: string } | { ok: false; message: string };
 
 /**
  * 업로드 방법을 정한다.

@@ -11,10 +11,7 @@ const tileOrigins = [
   ...(process.env.STORAGE_DRIVER === "blob" ? ["https://*.public.blob.vercel-storage.com"] : []),
 ];
 // 운영 스토리지에는 브라우저가 서명된 주소로 원본을 직접 올린다(R2 엔드포인트 또는 Vercel Blob API).
-const uploadOrigins = [
-  ...origin(process.env.S3_ENDPOINT),
-  ...(process.env.STORAGE_DRIVER === "blob" ? ["https://vercel.com"] : []),
-];
+const uploadOrigins = [...origin(process.env.S3_ENDPOINT), ...(process.env.STORAGE_DRIVER === "blob" ? ["https://vercel.com"] : [])];
 
 // 주석 편집기의 PixiJS(Annotorious 번들 안)가 eval을 쓴다. 관리 화면에만 허용한다(security-headers.mjs 참고).
 const headers = securityHeaders({ imgSrc: tileOrigins, connectSrc: uploadOrigins, allowEval: true });

@@ -71,9 +71,7 @@ describe("storageFromEnv", () => {
     expect(() => storageFromEnv({ STORAGE_DRIVER: "blob" }, root)).toThrow(/BLOB_READ_WRITE_TOKEN/);
     const blob = storageFromEnv({ STORAGE_DRIVER: "blob", BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_AbC123_secret" }, root);
     expect(blob).toBeInstanceOf(BlobStorage);
-    expect(blob.publicUrl("/artifacts/a/v1/image.dzi")).toBe(
-      "https://abc123.public.blob.vercel-storage.com/artifacts/a/v1/image.dzi",
-    );
+    expect(blob.publicUrl("/artifacts/a/v1/image.dzi")).toBe("https://abc123.public.blob.vercel-storage.com/artifacts/a/v1/image.dzi");
     expect(() => blobPublicUrlFromToken("nope")).toThrow();
   });
 });

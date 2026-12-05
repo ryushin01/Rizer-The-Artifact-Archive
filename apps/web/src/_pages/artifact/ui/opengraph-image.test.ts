@@ -10,7 +10,9 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("photoOf(공유 이미지의 사진)", () => {
   it("사이트 기준 경로의 사진을 받아 JPEG data URI와 바탕색으로 바꾼다", async () => {
-    const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: { r: 10, g: 20, b: 30 } } }).png().toBuffer();
+    const png = await sharp({ create: { width: 4, height: 4, channels: 3, background: { r: 10, g: 20, b: 30 } } })
+      .png()
+      .toBuffer();
     const fetchMock = vi.fn().mockResolvedValue(new Response(new Uint8Array(png)));
     vi.stubGlobal("fetch", fetchMock);
     const photo = await photoOf("/tiles/excalibur/preview.webp");

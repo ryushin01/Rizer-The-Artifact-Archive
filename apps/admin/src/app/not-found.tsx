@@ -2,13 +2,7 @@ import { FileQuestion, House } from "lucide-react";
 import Link from "next/link";
 
 import { buttonVariants } from "@rizer/ui/components/button";
-import {
-  Card,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@rizer/ui/components/card";
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@rizer/ui/components/card";
 
 export default function NotFound() {
   return (

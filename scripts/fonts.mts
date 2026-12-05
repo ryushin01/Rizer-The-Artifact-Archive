@@ -17,8 +17,7 @@ import path from "node:path";
 
 const ROOT = path.join(import.meta.dirname, "..");
 // next/font/google(16.4)과 같은 User-Agent. Google Fonts는 User-Agent에 따라 파일 형식(woff2)과 내용을 고른다.
-const USER_AGENT =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/104.0.0.0 Safari/537.36";
+const USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/104.0.0.0 Safari/537.36";
 
 type Font = {
   family: string;
@@ -54,7 +53,14 @@ const TARGETS: Target[] = [
       { family: "UnifrakturCook", local: "Arial", ascent: "120.59%", descent: "32.58%", lineGap: "0.0%", sizeAdjust: "85.43%" },
       { family: "Song Myung", local: "Times New Roman", ascent: "77.77%", descent: "13.94%", lineGap: "22.93%", sizeAdjust: "109.05%" },
       { family: "Nanum Myeongjo", local: "Times New Roman", ascent: "84.11%", descent: "21.07%", lineGap: "0.0%", sizeAdjust: "109.38%" },
-      { family: "Cormorant Garamond", local: "Times New Roman", ascent: "95.27%", descent: "29.59%", lineGap: "0.0%", sizeAdjust: "96.98%" },
+      {
+        family: "Cormorant Garamond",
+        local: "Times New Roman",
+        ascent: "95.27%",
+        descent: "29.59%",
+        lineGap: "0.0%",
+        sizeAdjust: "96.98%",
+      },
       { family: "Nanum Gothic Coding", local: "Arial", ascent: "71.33%", descent: "17.83%", lineGap: "0.0%", sizeAdjust: "112.16%" },
     ],
     variables: [
@@ -81,9 +87,7 @@ const TARGETS: Target[] = [
       { family: "Bricolage Grotesque", local: "Arial", ascent: "88.21%", descent: "25.61%", lineGap: "0.0%", sizeAdjust: "105.43%" },
       { family: "Geist Mono", local: "Arial", ascent: "74.67%", descent: "21.92%", lineGap: "0.0%", sizeAdjust: "134.59%" },
     ],
-    variables: [
-      { className: "rizer-admin-fonts", vars: { "--font-bricolage": "Bricolage Grotesque", "--font-geist-mono": "Geist Mono" } },
-    ],
+    variables: [{ className: "rizer-admin-fonts", vars: { "--font-bricolage": "Bricolage Grotesque", "--font-geist-mono": "Geist Mono" } }],
   },
 ];
 
@@ -119,12 +123,14 @@ const fileName = (font: Font, face: Face) => `${font.dir}-${face.weight}-${face.
 function renderCss(target: Target, facesOf: Map<string, Face[]>): string {
   const lines = [
     "/* 생성 파일입니다. 손으로 고치지 말고 scripts/fonts.mts를 고친 뒤 `node scripts/fonts.mts --download`로 다시 만듭니다. */",
-    "/* 글꼴: Google Fonts(SIL Open Font License 1.1). 라이선스는 ../fonts/<글꼴>/OFL.txt, 출처는 README의 \"출처\"를 봅니다. */",
+    '/* 글꼴: Google Fonts(SIL Open Font License 1.1). 라이선스는 ../fonts/<글꼴>/OFL.txt, 출처는 README의 "출처"를 봅니다. */',
   ];
   for (const font of target.fonts) {
     for (const face of facesOf.get(font.dir) ?? []) {
       if (face.name === font.preload) continue;
-      lines.push(`@font-face{font-family:"${font.family}";src:url(../fonts/${font.dir}/${fileName(font, face)}) format("woff2");${face.descriptors}}`);
+      lines.push(
+        `@font-face{font-family:"${font.family}";src:url(../fonts/${font.dir}/${fileName(font, face)}) format("woff2");${face.descriptors}}`,
+      );
     }
   }
   for (const f of target.fallbacks) {

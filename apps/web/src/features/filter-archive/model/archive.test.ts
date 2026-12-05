@@ -74,9 +74,7 @@ describe("loadArchive", () => {
       .withState(state)
       .provide([[matchers.call.fn(requestArtifacts), throwError(new Error("down"))]])
       .run();
-    expect(result.effects.put?.[0]?.payload.action).toEqual(
-      fetchFailed("유물 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."),
-    );
+    expect(result.effects.put?.[0]?.payload.action).toEqual(fetchFailed("유물 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."));
   });
 });
 
@@ -109,4 +107,3 @@ describe("더 보기", () => {
     expect(s.more).toBe("idle");
   });
 });
-

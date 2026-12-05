@@ -33,10 +33,7 @@ export const archiveSlice = createSlice({
      * 서버에서 그린 첫 목록으로 채운다. 서버가 공개 API에 닿지 못했으면(error) 빈 목록을 "결과 없음"이 아니라
      * 오류로 보여 주고, 다시 시도(retried)는 브라우저에서 읽는다.
      */
-    hydrated(
-      state,
-      action: PayloadAction<{ query: ArtifactQuery; items: ArtifactSummary[]; total: number; error?: string }>,
-    ) {
+    hydrated(state, action: PayloadAction<{ query: ArtifactQuery; items: ArtifactSummary[]; total: number; error?: string }>) {
       const { error, ...data } = action.payload;
       Object.assign(state, data, { status: error ? "error" : "idle", error: error ?? null, more: "idle" });
     },
@@ -85,17 +82,8 @@ export const archiveSlice = createSlice({
   },
 });
 
-export const {
-  cleared,
-  fetchFailed,
-  fetchSucceeded,
-  hydrated,
-  moreFailed,
-  moreRequested,
-  moreSucceeded,
-  queryChanged,
-  retried,
-} = archiveSlice.actions;
+export const { cleared, fetchFailed, fetchSucceeded, hydrated, moreFailed, moreRequested, moreSucceeded, queryChanged, retried } =
+  archiveSlice.actions;
 
 type WithArchive = { archive: ArchiveState };
 export const selectArchive = ({ archive }: WithArchive) => archive;

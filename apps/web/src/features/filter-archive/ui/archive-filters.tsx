@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  GALLERIES,
-  galleryName,
-  KINDS,
-  kindName,
-  SEARCH_MAX_LENGTH,
-  type ArtifactQuery,
-  type GalleryId,
-  type KindId,
-} from "@rizer/domain";
+import { GALLERIES, galleryName, KINDS, kindName, SEARCH_MAX_LENGTH, type ArtifactQuery, type GalleryId, type KindId } from "@rizer/domain";
 import { useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import styled from "styled-components";

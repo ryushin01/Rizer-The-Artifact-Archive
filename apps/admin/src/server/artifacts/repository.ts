@@ -1,11 +1,4 @@
-import type {
-  AnnotationInput,
-  ArtifactInput,
-  ArtifactQuery,
-  ArtifactSource,
-  ArtifactStatus,
-  GalleryId,
-} from "@rizer/domain";
+import type { AnnotationInput, ArtifactInput, ArtifactQuery, ArtifactSource, ArtifactStatus, GalleryId } from "@rizer/domain";
 import { SEED_ARTIFACTS } from "@rizer/domain/seed";
 import { and, asc, count, desc, eq, getTableColumns, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
 
@@ -102,10 +95,7 @@ export function createArtifactRepository(db: Database) {
 
   /** 한 페이지와 조건에 맞는 전체 개수 */
   async function page(query: AdminArtifactQuery): Promise<{ rows: ArtifactWithCount[]; total: number }> {
-    const [rows, [counted]] = await Promise.all([
-      list(query),
-      db.select({ n: count() }).from(artifacts).where(whereOf(query)),
-    ]);
+    const [rows, [counted]] = await Promise.all([list(query), db.select({ n: count() }).from(artifacts).where(whereOf(query))]);
     return { rows, total: counted?.n ?? 0 };
   }
 
@@ -122,10 +112,7 @@ export function createArtifactRepository(db: Database) {
     },
 
     async getBySlug(slug: string): Promise<ArtifactWithCount | null> {
-      const [row] = await db
-        .select(columns)
-        .from(artifacts)
-        .where(eq(artifacts.slug, slug));
+      const [row] = await db.select(columns).from(artifacts).where(eq(artifacts.slug, slug));
       return row ?? null;
     },
 

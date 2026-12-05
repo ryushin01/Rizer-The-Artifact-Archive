@@ -124,9 +124,7 @@ async function main() {
       ? await syntheticImage(i, artifact.titleOriginal || artifact.slug)
       : parts.length
         ? await composite(
-            await Promise.all(
-              parts.map((part) => download(part.imageUrl, path.join(ORIGINALS, `${artifact.slug}-${part.objectId}.jpg`))),
-            ),
+            await Promise.all(parts.map((part) => download(part.imageUrl, path.join(ORIGINALS, `${artifact.slug}-${part.objectId}.jpg`)))),
           )
         : await download(artifact.source.imageUrl, path.join(ORIGINALS, `${artifact.slug}-${artifact.source.objectId}.jpg`));
     const id = seedId(artifact.slug);

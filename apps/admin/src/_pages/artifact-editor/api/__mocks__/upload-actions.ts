@@ -7,6 +7,4 @@ export const requestUploadAction = fn(async () => ({ ok: false as const, message
   "requestUploadAction",
 );
 
-export const processUploadAction = fn(async (): Promise<ActionResult> => ({ ok: true, message: "" })).mockName(
-  "processUploadAction",
-);
+export const processUploadAction = fn(async (): Promise<ActionResult> => ({ ok: true, message: "" })).mockName("processUploadAction");

@@ -1,8 +1,7 @@
 import { securityHeaders } from "@rizer/config/security-headers";
 import type { NextConfig } from "next";
 
-const origin = (url?: string) =>
-  url?.startsWith("http") ? [new URL(url).origin] : [];
+const origin = (url?: string) => (url?.startsWith("http") ? [new URL(url).origin] : []);
 
 // 공개 API(어드민)와 딥줌 타일(R2 또는 개발 중에는 어드민의 /files)에서 데이터를 받는다.
 const api = origin(process.env.NEXT_PUBLIC_ARCHIVE_API_URL);
@@ -11,9 +10,7 @@ const api = origin(process.env.NEXT_PUBLIC_ARCHIVE_API_URL);
 const tiles = [
   ...origin(process.env.STORAGE_PUBLIC_URL),
   ...origin(process.env.STATIC_TILES_URL),
-  ...(process.env.STORAGE_DRIVER === "blob"
-    ? ["https://*.public.blob.vercel-storage.com"]
-    : []),
+  ...(process.env.STORAGE_DRIVER === "blob" ? ["https://*.public.blob.vercel-storage.com"] : []),
 ];
 const headers = securityHeaders({
   imgSrc: [...api, ...tiles],
@@ -21,8 +18,7 @@ const headers = securityHeaders({
 });
 // Storybook은 미리보기를 같은 출처의 iframe으로 띄우므로 /storybook 아래만 같은 출처 프레임을 허용한다.
 const storybookHeaders = headers.map((header) => {
-  if (header.key === "X-Frame-Options")
-    return { ...header, value: "SAMEORIGIN" };
+  if (header.key === "X-Frame-Options") return { ...header, value: "SAMEORIGIN" };
   if (header.key === "Content-Security-Policy")
     // 글꼴은 Storybook에서도 이 사이트가 함께 내보낸 파일(저장소의 글꼴)을 쓰므로 바깥 출처를 더하지 않는다.
     return {

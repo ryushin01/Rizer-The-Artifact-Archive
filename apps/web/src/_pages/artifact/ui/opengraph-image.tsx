@@ -40,7 +40,11 @@ export async function photoOf(url: string | undefined): Promise<{ src: string; b
     const body = await ky.get(new URL(url, siteUrl()), { signal: AbortSignal.timeout(5000), timeout: false, retry: 0 }).arrayBuffer();
     const input = Buffer.from(body);
     // 왼쪽 칸을 사진의 바탕색(왼쪽 위 모서리)으로 칠해 사진과 이어 보이게 한다.
-    const { data } = await sharp(input).extract({ left: 0, top: 0, width: 1, height: 1 }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { data } = await sharp(input)
+      .extract({ left: 0, top: 0, width: 1, height: 1 })
+      .removeAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
     const jpeg = await sharp(input).resize({ width: 880, height: 1180, fit: "inside" }).jpeg({ quality: 82 }).toBuffer();
     return { src: `data:image/jpeg;base64,${jpeg.toString("base64")}`, background: `rgb(${data[0]}, ${data[1]}, ${data[2]})` };
   } catch {
@@ -70,48 +74,57 @@ async function render(detail: Awaited<ReturnType<typeof getArtifact>>, locale: L
   const artifact = detail && detail !== "offline" ? detail.artifact : null;
   const photoUrl = artifact?.image?.previewUrl;
   const photo = await photoOf(photoUrl);
-  const original = artifact && artifact.titleOriginal !== artifact.title && latinOrHangul.test(artifact.titleOriginal) ? artifact.titleOriginal : "";
+  const original =
+    artifact && artifact.titleOriginal !== artifact.title && latinOrHangul.test(artifact.titleOriginal) ? artifact.titleOriginal : "";
 
   const response = new ImageResponse(
-    (
-      <div style={{ display: "flex", width: "100%", height: "100%", background: "#050505", color: "#f4f2ee", fontFamily: "Pretendard" }}>
+    <div style={{ display: "flex", width: "100%", height: "100%", background: "#050505", color: "#f4f2ee", fontFamily: "Pretendard" }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: 480,
+          height: "100%",
+          background: photo?.background ?? artifact?.image?.dominantColor ?? "#1a1a1a",
+        }}
+      >
+        {photo && (
+          // eslint-disable-next-line @next/next/no-img-element -- ImageResponse 안에서는 img만 쓴다
+          <img src={photo.src} alt="" style={{ maxWidth: 440, maxHeight: 590, objectFit: "contain" }} />
+        )}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: "56px 64px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 22, letterSpacing: 4, color: "#b9b4ab" }}>
+          <div style={{ width: 14, height: 14, borderRadius: 7, background: "#e2283c" }} />
+          <div style={{ display: "flex" }}>RIZER · THE ARTIFACT ARCHIVE</div>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          {artifact && (
+            <div style={{ display: "flex", fontSize: 26, color: "#e2283c" }}>
+              {`${galleryName(artifact.gallery, locale)} · ${kindName(artifact.kind, locale)}`}
+            </div>
+          )}
+          <div style={{ display: "flex", fontSize: titleSize(artifact?.title ?? ""), lineHeight: 1.1, wordBreak: "keep-all" }}>
+            {artifact?.title ?? t.ogFallbackTitle}
+          </div>
+          {original && <div style={{ display: "flex", fontSize: 30, color: "#b9b4ab" }}>{original}</div>}
+        </div>
         <div
           style={{
             display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: 480,
-            height: "100%",
-            background: photo?.background ?? artifact?.image?.dominantColor ?? "#1a1a1a",
+            fontSize: 28,
+            lineHeight: 1.45,
+            color: "#e4e0d8",
+            maxHeight: 82,
+            overflow: "hidden",
+            wordBreak: "keep-all",
           }}
         >
-          {photo && (
-            // eslint-disable-next-line @next/next/no-img-element -- ImageResponse 안에서는 img만 쓴다
-            <img src={photo.src} alt="" style={{ maxWidth: 440, maxHeight: 590, objectFit: "contain" }} />
-          )}
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: "56px 64px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 22, letterSpacing: 4, color: "#b9b4ab" }}>
-            <div style={{ width: 14, height: 14, borderRadius: 7, background: "#e2283c" }} />
-            <div style={{ display: "flex" }}>RIZER · THE ARTIFACT ARCHIVE</div>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-            {artifact && (
-              <div style={{ display: "flex", fontSize: 26, color: "#e2283c" }}>
-                {`${galleryName(artifact.gallery, locale)} · ${kindName(artifact.kind, locale)}`}
-              </div>
-            )}
-            <div style={{ display: "flex", fontSize: titleSize(artifact?.title ?? ""), lineHeight: 1.1, wordBreak: "keep-all" }}>
-              {artifact?.title ?? t.ogFallbackTitle}
-            </div>
-            {original && <div style={{ display: "flex", fontSize: 30, color: "#b9b4ab" }}>{original}</div>}
-          </div>
-          <div style={{ display: "flex", fontSize: 28, lineHeight: 1.45, color: "#e4e0d8", maxHeight: 82, overflow: "hidden", wordBreak: "keep-all" }}>
-            {artifact?.power ?? t.ogFallbackPower}
-          </div>
+          {artifact?.power ?? t.ogFallbackPower}
         </div>
       </div>
-    ),
+    </div>,
     { ...size, fonts: [{ name: "Pretendard", data: font, weight: 700, style: "normal" }] },
   );
   return { response, photoMissing: Boolean(photoUrl) && !photo };

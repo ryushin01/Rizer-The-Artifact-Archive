@@ -8,10 +8,7 @@ import { otherLocalePath, useLocale, useMessages } from "@/shared/i18n";
 import { Container, MonoLabel } from "@/shared/ui";
 
 /** 함께 배포한 Storybook. 개발 서버에는 빌드 결과물이 없어 Storybook 개발 서버로 보낸다. */
-const STORYBOOK_URL =
-  process.env.NODE_ENV === "development"
-    ? "http://localhost:6006"
-    : "/storybook/index.html";
+const STORYBOOK_URL = process.env.NODE_ENV === "development" ? "http://localhost:6006" : "/storybook/index.html";
 
 /** 이미지·글꼴의 출처는 화면이 아니라 README의 '출처' 표에 있습니다. */
 const SOURCES_URL = "https://github.com/ryushin01/Rizer-The-Artifact-Archive#출처";
@@ -49,19 +46,12 @@ export function SiteFooter({ adminUrl }: { adminUrl?: string }) {
               <a href={STORYBOOK_URL}>{t.storybook}</a>
             </li>
             <li>
-              <a
-                href="https://github.com/ryushin01/Rizer-The-Artifact-Archive"
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href="https://github.com/ryushin01/Rizer-The-Artifact-Archive" target="_blank" rel="noreferrer">
                 GitHub<span className="sr-only">{newWindow}</span>
               </a>
             </li>
             <li>
-              <a
-                href={otherLocalePath(locale, pathname)}
-                lang={locale === "ko" ? "en" : "ko"}
-              >
+              <a href={otherLocalePath(locale, pathname)} lang={locale === "ko" ? "en" : "ko"}>
                 {t.language}
               </a>
             </li>

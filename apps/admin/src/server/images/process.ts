@@ -67,7 +67,10 @@ export async function tileAndUpload(
   now = new Date(),
   options: TileOptions = UPLOAD_TILE_OPTIONS,
 ): Promise<StoredImage> {
-  const version = now.toISOString().replace(/[-:.TZ]/g, "").slice(0, 14);
+  const version = now
+    .toISOString()
+    .replace(/[-:.TZ]/g, "")
+    .slice(0, 14);
   const prefix = `artifacts/${artifactId}/v${version}`;
   const workDir = await mkdtemp(path.join(tmpdir(), "rizer-tiles-"));
   try {

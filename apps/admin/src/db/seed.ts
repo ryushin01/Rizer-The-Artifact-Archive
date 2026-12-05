@@ -34,21 +34,18 @@ export async function insertSeedData(
   manifest: SeedImageManifest = {},
   now = new Date(),
 ) {
-  await db.insert(users).values([
-    { ...SEED_USERS.guest, passwordHash: hashes.guest },
-    ...(hashes.curator ? [{ ...SEED_USERS.curator, passwordHash: hashes.curator }] : []),
-  ]);
+  await db
+    .insert(users)
+    .values([
+      { ...SEED_USERS.guest, passwordHash: hashes.guest },
+      ...(hashes.curator ? [{ ...SEED_USERS.curator, passwordHash: hashes.curator }] : []),
+    ]);
 
   await insertSeedArtifacts(db, SEED_ARTIFACTS, manifest, now);
 }
 
 /** 시드 유물과 그 주석을 넣는다. 최근 수정 순서가 카탈로그 순서와 같도록 1분씩 차이를 둔다. */
-async function insertSeedArtifacts(
-  db: Database,
-  list: typeof SEED_ARTIFACTS,
-  manifest: SeedImageManifest,
-  now: Date,
-) {
+async function insertSeedArtifacts(db: Database, list: typeof SEED_ARTIFACTS, manifest: SeedImageManifest, now: Date) {
   if (!list.length) return;
   await db.insert(artifacts).values(
     list.map((a, i) => ({
@@ -59,7 +56,10 @@ async function insertSeedArtifacts(
       updatedAt: new Date(now.getTime() - (list.length - i) * 60_000),
     })),
   );
-  await insertSeedAnnotations(db, list.map((a) => a.slug));
+  await insertSeedAnnotations(
+    db,
+    list.map((a) => a.slug),
+  );
 }
 
 /** 시드 주석을 넣는다. 아이디가 정해져 있어 여러 인스턴스가 동시에 넣어도 한 번만 들어간다(늦은 쪽은 고유 키 위반). */
@@ -105,17 +105,29 @@ export async function refreshUntouchedSeedArtifacts(db: Database, manifest: Seed
     await db
       .select()
       .from(artifacts)
-      .where(and(inArray(artifacts.id, SEED_ARTIFACTS.map((a) => seedArtifactId(a.slug))), eq(artifacts.updatedAt, artifacts.createdAt)))
+      .where(
+        and(
+          inArray(
+            artifacts.id,
+            SEED_ARTIFACTS.map((a) => seedArtifactId(a.slug)),
+          ),
+          eq(artifacts.updatedAt, artifacts.createdAt),
+        ),
+      )
   ).filter((r) => bySlug.has(r.slug));
   if (!rows.length) return { fields: 0, images: 0, annotations: 0 };
 
   const notes = await db
     .select()
     .from(annotations)
-    .where(inArray(annotations.artifactId, rows.map((r) => r.id)))
+    .where(
+      inArray(
+        annotations.artifactId,
+        rows.map((r) => r.id),
+      ),
+    )
     .orderBy(annotations.order);
-  const notesOf = (id: string) =>
-    notes.filter((n) => n.artifactId === id).map((n) => [n.title, n.body, n.x, n.y, n.w, n.h]);
+  const notesOf = (id: string) => notes.filter((n) => n.artifactId === id).map((n) => [n.title, n.body, n.x, n.y, n.w, n.h]);
 
   const counts = { fields: 0, images: 0, annotations: 0 };
   for (const row of rows) {
@@ -137,7 +149,11 @@ export async function refreshUntouchedSeedArtifacts(db: Database, manifest: Seed
     const untouched = and(eq(artifacts.id, row.id), eq(artifacts.updatedAt, artifacts.createdAt));
     // 내용이 바뀌면 내용 버전도 올려, 그 전에 열어 둔 편집 폼이 예전 해설로 덮어쓰지 않고 충돌로 막히게 한다.
     const bump = fieldsChanged ? { contentVersion: sql`${artifacts.contentVersion} + 1` } : {};
-    if (Object.keys(patch).length) await db.update(artifacts).set({ ...patch, ...bump }).where(untouched);
+    if (Object.keys(patch).length)
+      await db
+        .update(artifacts)
+        .set({ ...patch, ...bump })
+        .where(untouched);
 
     const wanted = (SEED_ANNOTATIONS[row.slug] ?? []).map((a) => [a.title, a.body, a.region.x, a.region.y, a.region.w, a.region.h]);
     if (stable(notesOf(row.id)) !== stable(wanted)) {
@@ -150,7 +166,10 @@ export async function refreshUntouchedSeedArtifacts(db: Database, manifest: Seed
         await tx.delete(annotations).where(eq(annotations.artifactId, row.id));
         await insertSeedAnnotations(tx, [row.slug]);
         // 주석 버전도 올려, 그 전에 열어 둔 주석 편집기가 예전 목록으로 덮어쓰지 않고 충돌로 막히게 한다.
-        await tx.update(artifacts).set({ annotationsVersion: sql`${artifacts.annotationsVersion} + 1` }).where(eq(artifacts.id, row.id));
+        await tx
+          .update(artifacts)
+          .set({ annotationsVersion: sql`${artifacts.annotationsVersion} + 1` })
+          .where(eq(artifacts.id, row.id));
         return true;
       });
       if (replaced) counts.annotations++;

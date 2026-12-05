@@ -27,13 +27,7 @@ export function Realms({ artifacts }: { artifacts: RealmItem[] }) {
         <circle cx="300" cy="300" r="6" />
       </Orbit>
       <Container>
-        <SectionHeader
-          index="02"
-          label="Ten Realms"
-          titleId="realms-title"
-          title={t.title}
-          description={t.description}
-        />
+        <SectionHeader index="02" label="Ten Realms" titleId="realms-title" title={t.title} description={t.description} />
         <List>
           {GALLERIES.map((g, i) => {
             const items = artifacts.filter((a) => a.gallery === g.id);
@@ -58,7 +52,10 @@ export function Realms({ artifacts }: { artifacts: RealmItem[] }) {
 /** 전시실마다 앞의 몇 점만 이름을 보이고 나머지는 개수로 줄인다. */
 function namesOf(items: RealmItem[], t: Messages["realms"], shown = 4) {
   if (!items.length) return t.soon;
-  const names = items.slice(0, shown).map((a) => a.title).join(" · ");
+  const names = items
+    .slice(0, shown)
+    .map((a) => a.title)
+    .join(" · ");
   return items.length > shown ? t.more(names, items.length - shown) : names;
 }
 

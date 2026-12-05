@@ -84,9 +84,7 @@ async function Content({ params, locale = "ko" }: LocaleProps) {
         related={related}
         banner={
           detail.preview ? (
-            <PreviewBanner
-              exitTo={localePath(locale, artifact.status === "published" ? `/artifacts/${artifact.slug}` : "/artifacts")}
-            />
+            <PreviewBanner exitTo={localePath(locale, artifact.status === "published" ? `/artifacts/${artifact.slug}` : "/artifacts")} />
           ) : (
             detail.offline && <SnapshotNotice />
           )

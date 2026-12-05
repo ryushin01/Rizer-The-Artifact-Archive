@@ -38,7 +38,9 @@ export const artifacts = pgTable(
     summary: text("summary").notNull(),
     story: text("story").notNull(),
     imageAlt: text("image_alt").notNull(),
-    status: text("status", { enum: ["draft", "published"] }).notNull().default("draft"),
+    status: text("status", { enum: ["draft", "published"] })
+      .notNull()
+      .default("draft"),
     featured: boolean("featured").notNull().default(false),
     source: jsonb("source").$type<ArtifactSource>().notNull(),
     image: jsonb("image").$type<StoredImage | null>(),

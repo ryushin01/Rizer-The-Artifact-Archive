@@ -39,9 +39,7 @@ export function DeleteArtifactButton({ id, title }: { id: string; title: string 
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>「{title}」을(를) 삭제할까요?</AlertDialogTitle>
-          <AlertDialogDescription>
-            해설, 주석, 원본 이미지와 딥줌 타일이 모두 지워지고 되돌릴 수 없습니다.
-          </AlertDialogDescription>
+          <AlertDialogDescription>해설, 주석, 원본 이미지와 딥줌 타일이 모두 지워지고 되돌릴 수 없습니다.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>취소</AlertDialogCancel>

@@ -16,7 +16,9 @@ export function FinalCta({ count }: { count: number }) {
       <GlowBackdrop $intensity={0.7} />
       <Container>
         <Inner>
-          <MonoLabel>[ {count} ARTIFACTS · {GALLERIES.length} REALMS ]</MonoLabel>
+          <MonoLabel>
+            [ {count} ARTIFACTS · {GALLERIES.length} REALMS ]
+          </MonoLabel>
           <Display id="cta-title" $size="lg">
             Enter the
             <br />

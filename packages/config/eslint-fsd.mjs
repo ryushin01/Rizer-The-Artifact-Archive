@@ -7,8 +7,7 @@ import path from "node:path";
 
 const LAYERS = ["shared", "entities", "features", "widgets", "_pages", "_app"];
 const SLICED = ["entities", "features", "widgets", "_pages"];
-const SERVER_MESSAGE =
-  "서버 코드(server, db)는 화면 조각에서 직접 가져오지 않습니다. _pages나 features의 api에서 읽어 props로 넘기세요.";
+const SERVER_MESSAGE = "서버 코드(server, db)는 화면 조각에서 직접 가져오지 않습니다. _pages나 features의 api에서 읽어 props로 넘기세요.";
 
 const pattern = (regex, message) => ({ regex, message });
 
@@ -19,10 +18,7 @@ function publicApi(layer) {
       "엔티티는 공개 API(@/entities/<이름>, /index.server, /@x/<소비자>)로만 가져옵니다.",
     );
   }
-  return pattern(
-    `^@/${layer}/[^/]+/(?!index\\.server$).+`,
-    `${layer}는 공개 API(@/${layer}/<이름>)로만 가져옵니다.`,
-  );
+  return pattern(`^@/${layer}/[^/]+/(?!index\\.server$).+`, `${layer}는 공개 API(@/${layer}/<이름>)로만 가져옵니다.`);
 }
 
 function rulesFor(layer, slice, { allowServer }) {
@@ -35,18 +31,12 @@ function rulesFor(layer, slice, { allowServer }) {
   if (slice) {
     if (layer === "entities") {
       patterns.push(
-        pattern(
-          `^@/entities/(?!${slice}(/|$))[^/]+$`,
-          "다른 엔티티는 @x 공개 API(@/entities/<이름>/@x/<이 엔티티>)로만 가져옵니다.",
-        ),
+        pattern(`^@/entities/(?!${slice}(/|$))[^/]+$`, "다른 엔티티는 @x 공개 API(@/entities/<이름>/@x/<이 엔티티>)로만 가져옵니다."),
         pattern(`^@/entities/(?!${slice}(/|$))[^/]+/@x/(?!${slice}$)`, "@x는 그 이름의 엔티티에서만 가져옵니다."),
       );
     } else {
       patterns.push(
-        pattern(
-          `^@/${layer}/(?!${slice}(/|$))`,
-          `같은 계층(${layer})의 다른 슬라이스를 가져올 수 없습니다. 위 계층에서 조합하세요.`,
-        ),
+        pattern(`^@/${layer}/(?!${slice}(/|$))`, `같은 계층(${layer})의 다른 슬라이스를 가져올 수 없습니다. 위 계층에서 조합하세요.`),
       );
     }
     patterns.push(pattern(`^@/${layer}/${slice}(/|$)`, "슬라이스 안에서는 상대 경로로 가져옵니다."));

@@ -23,7 +23,11 @@ const SAMPLE = `# 변경 기록
 describe("변경 기록(CHANGELOG) 읽기", () => {
   it("버전·날짜·첫 줄 요약을 읽고 마크다운 꾸밈을 벗긴다", () => {
     expect(parseChangelog(SAMPLE)).toEqual([
-      { version: "1.4.1", date: "2026-11-23", summary: "수정: 관리 화면 로고가 /_next/image로 요청되어 깨지던 문제. 로고만 최적화를 건너뜁니다." },
+      {
+        version: "1.4.1",
+        date: "2026-11-23",
+        summary: "수정: 관리 화면 로고가 /_next/image로 요청되어 깨지던 문제. 로고만 최적화를 건너뜁니다.",
+      },
       { version: "1.4.0", date: "2026-11-22", summary: "관리 화면의 겉모습을 바꿨습니다. 기능·데이터는 그대로입니다." },
     ]);
   });
