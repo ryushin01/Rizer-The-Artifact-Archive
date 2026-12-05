@@ -11,8 +11,14 @@ import { canEdit, OFFLINE_DISABLED_REASON } from "@/entities/user";
 import { AnnotationEditor } from "./annotation-editor";
 import { getDbMode } from "@/db/server";
 import { getCurrentUser } from "@/server/auth/current-user";
-import { getForAdmin } from "@/server/artifacts/queries";
+import { getForAdmin, listForAdmin } from "@/server/artifacts/queries";
+import { isStaticDemo } from "@/shared/config";
 import { PageHeading, ReadOnlyBanner } from "@/widgets/app-shell";
+
+/** 정적 데모는 시드 유물마다 주석 화면을 빌드 때 그린다(서버 모드는 요청 때 그린다). */
+export const generateStaticParams = isStaticDemo
+  ? async () => (await listForAdmin({ sort: "featured" })).items.map((a) => ({ id: a.id }))
+  : undefined;
 
 export async function generateMetadata({ params }: PageProps<"/artifacts/[id]/annotations">): Promise<Metadata> {
   const { id } = await params;

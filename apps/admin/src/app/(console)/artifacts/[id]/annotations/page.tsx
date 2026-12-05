@@ -1,1 +1,1 @@
-export { AnnotationEditorPage as default, generateMetadata } from "@/_pages/annotation-editor";
+export { AnnotationEditorPage as default, generateMetadata, generateStaticParams } from "@/_pages/annotation-editor";

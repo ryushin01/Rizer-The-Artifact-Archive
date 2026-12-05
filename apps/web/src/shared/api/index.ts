@@ -1,1 +1,2 @@
-export { ARCHIVE_DISPATCH, type ArchiveDispatch, archiveApi, fetchArtifacts, requestArtifacts, toSearchParams } from "./archive";
+export { ARCHIVE_DISPATCH, type ArchiveDispatch, archiveApi, fetchArtifacts, toSearchParams } from "./archive";
+export { requestArtifacts } from "./search";

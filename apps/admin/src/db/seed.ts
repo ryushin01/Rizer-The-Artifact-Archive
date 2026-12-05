@@ -2,17 +2,18 @@ import { SEED_ANNOTATIONS, SEED_ARTIFACTS } from "@rizer/domain/seed";
 import { and, count, eq, inArray, isNull, sql } from "drizzle-orm";
 
 import type { SeedImageManifest } from "@/entities/artifact";
+import { GUEST_ACCOUNT } from "@/shared/config";
 
 import type { Database } from "./index";
 import { annotations, artifacts, deletedSeedSlugs, users } from "./schema";
 
 export const SEED_USERS = {
   curator: { id: "usr_curator", email: "curator@rizer.dev", name: "큐레이터", role: "curator" as const },
-  guest: { id: "usr_guest", email: "guest@rizer.dev", name: "게스트", role: "guest" as const },
+  guest: { id: "usr_guest", email: GUEST_ACCOUNT.email, name: "게스트", role: "guest" as const },
 };
 
 /** 게스트 계정 비밀번호. 포트폴리오 방문자가 둘러볼 수 있게 로그인 화면에 공개한다(쓰기 권한 없음). */
-export const GUEST_PASSWORD = "guest1234";
+export const GUEST_PASSWORD = GUEST_ACCOUNT.password;
 /** 개발용 큐레이터 비밀번호. 운영에서는 CURATOR_PASSWORD 환경 변수를 쓴다. */
 export const DEV_CURATOR_PASSWORD = "rizer1234";
 

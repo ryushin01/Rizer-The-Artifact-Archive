@@ -1,9 +1,11 @@
 {
   "name": "@rizer/admin",
-  "version": "1.5.8",
+  "version": "1.6.0",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
+    "build:static": "node scripts/build-static.mts",
+    "deploy:static": "node scripts/build-static.mts && pnpm dlx wrangler@4.161.0 pages deploy out --project-name rizer-admin-ryushin01 --branch main --commit-dirty=true",
     "build": "next build",
     "start": "next start --port 3000",
     "lint": "eslint && steiger src",

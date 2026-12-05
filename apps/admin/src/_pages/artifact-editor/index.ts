@@ -1,1 +1,1 @@
-export { EditArtifactPage, generateEditMetadata, NewArtifactPage, newMetadata } from "./ui/artifact-editor-page";
+export { EditArtifactPage, generateArtifactParams, generateEditMetadata, NewArtifactPage, newMetadata } from "./ui/artifact-editor-page";

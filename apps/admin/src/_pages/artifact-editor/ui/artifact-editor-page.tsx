@@ -4,7 +4,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { Alert, AlertDescription } from "@rizer/ui/components/alert";
 import { Button, buttonVariants } from "@rizer/ui/components/button";
 import { Skeleton } from "@rizer/ui/components/skeleton";
 
@@ -15,10 +14,11 @@ import { DeleteArtifactButton } from "./delete-artifact-button";
 import { PublishToggle } from "./publish-toggle";
 import { getDbMode } from "@/db/server";
 import { getCurrentUser } from "@/server/auth/current-user";
-import { getForAdmin } from "@/server/artifacts/queries";
-import { webUrl } from "@/shared/config";
+import { getForAdmin, listForAdmin } from "@/server/artifacts/queries";
+import { isStaticDemo, webUrl } from "@/shared/config";
 import { PageHeading, ReadOnlyBanner } from "@/widgets/app-shell";
 
+import { CreatedNotice } from "./created-notice";
 import { ImageCard } from "./image-card";
 
 const fallback = <Skeleton className="h-[70vh]" aria-label="불러오는 중" />;
@@ -51,14 +51,19 @@ export function NewArtifactPage() {
   );
 }
 
+/** 정적 데모는 시드 유물마다 편집 화면을 빌드 때 그린다(서버 모드는 요청 때 그린다). 주석 편집 화면도 같은 목록을 쓴다. */
+export const generateArtifactParams = isStaticDemo
+  ? async () => (await listForAdmin({ sort: "featured" })).items.map((a) => ({ id: a.id }))
+  : undefined;
+
 export async function generateEditMetadata({ params }: PageProps<"/artifacts/[id]">): Promise<Metadata> {
   const { id } = await params;
   const found = await getForAdmin(id);
   return { title: found ? `${found.artifact.title} 편집` : "유물 편집" };
 }
 
-async function EditContent({ params, searchParams }: PageProps<"/artifacts/[id]">) {
-  const [{ id }, query, user, mode] = await Promise.all([params, searchParams, getCurrentUser(), getDbMode()]);
+async function EditContent({ params }: PageProps<"/artifacts/[id]">) {
+  const [{ id }, user, mode] = await Promise.all([params, getCurrentUser(), getDbMode()]);
   const found = await getForAdmin(id);
   if (!found) notFound();
   const { artifact } = found;
@@ -90,7 +95,8 @@ async function EditContent({ params, searchParams }: PageProps<"/artifacts/[id]"
                 <span className="sr-only">(새 창)</span>
               </a>
             )}
-            {artifact.status !== "published" && (
+            {/* 정적 데모에는 미리 보기 링크를 만드는 서버가 없다. */}
+            {artifact.status !== "published" && !isStaticDemo && (
               // 비공개 유물을 공개 화면 모양으로 본다. 누를 때마다 서명한 링크를 만들어 공개 사이트로 보낸다.
               <a
                 href={`/api/artifacts/${artifact.id}/preview`}
@@ -122,11 +128,9 @@ async function EditContent({ params, searchParams }: PageProps<"/artifacts/[id]"
       ) : (
         !editable && <ReadOnlyBanner />
       )}
-      {query.created && (
-        <Alert>
-          <AlertDescription>유물을 만들었습니다. 이제 원본 이미지를 올리세요.</AlertDescription>
-        </Alert>
-      )}
+      <Suspense>
+        <CreatedNotice />
+      </Suspense>
       <ImageCard artifact={artifact} readOnly={!editable} />
       <ArtifactForm
         artifact={artifact}

@@ -1,7 +1,7 @@
 "use client";
 
 import { Contact, LogOut } from "lucide-react";
-import { signOut } from "next-auth/react";
+import { signOut } from "@/shared/auth";
 import { useTransition } from "react";
 
 import { Badge } from "@rizer/ui/components/badge";

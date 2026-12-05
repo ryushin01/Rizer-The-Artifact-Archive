@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { getDbMode } from "@/db/server";
 import { getCurrentUser } from "@/server/auth/current-user";
+import { SessionGate } from "@/shared/auth";
 import { webUrl } from "@/shared/config";
 import { Dock, MenuBar, ReadOnlyBanner, UserMenu } from "@/widgets/app-shell";
 
@@ -19,6 +20,8 @@ async function OfflineNotice() {
 export function ConsoleLayout({ children }: { children: ReactNode }) {
   return (
     <>
+      {/* 정적 데모는 브라우저의 게스트 세션을 확인한다(서버 모드는 getCurrentUser가 세션 쿠키로 확인하므로 하는 일이 없다). */}
+      <SessionGate />
       <MenuBar />
       <main
         id="main"

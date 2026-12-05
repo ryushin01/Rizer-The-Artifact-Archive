@@ -8,7 +8,7 @@
 
 - 화면 축: 전시실(공개 웹) · 큐레이터 어드민
 - RSS: 전시실 `/feed.xml`(RSS 2.0, 한국어, 유물 소식 30건 + 변경 기록, 최대 50건). `<head>`에 자동 발견 링크(`alternates.types`). 변경 기록은 서버리스에 `CHANGELOG.md`가 없어 `apps/web/src/shared/feed/changelog-entries.json` 사본을 쓰므로, **CHANGELOG.md를 고치는 PR(버전 올림)은 `pnpm --filter @rizer/web changelog`를 돌려 사본도 함께 커밋**합니다(안 하면 단위 테스트가 실패).
-- 운영: 전시실 https://rizer-ryushin01.vercel.app · 관리 화면 https://rizer-admin-ryushin01.vercel.app/login (**게스트로 둘러보기**로 읽기 전용 입장) · Storybook https://rizer-ryushin01.vercel.app/storybook/index.html
+- 운영(Cloudflare Pages 정적 데모): 전시실 https://rizer-web-ryushin01.pages.dev · 관리 화면 https://rizer-admin-ryushin01.pages.dev/login (**게스트로 둘러보기**, 브라우저 안 세션·읽기 전용) · Storybook https://rizer-web-ryushin01.pages.dev/storybook/ · 시드 타일 https://rizer-tiles-ryushin01.pages.dev
 - 먼저 `README.md`, `docs/development.md`(명령·환경 변수·알려진 함정), `docs/architecture.md`(데이터 흐름·FSD·상태 관리·접근성)를 읽습니다. 그 밖에 `docs/deployment.md`, `docs/API.md`, `docs/INTEGRATION.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`가 있습니다.
 
 ## 2. 기술 스택과 구조
@@ -41,7 +41,8 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 - 오프라인 대체: 공개 사이트가 관리 화면 공개 API(`ARCHIVE_API_URL`)에 8초 안에 닿지 못하면 `apps/web/src/shared/api/snapshot/archive-snapshot.json`(서버에서만 읽음)으로 목록·상세·검색(`/api/search`, `x-archive-snapshot: 1`)을 답하고 `role="status"` 안내를 띄웁니다. 유물·해설 시드를 바꾸면 사본도 다시 만듭니다. 자세히: `docs/development.md`.
 
 - 개발 값은 각 앱의 `.env.development`, 운영 변수 목록은 `.env.example`에 있습니다. 이름만: admin `DATABASE_URL`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `SEED_DEMO`, `CURATOR_PASSWORD`, `STORAGE_DRIVER`, `S3_*`, `BLOB_READ_WRITE_TOKEN`, `STORAGE_PUBLIC_URL`, `STATIC_TILES_URL`, `WEB_URL`, `WEB_REVALIDATE_URL`, `REVALIDATE_SECRET` / web `ARCHIVE_API_URL`, `NEXT_PUBLIC_ARCHIVE_API_URL`, `REVALIDATE_SECRET`, `SITE_URL`, `STORAGE_PUBLIC_URL`
-- 빌드 때 읽는 변수(`next.config.ts`의 CSP 등)는 `turbo.json`의 `build.env`에 적어야 Vercel 빌드에 넘어갑니다.
+- 빌드 때 읽는 변수(`next.config.ts`의 CSP 등)는 `turbo.json`의 `build.env`에 적어야 Turborepo 빌드(서버 모드의 Vercel 빌드 포함)에 넘어갑니다.
+- 정적 데모(`NEXT_PUBLIC_DEMO=1`, `pnpm --filter <앱> build:static`): 서버 전용 모듈은 같은 이름의 `*.demo.ts(x)`가 먼저 골라지고(`turbopack.resolveExtensions`), 서버 전용 라우트는 `route.server.ts`(서버 모드에서만 라우트)입니다. 서버 코드를 고치면 `.demo` 짝의 모양(내보내는 이름·타입)도 맞춥니다. `.demo` 파일에서 같은 이름의 원본을 다시 내보내면 자기 자신을 고르므로 값은 직접 둡니다.
 
 ## 4. 검사·테스트 명령
 
@@ -88,8 +89,8 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 
 ## 7. 배포·릴리스
 
-- Vercel 프로젝트 둘: `rizer-web`(Root `apps/web`), `rizer-admin`(Root `apps/admin`, 리전 `iad1`). `vercel.json`의 `git.deploymentEnabled`로 `main`만 배포하고 PR 미리보기는 끕니다.
-- DB는 Neon `rizer-db`, 큐레이터 업로드는 Vercel Blob `rizer-archive`, 시드 타일은 `apps/web/public/tiles`(저장소에 포함)입니다. 자세한 순서는 `docs/deployment.md`.
+- 2026-12-06부터 Cloudflare Pages 정적 데모 셋: `rizer-web-ryushin01`(전시실), `rizer-admin-ryushin01`(관리 화면), `rizer-tiles-ryushin01`(시드 타일 1만 9천 개, 사이트당 파일 2만 개 한도 때문에 분리). Workers 무료(요청당 CPU 10ms)로는 서버 PGlite·서버 렌더링이 안 되어 정적으로 냅니다. 저장소 시크릿에 Cloudflare 토큰이 없어 CI는 배포하지 않고, 병합 뒤 이 Mac에서 `pnpm --filter @rizer/web deploy:static`, `pnpm --filter @rizer/admin deploy:static`(타일이 바뀌면 `pnpm --filter @rizer/web deploy:tiles`)으로 올립니다.
+- 서버 모드(Vercel `rizer-web`·`rizer-admin`, Neon `rizer-db`, Vercel Blob `rizer-archive`)는 코드·환경 변수를 그대로 두었습니다. 되돌리는 방법(마지막 Vercel 판 `v1.5.8`)과 순서는 `docs/deployment.md`.
 - 공개 데모: 관리 화면의 게스트 계정(`guest@rizer.dev`)은 저장·삭제·업로드가 거절되는 읽기 전용입니다. 운영 DB(Neon)에 3초 안에 닿지 못하면 관리 화면은 시드 데이터(전시실 사본과 같음)를 읽기 전용 데모 모드로 보여 줍니다(`src/db/server.ts`의 `getConsoleDb`, 공개 API는 쓰지 않음).
 - 릴리스: 병합 뒤 `v1.2.0` 태그, 제목 `v1.2.0 — <요약>` 형식의 GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절)를 만들고 `bash ~/Documents/Archive/Backup/backup.sh`로 백업합니다.
 - 진행 기록: Obsidian 보관함 `Rizer-The-Artifact-Archive v1.0.0 고도화 계획.md`. 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.
@@ -102,8 +103,8 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 - 공개 사이트 주소를 바꿀 때는 `docs/deployment.md`의 순서를 지킵니다(환경 변수만 먼저 바꾸지 않기).
 - 관리 화면 CSP의 `allowEval`(Annotorious의 PixiJS)과 `apps/web/public/favicon.png`(Storybook 로고 대신 아이콘으로 잡히도록)는 이유가 있어 둔 것입니다.
 
-- CI·배포·릴리스 상태는 명령 결과(`gh run`, `gh release`, `curl`, Vercel API)로 확인한 것만 말합니다.
-- 먼저 묻기: 새 런타임 의존성, 빌드·배포 설정(`next.config.ts`, `turbo.json`, `vercel.json`, `tsconfig`) 변경, 운영 Neon에 적용될 되돌리기 어려운 마이그레이션.
+- CI·배포·릴리스 상태는 명령 결과(`gh run`, `gh release`, `curl`, Cloudflare·Vercel API)로 확인한 것만 말합니다.
+- 먼저 묻기: 새 런타임 의존성, 빌드·배포 설정(`next.config.ts`, `turbo.json`, `scripts/build-static.mts`, `tsconfig`) 변경, 운영 Neon에 적용될 되돌리기 어려운 마이그레이션.
 - 절대 금지: 비밀값을 `NEXT_PUBLIC_*`에 넣기, 운영 `.env` 커밋, `eslint-disable`·`--no-verify`로 검사 우회, `main` 직접 푸시.
 
 ## 9. 공통 규칙

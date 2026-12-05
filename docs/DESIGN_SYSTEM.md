@@ -1,6 +1,6 @@
 # 디자인 시스템
 
-두 앱은 스타일 체계가 다릅니다. 섞지 않습니다(`AGENTS.md`). 접근성 점검표는 `docs/accessibility.md`, Storybook은 전시실 빌드에 함께 올라갑니다(https://rizer-ryushin01.vercel.app/storybook/index.html, 관리 화면은 `pnpm --filter @rizer/admin storybook`).
+두 앱은 스타일 체계가 다릅니다. 섞지 않습니다(`AGENTS.md`). 접근성 점검표는 `docs/accessibility.md`, Storybook은 전시실 빌드에 함께 올라갑니다(https://rizer-web-ryushin01.pages.dev/storybook/, 관리 화면은 `pnpm --filter @rizer/admin storybook`).
 
 ## 전시실(`apps/web`): styled-components + 토큰
 

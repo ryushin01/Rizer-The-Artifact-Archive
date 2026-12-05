@@ -11,9 +11,10 @@
 | 관리 화면 공개 API      | 전시실이 유물을 읽음                                          | `ARCHIVE_API_URL`, `NEXT_PUBLIC_ARCHIVE_API_URL`, `REVALIDATE_SECRET` | 8초 안에 닿지 못하면 `archive-snapshot.json` 사본으로 답하고 `role="status"` 안내 |
 | 캐시 갱신               | 관리 화면 저장 → 전시실 캐시 비우기                           | `WEB_URL`, `WEB_REVALIDATE_URL`, `REVALIDATE_SECRET`(두 앱 같은 값)  | 전시실이 1분 캐시 만료로 따라옴                                          |
 | Google Fonts(빌드)      | 글꼴 자료를 `scripts/fonts.mts --download`로 받아 저장소에 둠 | 없음                                                                 | 실행 중에는 쓰지 않음(글꼴은 저장소에 포함, OFL)                         |
-| Vercel                  | 두 앱 배포(`rizer-web`, `rizer-admin`), `main`만 배포         | `vercel.json`                                                        | —                                                                        |
+| Cloudflare Pages        | 정적 데모 배포(`rizer-web-ryushin01`, `rizer-admin-ryushin01`, `rizer-tiles-ryushin01`) | 각 앱 `scripts/build-static.mts`, `NEXT_PUBLIC_DEMO=1`, `SITE_URL`·`WEB_URL`·`STATIC_TILES_URL` | —(이 Mac에서 `wrangler pages deploy`, `docs/deployment.md`)              |
+| Vercel(서버 모드)       | 2026-12-05까지 두 앱 배포(`rizer-web`, `rizer-admin`). 팀 일시 중지로 쉬는 중 | 프로젝트 환경 변수, `v1.5.8`의 `vercel.json`                        | 되돌리는 방법은 `docs/deployment.md`                                     |
 | Sentry·Web Vitals       | 오류·성능 수집(`docs/development.md`의 모니터링)              | 해당 문서                                                            | 설정이 없으면 보내지 않음                                                |
 
 ## 이미지·딥줌
 
-딥줌은 OpenSeadragon이 DZI 타일을 읽습니다. 시드 타일은 전시실 `/tiles` 정적 파일, 새 이미지는 스토리지입니다. 이미지는 DB에 스토리지 키로 저장하고 공개 API가 응답할 때 공개 주소로 바꿉니다(`docs/architecture.md`). 사진은 CC0 소장품만 쓰고 출처를 `source`에 밝힙니다(`docs/credits.md`).
+딥줌은 OpenSeadragon이 DZI 타일을 읽습니다. 시드 타일은 전시실 `/tiles` 정적 파일(정적 데모는 타일 사이트 `rizer-tiles-ryushin01.pages.dev`), 새 이미지는 스토리지입니다. 이미지는 DB에 스토리지 키로 저장하고 공개 API가 응답할 때 공개 주소로 바꿉니다(`docs/architecture.md`). 사진은 CC0 소장품만 쓰고 출처를 `source`에 밝힙니다(`docs/credits.md`).

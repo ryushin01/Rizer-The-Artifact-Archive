@@ -2,9 +2,9 @@
 
 ## 확인할 곳
 
-- 전시실 https://rizer-ryushin01.vercel.app · 관리 화면 https://rizer-admin-ryushin01.vercel.app/login(**게스트로 둘러보기**) · Storybook https://rizer-ryushin01.vercel.app/storybook/index.html
-- 배포·함수 로그: Vercel 팀 `ryushin0s-projects`의 `rizer-web`·`rizer-admin`
-- DB: Neon `rizer-db`, 업로드 이미지: Vercel Blob `rizer-archive`
+- 전시실 https://rizer-web-ryushin01.pages.dev · 관리 화면 https://rizer-admin-ryushin01.pages.dev/login(**게스트로 둘러보기**) · Storybook https://rizer-web-ryushin01.pages.dev/storybook/ · 시드 타일 https://rizer-tiles-ryushin01.pages.dev
+- 배포: Cloudflare Pages `rizer-web-ryushin01`·`rizer-admin-ryushin01`·`rizer-tiles-ryushin01`(정적 데모, 서버 함수 없음). 배포 목록은 Cloudflare 대시보드 또는 `wrangler pages deployment list --project-name <이름>`
+- 서버 모드(2026-12-05까지, Vercel 팀 일시 중지로 쉬는 중): Vercel `rizer-web`·`rizer-admin`, DB Neon `rizer-db`, 업로드 이미지 Vercel Blob `rizer-archive`
 - 오류 수집: `docs/development.md`의 모니터링 설정이 있는 배포만
 
 ## 심각도
@@ -18,7 +18,7 @@
 ## 대응 절차
 
 1. 세 주소가 200인지, 최근 배포 시각과 발생 시각이 맞는지 확인
-2. 배포 직후 문제면 수정보다 롤백이 먼저입니다: Vercel Deployments에서 직전 정상 배포를 **Instant Rollback**(또는 Promote to Production). 코드는 `git revert` PR로 되돌립니다(`main`에 직접 푸시하지 않음)
+2. 배포 직후 문제면 수정보다 롤백이 먼저입니다: Cloudflare Pages의 배포 목록에서 직전 정상 배포를 **Rollback**합니다(서버 모드는 Vercel Deployments의 **Instant Rollback**). 코드는 `git revert` PR로 되돌립니다(`main`에 직접 푸시하지 않음)
 3. 마이그레이션은 관리 화면이 DB를 열 때 자동 적용되어 운영 Neon에도 바로 반영됩니다. 문제가 되면 적용된 마이그레이션을 고치지 말고 새 마이그레이션으로 바로잡습니다
 4. 로컬에서 재현합니다(`.env` 없이 PGlite). 고치기 전에 실패하는 테스트를 넣습니다
 
@@ -31,7 +31,9 @@
 - **429 응답**: 공개 API가 IP마다 분당 120번 한도를 넘은 경우입니다. `Retry-After`만큼 기다립니다
 - **초안 미리보기 링크가 503**: `REVALIDATE_SECRET`이 설정되지 않은 경우입니다
 - **공개 사이트 주소를 바꿀 때**: 환경 변수만 먼저 바꾸지 말고 `docs/deployment.md`의 순서를 따릅니다
-- **Vercel 배포 한도(하루 100회, 계정 전체)**: 병합·릴리스까지만 하고 다음 날 Vercel API로 다시 겁니다
+- **정적 데모에서 관리 화면이 로그인 화면으로만 감**: 브라우저 저장소(localStorage)를 막으면 탭을 옮길 때 게스트 세션이 이어지지 않습니다. 같은 탭에서 다시 **게스트로 둘러보기**를 누릅니다
+- **정적 데모의 타일이 안 뜸**: 두 앱은 빌드 때 넣은 `STATIC_TILES_URL`(타일 사이트)에서 타일을 읽습니다. 타일 사이트가 200인지, 시드 타일을 바꿨다면 `pnpm --filter @rizer/web deploy:tiles`를 먼저 돌렸는지 확인합니다
+- **Vercel 배포 한도(하루 100회, 계정 전체)·사용량 초과**: 서버 모드에만 해당합니다. 2026-12-06 Fluid Active CPU 초과로 팀이 일시 중지되어 정적 데모로 옮겼습니다
 - **시각 회귀 실패**: 기준 이미지는 Linux 기준이며 CI의 `update-visual` 수동 실행 결과물로 다시 만듭니다
 
 ## 사후 분석

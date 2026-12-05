@@ -9,9 +9,8 @@ import {
   parseArtifactQuery,
 } from "@rizer/domain";
 
-import { connection } from "next/server";
-
 import { getConsoleDb, getDb } from "@/db/server";
+import { atRequestTime } from "@/server/request-time";
 import { getStorage } from "@/server/storage";
 
 import { localizeAnnotations, localizeArtifact, searchEnglish } from "./localize";
@@ -21,13 +20,13 @@ import { type AdminArtifactQuery, createArtifactRepository } from "./repository"
 
 /** DB는 요청마다 읽는다(처음 열 때 시드가 현재 시각을 쓰므로 프리렌더 중에 열지 않는다). */
 const repo = async () => {
-  await connection();
+  await atRequestTime();
   return createArtifactRepository(await getDb());
 };
 
 /** 관리 화면용: 운영 DB가 끊기면 읽기 전용 데모 DB(시드)를 읽는다. 공개 API는 위 repo()로 지금처럼 운영 DB만 읽는다. */
 const consoleRepo = async () => {
-  await connection();
+  await atRequestTime();
   return createArtifactRepository(await getConsoleDb());
 };
 

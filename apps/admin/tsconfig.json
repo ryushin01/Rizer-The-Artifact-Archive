@@ -1,6 +1,8 @@
 {
   "extends": "@rizer/config/tsconfig.next.json",
   "compilerOptions": {
+    // scripts/build-static.mts가 node로 바로 실행하려고 `../next.config.ts`를 확장자째 가져온다(noEmit이라 안전).
+    "allowImportingTsExtensions": true,
     "paths": {
       "@/*": ["./src/*"]
     }

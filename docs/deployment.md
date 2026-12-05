@@ -1,16 +1,57 @@
 # 배포
 
-포트폴리오용으로 무료 범위 안에서 운영합니다. 두 앱을 같은 저장소에 연결된 Vercel 프로젝트 둘로 배포하고, `main`에 푸시하면 둘 다 다시 배포됩니다.
+2026-12-06부터 공개 데모는 **Cloudflare Pages의 정적 사이트 셋**으로 운영합니다. Vercel 팀이 무료 사용량(Fluid Active CPU) 초과로 2027-01-05까지 일시 중지되어(모든 주소 402) 옮겼습니다. 서버 코드(관리 화면의 DB·NextAuth·공개 API, 공개 사이트의 캐시 비우기·초안 미리보기)는 그대로 두었고, `NEXT_PUBLIC_DEMO=1`로 빌드할 때만 서버 없이 정적으로 내보냅니다. Vercel로 되돌리는 방법은 아래 [되돌리는 방법](#되돌리는-방법vercel-서버-모드)에 있습니다.
+
+| 구성                 | 서비스                                         | 주소                                                                 |
+| -------------------- | ---------------------------------------------- | -------------------------------------------------------------------- |
+| 공개 사이트(전시실)  | Cloudflare Pages `rizer-web-ryushin01`         | https://rizer-web-ryushin01.pages.dev (Storybook `/storybook/`)      |
+| 관리 화면            | Cloudflare Pages `rizer-admin-ryushin01`       | https://rizer-admin-ryushin01.pages.dev/login (**게스트로 둘러보기**) |
+| 시드 유물의 딥줌 타일 | Cloudflare Pages `rizer-tiles-ryushin01`       | https://rizer-tiles-ryushin01.pages.dev/tiles/… (1년 캐시, CORS 허용)  |
+
+## 정적 데모가 하는 일
+
+Workers 무료 요금제(요청당 CPU 10ms)로는 서버를 옮길 수 없어 정적 데모로 바꿨습니다. 관리 화면은 서버에서 PGlite를 여는 데만(`PGlite.create`와 쿼리 한 번) CPU가 약 2.6초 들고, 공개 사이트의 서버 렌더링(styled-components·딥줌 화면)도 요청당 10ms 안에 들지 않습니다. 정적 사이트는 요청마다 서버 CPU를 쓰지 않습니다.
+
+- **공개 사이트**(`apps/web`): 빌드 때 저장해 둔 사본(`src/shared/api/snapshot/archive-snapshot.json`, 시드 300점·한국어·영어)으로 모든 화면(첫 화면·아카이브·유물 600쪽·없는 주소)과 사이트맵·robots·RSS 피드·유물별 공유 이미지를 파일로 만듭니다. 아카이브의 검색·필터는 브라우저가 사본을 처음 검색할 때 받아 서버 모드의 사본 검색과 같은 규칙으로 찾습니다(`search.demo.ts`). 주소의 검색 조건(`?q=…`)도 브라우저가 적용합니다.
+- **관리 화면**(`apps/admin`): 빌드 때 메모리 PGlite에 시드를 넣고(`db/server.demo.ts`) 대시보드·목록·편집·주석 화면을 게스트가 보는 대로 그립니다. 로그인은 이 브라우저 안의 게스트 세션(localStorage, `shared/auth/client.demo.ts`)이고 공개된 게스트 계정만 들어옵니다. 세션이 없으면 콘솔 화면이 로그인 화면으로 보냅니다. 저장·삭제·업로드·공개 전환은 서버 모드의 게스트처럼 거절 안내만 냅니다(`*/api/*.demo.ts`). 목록의 검색·전시실·상태·쪽은 브라우저가 주소 쿼리로 고릅니다(해설·주석 검색은 시드를 그때 받음).
+- **시드 타일**: 19,423개라 Pages의 사이트당 파일 수 한도(2만 개)에 공개 사이트와 함께 들어가지 않아 타일 전용 사이트에 둡니다. 두 앱은 빌드 때 `STATIC_TILES_URL`로 이 주소를 넣습니다(관리 화면의 시드 이미지 주소, 공개 사이트 사본의 `/tiles/…` 주소, 두 앱 CSP의 이미지·연결 허용 목록).
+- 서버 전용 라우트는 `route.server.ts`로 이름을 바꿔 서버 모드에서만 라우트가 됩니다(`next.config.ts`의 `pageExtensions`). 서버 전용 모듈은 같은 이름의 `*.demo.ts(x)`가 데모 빌드에서 먼저 골라집니다(`turbopack.resolveExtensions`). 데모 빌드는 Cache Components를 끕니다(정적 내보내기의 GET 라우트에 필요한 설정과 함께 쓸 수 없음).
+- 보안 헤더는 서버 모드의 `headers()`와 같은 값을 빌드 스크립트가 `out/_headers`에 씁니다(Storybook만 같은 출처 프레임 허용, 공유 이미지·피드의 Content-Type).
+- 데모에서는 Neon·Vercel Blob·비밀값을 쓰지 않습니다. 실제 DB 접속 정보나 비밀값은 어디에도 넣지 않습니다.
+
+## 배포 명령(이 Mac에서)
+
+저장소 시크릿에 Cloudflare 토큰이 없어 CI가 배포하지 않습니다. `main`에 병합한 커밋을 받아 이 Mac에서 올립니다(`wrangler login`된 계정, wrangler 4.161.0).
+
+```bash
+pnpm --filter @rizer/web deploy:tiles     # 시드 타일이 바뀌었을 때만(약 1만 9천 개, 처음 한 번)
+pnpm --filter @rizer/web deploy:static    # 공개 사이트: Storybook → 정적 내보내기 → out/_headers → Pages
+pnpm --filter @rizer/admin deploy:static  # 관리 화면: 정적 내보내기 → out/_headers → Pages
+```
+
+- 올리지 않고 만들기만: `pnpm --filter @rizer/web build:static`, `pnpm --filter @rizer/admin build:static`(결과는 각 앱의 `out/`, 타일은 `apps/web/.tiles-out/`).
+- 주소를 바꾸려면 `SITE_URL`(공개 사이트), `WEB_URL`(관리 화면의 "공개 사이트" 링크), `STATIC_TILES_URL`(타일 사이트)을 함께 넘깁니다. 기본값은 위 운영 주소입니다.
+- Pages 프로젝트는 Cloudflare API로 만들었습니다(`POST /accounts/<계정>/pages/projects`, `production_branch: main`). `wrangler pages project create`는 쓰지 않습니다.
+- 배포 뒤 확인: 세 주소의 첫 화면·`/artifacts`·유물 하나·`/en`·`/storybook/`·관리 화면 `/login`·`/artifacts`가 200이고 `content-security-policy`가 붙는지, 유물 화면의 타일이 `rizer-tiles-ryushin01.pages.dev/tiles/…`에서 오는지 봅니다.
+
+## 되돌리는 방법(Vercel 서버 모드)
+
+Vercel 팀이 다시 열리면(2027-01-05 이후) 서버 모드로 되돌릴 수 있습니다. 서버 코드는 그대로 남아 있고, `NEXT_PUBLIC_DEMO`를 넣지 않으면 지금까지처럼 빌드됩니다(CI의 빌드·E2E도 서버 모드로 돕니다).
+
+1. 마지막으로 Vercel에서 운영한 판은 태그 `v1.5.8`입니다. 그 판의 `apps/web/vercel.json`, `apps/admin/vercel.json`을 되살립니다(`git checkout v1.5.8 -- apps/web/vercel.json apps/admin/vercel.json`, `main`만 배포·관리 화면 리전 `iad1`).
+2. Vercel 프로젝트 `rizer-web`·`rizer-admin`의 환경 변수(아래 표)는 지우지 않았으므로 그대로 씁니다. `NEXT_PUBLIC_DEMO`는 넣지 않습니다.
+3. 주소를 Vercel로 돌리면 문서·README의 주소와 `SITE_URL`·`WEB_URL`을 함께 바꾸고, 아래 "공개 사이트 주소를 바꿀 때" 순서를 따릅니다. 시드 타일을 다시 공개 사이트에서 내려면 `STATIC_TILES_URL`을 비웁니다.
+4. `main`에 병합하면 Git 연동으로 두 프로젝트가 다시 배포됩니다(PR 미리보기는 꺼져 있음).
+
+## 서버 모드(Vercel, 2026-12-05까지의 운영)
 
 | 구성                     | 서비스                                                          | 비고                                                                                                                                                     |
 | ------------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 관리 화면 + 공개 API     | Vercel 프로젝트 `rizer-admin` (Root Directory `apps/admin`)     | https://rizer-admin-ryushin01.vercel.app                                                                                                                 |
-| 공개 사이트              | Vercel 프로젝트 `rizer-web` (Root Directory `apps/web`)         | https://rizer-ryushin01.vercel.app                                                                                                                   |
-| DB                       | Neon PostgreSQL `rizer-db` (Vercel Marketplace, iad1)           | `DATABASE_URL`(pooled)을 쓴다. 관리 화면 함수도 같은 리전(`apps/admin/vercel.json`의 `regions: ["iad1"]`)에서 돌게 해 쿼리마다 태평양을 건너지 않게 한다 |
+| 관리 화면 + 공개 API     | Vercel 프로젝트 `rizer-admin` (Root Directory `apps/admin`)     | 옛 주소 `rizer-admin-ryushin01.vercel.app`                                                                                                               |
+| 공개 사이트              | Vercel 프로젝트 `rizer-web` (Root Directory `apps/web`)         | 옛 주소 `rizer-ryushin01.vercel.app`                                                                                                                     |
+| DB                       | Neon PostgreSQL `rizer-db` (Vercel Marketplace, iad1)           | `DATABASE_URL`(pooled)을 쓴다. 관리 화면 함수도 같은 리전(`vercel.json`의 `regions: ["iad1"]`)에서 돌게 해 쿼리마다 태평양을 건너지 않게 한다            |
 | 시드 유물의 타일         | 공개 사이트의 정적 파일 `apps/web/public/tiles` (저장소에 포함) | Vercel CDN이 1년 캐시                                                                                                                                    |
 | 큐레이터가 올리는 이미지 | Vercel Blob 스토어 `rizer-archive` (공개)                       | 원본은 브라우저가 서명된 주소로 바로 올린다                                                                                                              |
-
-예전 주소 `rizer-web-ryushin01.vercel.app`과 `rizer-web.vercel.app`은 Vercel 도메인 설정에서 새 주소로 308 이동합니다.
 
 **공개 사이트 주소를 바꿀 때:** 관리 화면의 `WEB_URL`이 시드 타일 주소와 CSP를 만들기 때문에 순서를 지킵니다.
 
@@ -76,17 +117,17 @@ vercel api "/v10/projects/<프로젝트>/env?upsert=true" -X POST --input -   # 
 
 1. 공개 사이트는 관리 화면 API가 꺼져 있어도 빌드된다. 데이터는 요청 때 읽고, 관리 화면이 저장하면 `/api/revalidate`로 캐시를 비운다.
 2. 관리 화면에 큐레이터로 들어가 유물 하나를 고치고 저장한 뒤, 공개 사이트의 그 유물 화면을 새로고침하면 바로 바뀌어 있어야 한다.
-3. 타일 요청이 `rizer-ryushin01.vercel.app/tiles/…`(시드)로 가고 `Cache-Control: immutable`인지 확인한다.
+3. 타일 요청이 공개 사이트의 `/tiles/…`(시드, `STATIC_TILES_URL`을 정했으면 그 주소)로 가고 `Cache-Control: immutable`인지 확인한다.
 
 ## 디자인 시스템(Storybook)
 
 공개 사이트의 `pnpm build`는 Storybook을 먼저 `apps/web/public/storybook`에 빌드한 뒤 사이트를 빌드합니다. 그래서 같은 주소의 `/storybook`에 함께 배포되고 바닥글의 **디자인 시스템(Storybook)** 링크로 들어갑니다.
 
-- `/storybook`은 정적 파일 폴더라 `/storybook/index.html`로 보냅니다(`next.config.ts`의 `redirects`).
+- `/storybook`은 정적 파일 폴더라 서버 모드는 `/storybook/index.html`로 보냅니다(`next.config.ts`의 `redirects`). Cloudflare Pages는 `/storybook`을 `/storybook/`로 보내 `index.html`을 냅니다.
 - `/storybook/` 아래만 미리보기 iframe을 위해 `X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`를 씁니다(글꼴은 Storybook도 사이트가 함께 내보낸 파일을 써서 바깥 글꼴 서버를 허용하지 않습니다). 사이트의 나머지 헤더는 그대로입니다.
 - `pnpm build-storybook`(앱 빌드가 먼저 부르는 스크립트)으로 빌드할 때는 `public`(딥줌 타일 약 95MB)을 복사하지 않습니다. 같은 주소에서 열리므로 타일은 사이트의 것을 씁니다.
 - Paseo처럼 프로젝트 아이콘을 자동으로 찾는 도구는 `src/`를 보지 않고 각 앱의 `public/`을 하위 폴더까지 뒤지므로, `apps/web/public/` 바로 아래에 아이콘이 없으면 `apps/web/public/storybook/favicon.svg`(Storybook 로고)를 고를 수 있습니다(이름순으로 앞선 두 앱의 `brand/logo.png` 덕분에 피해 왔지만, 이 파일 이름이나 형식이 바뀌면 바로 드러남). 그래서 `apps/web/public/` 바로 아래에 사이트 아이콘(`apps/web/src/app/icon.png`)과 같은 `favicon.png`를 둡니다(사이트는 쓰지 않음). 아이콘을 바꾸면 함께 복사하고, `apps/web/src/app/public-favicon.test.ts`가 두 파일이 같은지 확인합니다.
 
 ## PR 미리보기 배포
 
-Vercel의 하루 배포 한도를 아끼려고 PR 미리보기 배포를 껐습니다(`vercel.json`의 `git.deploymentEnabled`). `main`에 머지할 때만 운영으로 배포하고, PR에서는 CI 검사만 돕니다. 미리보기가 꼭 필요하면 그 브랜치를 `deploymentEnabled`에 잠시 넣습니다.
+미리보기 배포는 하지 않습니다. PR에서는 CI 검사만 돌고, `main`에 병합한 뒤 위 배포 명령으로 운영에 올립니다. 서버 모드(Vercel)에서는 하루 배포 한도를 아끼려고 `vercel.json`의 `git.deploymentEnabled`로 `main`만 배포했습니다.
