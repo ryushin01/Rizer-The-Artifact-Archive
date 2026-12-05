@@ -1,6 +1,6 @@
 {
   "name": "@rizer/admin",
-  "version": "1.5.7",
+  "version": "1.5.8",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
@@ -17,7 +17,8 @@
     "load": "node scripts/load-public-api.mts",
     "export:seed-tiles": "tsx scripts/export-seed-tiles.mts",
     "test:storybook": "vitest run --project storybook",
-    "storybook": "storybook dev -p 6007"
+    "storybook": "storybook dev -p 6007",
+    "analyze": "next analyze"
   },
   "dependencies": {
     "@annotorious/openseadragon": "^3.9.5",
