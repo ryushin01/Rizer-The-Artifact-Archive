@@ -1,0 +1,47 @@
+name: Deploy
+
+# main에 병합되면 공개 사이트(Storybook 포함)와 관리 화면의 정적 데모를 빌드해 Cloudflare Pages에 올립니다.
+# 전시실 https://rizer-web-ryushin01.pages.dev/ · 관리 화면 https://rizer-admin-ryushin01.pages.dev/
+# 시드 타일 사이트(rizer-tiles-ryushin01, 파일 약 1만 9천 개)는 타일이 바뀔 때만 손으로 올립니다(docs/deployment.md).
+# 저장소 시크릿 CLOUDFLARE_API_TOKEN(Pages 편집 권한)·CLOUDFLARE_ACCOUNT_ID가 없으면 배포를 건너뜁니다.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 배포는 한 번에 하나만, 진행 중인 배포는 끝까지 둠
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Cloudflare Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://rizer-web-ryushin01.pages.dev/
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: 시크릿 확인
+        id: secret
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then echo "Cloudflare 시크릿이 없어 배포를 건너뜁니다."; echo "ok=0" >> "$GITHUB_OUTPUT"; else echo "ok=1" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v7
+        if: steps.secret.outputs.ok == '1'
+      - uses: ./.github/actions/setup
+        if: steps.secret.outputs.ok == '1'
+        with:
+          turbo-key: deploy
+      - name: 공개 사이트
+        if: steps.secret.outputs.ok == '1'
+        run: pnpm --filter @rizer/web deploy:static
+      - name: 관리 화면
+        if: steps.secret.outputs.ok == '1'
+        run: pnpm --filter @rizer/admin deploy:static

@@ -19,9 +19,9 @@ Workers 무료 요금제(요청당 CPU 10ms)로는 서버를 옮길 수 없어 �
 - 보안 헤더는 서버 모드의 `headers()`와 같은 값을 빌드 스크립트가 `out/_headers`에 씁니다(Storybook만 같은 출처 프레임 허용, 공유 이미지·피드의 Content-Type).
 - 데모에서는 Neon·Vercel Blob·비밀값을 쓰지 않습니다. 실제 DB 접속 정보나 비밀값은 어디에도 넣지 않습니다.
 
-## 배포 명령(이 Mac에서)
+## 배포 명령
 
-저장소 시크릿에 Cloudflare 토큰이 없어 CI가 배포하지 않습니다. `main`에 병합한 커밋을 받아 이 Mac에서 올립니다(`wrangler login`된 계정, wrangler 4.161.0).
+`main`에 푸시(병합)되면 `.github/workflows/deploy.yml`이 공개 사이트와 관리 화면을 올립니다(아래 `deploy:static` 두 줄). 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Pages 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜁니다. 타일 사이트와 손 배포는 `main`을 받은 이 Mac에서 올립니다(`wrangler login`된 계정, wrangler 4.161.0).
 
 ```bash
 pnpm --filter @rizer/web deploy:tiles     # 시드 타일이 바뀌었을 때만(약 1만 9천 개, 처음 한 번)

@@ -89,7 +89,7 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 
 ## 7. 배포·릴리스
 
-- 2026-12-06부터 Cloudflare Pages 정적 데모 셋: `rizer-web-ryushin01`(전시실), `rizer-admin-ryushin01`(관리 화면), `rizer-tiles-ryushin01`(시드 타일 1만 9천 개, 사이트당 파일 2만 개 한도 때문에 분리). Workers 무료(요청당 CPU 10ms)로는 서버 PGlite·서버 렌더링이 안 되어 정적으로 냅니다. 저장소 시크릿에 Cloudflare 토큰이 없어 CI는 배포하지 않고, 병합 뒤 이 Mac에서 `pnpm --filter @rizer/web deploy:static`, `pnpm --filter @rizer/admin deploy:static`(타일이 바뀌면 `pnpm --filter @rizer/web deploy:tiles`)으로 올립니다.
+- 2026-12-06부터 Cloudflare Pages 정적 데모 셋: `rizer-web-ryushin01`(전시실), `rizer-admin-ryushin01`(관리 화면), `rizer-tiles-ryushin01`(시드 타일 1만 9천 개, 사이트당 파일 2만 개 한도 때문에 분리). Workers 무료(요청당 CPU 10ms)로는 서버 PGlite·서버 렌더링이 안 되어 정적으로 냅니다. `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm --filter @rizer/web deploy:static`, `pnpm --filter @rizer/admin deploy:static`으로 올립니다(저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뜀). 타일이 바뀌면 이 Mac에서 `pnpm --filter @rizer/web deploy:tiles`로 따로 올립니다.
 - 서버 모드(Vercel `rizer-web`·`rizer-admin`, Neon `rizer-db`, Vercel Blob `rizer-archive`)는 코드·환경 변수를 그대로 두었습니다. 되돌리는 방법(마지막 Vercel 판 `v1.5.8`)과 순서는 `docs/deployment.md`.
 - 공개 데모: 관리 화면의 게스트 계정(`guest@rizer.dev`)은 저장·삭제·업로드가 거절되는 읽기 전용입니다. 운영 DB(Neon)에 3초 안에 닿지 못하면 관리 화면은 시드 데이터(전시실 사본과 같음)를 읽기 전용 데모 모드로 보여 줍니다(`src/db/server.ts`의 `getConsoleDb`, 공개 API는 쓰지 않음).
 - 릴리스: 병합 뒤 `v1.2.0` 태그, 제목 `v1.2.0 — <요약>` 형식의 GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절)를 만들고 `bash ~/Documents/Archive/Backup/backup.sh`로 백업합니다.
