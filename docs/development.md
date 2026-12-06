@@ -102,11 +102,10 @@
 - `.env` 없이 `pnpm install` → `pnpm dev`로 두 앱이 데모 데이터(PGlite 시드)로 돕니다. 프로덕션 빌드로 보려면 E2E 값(`apps/web/e2e/env.ts`의 `E2E_ENV`: 메모리 DB, `SEED_DEMO=1`, 개발용 비밀값)을 넣고 `pnpm build` 뒤 각 앱을 `start`합니다.
 - 공개 사이트가 관리 화면(공개 API)에 8초 안에 닿지 못하면(꺼짐, DB 끊김, 시간 초과) 저장해 둔 사본 `apps/web/src/shared/api/snapshot/archive-snapshot.json`(공개 유물 300점의 목록·상세, 한국어·영어, 약 2.9MB, 서버에서만 읽음)으로 답하고 화면에 `role="status"` 안내를 띄웁니다. 검색·필터·정렬·더 보기도 사본에서 합니다. 사본으로 답한 결과는 몇 초만 캐시해, 관리 화면이 돌아오면 바로 원래 데이터로 돌아갑니다.
 - 사본의 사진은 공개 사이트의 정적 타일(`/tiles/…`)을 가리켜 외부 연결 없이 보입니다. 시드 유물·해설을 바꾸면 시드로 띄운 관리 화면에서 사본을 다시 만듭니다: `PGLITE_DATA_DIR=memory:// pnpm dev:admin` 뒤 `pnpm --filter @rizer/web snapshot`(`ADMIN_URL`, 기본 `http://localhost:3000`).
-- 관리 화면 한글은 오아고딕(눈누, OFL) 두 굵기를 `apps/admin/src/_app/fonts/oa-gothic/`에 직접 두고 `scripts/fonts.mts`의 `localFonts`가 CSS를 만듭니다.
 - 글꼴 파일(woff2)은 저장소 `apps/<앱>/src/_app/fonts/<글꼴>/`(라이선스 `OFL.txt`, SIL OFL 1.1)에 있어 빌드할 때도, 방문할 때도 바깥에 요청하지 않습니다(1.5.4 전에는 `next/font/google`이 빌드 때마다 Google Fonts에서 받아 인터넷이 없으면 `pnpm build`가 실패했음).
   - 파일과 `apps/<앱>/src/_app/styles/fonts.css`는 `node scripts/fonts.mts --download`가 next/font/google과 같은 요청(같은 주소·User-Agent)으로 받아 만듭니다(글꼴을 바꿀 때만, 인터넷 필요). 그래서 글꼴 이름·굵기·`font-display: swap`·unicode-range 조각·파일이 예전과 바이트까지 같고, 대체 글꼴(`… Fallback`)은 예전 next/font/google 값입니다. 인자 없이 돌리면 파일·라이선스가 빠짐없는지만 봅니다(단위 테스트 `fonts.test.ts`).
   - Fontsource 패키지는 쓰지 않습니다: 한글 조각이 40~65% 커서 첫 화면 Lighthouse 성능이 0.9 아래로 떨어졌습니다.
-  - 미리 받는 라틴 조각(전시실 제목 UnifrakturCook, 관리 화면 Bricolage Grotesque·Geist Mono)은 각 앱의 `root-layout.tsx`에서 `next/font/local`로 불러옵니다(값은 글자 그대로).
+  - 미리 받는 라틴 조각(전시실 제목 UnifrakturCook, 관리 화면 Sofia Sans·Geist Mono)은 각 앱의 `root-layout.tsx`에서 `next/font/local`로 불러옵니다(값은 글자 그대로).
   - 확인: `pnpm check offline`(`scripts/offline-build.mts`)이 바깥 연결을 운영체제 수준에서 막고(macOS `sandbox-exec`, Linux `unshare --net`에서 loopback만 켬) 실제로 막혔는지 먼저 확인한 뒤 두 앱을 `turbo run build --force`로 빌드합니다. Turbopack(Rust)의 요청까지 막으려고 Node 안이 아니라 운영체제에서 막습니다. CI는 `offline` 작업에서 Ubuntu의 사용자 네임스페이스 제한을 풀고 돌립니다.
 - Sentry는 DSN이 있을 때만 켜지고, 보내기에 실패해도 화면에 영향을 주지 않습니다.
 - 이미지 저장소(시드 타일, R2·Blob)에 닿지 못하면: `@rizer/domain`의 `imageSources`가 정한 순서(카드 썸네일 → 미리보기 → LQIP, 큰 사진 미리보기 → LQIP)로 바꿔 그립니다(`showNextImage`). 서버에서 그린 사진이 하이드레이션 전에 실패하면 `onError`가 불리지 않으므로 ref 콜백에서 `recoverBrokenImage`로 한 번 더 확인합니다. 딥줌 뷰어는 설명 파일(`open-failed`)이나 타일(`tile-load-failed`)을 받지 못하면 미리보기 → LQIP를 한 장짜리 이미지(`type: "image"`)로 다시 열고 안내를 띄웁니다. 주석 좌표는 원본 크기 기준(`imageRectToViewport`)이라 그대로 맞습니다.
