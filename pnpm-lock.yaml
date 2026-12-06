@@ -209,8 +209,8 @@ importers:
   apps/admin:
     dependencies:
       '@annotorious/openseadragon':
-        specifier: ^3.9.5
-        version: 3.9.5(openseadragon@6.1.1)
+        specifier: ^3.10.0
+        version: 3.10.0(openseadragon@6.1.1)
       '@electric-sql/pglite':
         specifier: 0.5.16
         version: 0.5.16
@@ -651,14 +651,14 @@ packages:
     resolution: {integrity: sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA==}
     engines: {node: '>=10'}
 
-  '@annotorious/annotorious@3.9.5':
-    resolution: {integrity: sha512-cKXReeqzsrh/VKLL4nVjWVaI7323OD0Tf3NN7+MTg0niTA/qqLBF7Q1/HuP8MDwDYupMi/lgLVLhCRPxoNB5iQ==}
+  '@annotorious/annotorious@3.10.0':
+    resolution: {integrity: sha512-EZcyKu/aCD3Lk2ztG3QkyvC65Sbq7mmJvM+xsXi2VI6QzZVNXNewn4VfUoW8DgM/5ay8FkC56dCOvuhxy1VANQ==}
 
-  '@annotorious/core@3.9.5':
-    resolution: {integrity: sha512-nTyWALQseIo8NS0OffILlGAmLJtBi0TDTAbbbaSfgDjC1duT8rdaSBLund9pMmcFCKZw9Iu4GStad2hmuTSuqQ==}
+  '@annotorious/core@3.10.0':
+    resolution: {integrity: sha512-AAqsAiHZEJsgQYeXb8VPk8C2GpI0HTFXYEgXP3AWKsyS4Jw2+NMqLL1V4//CqVwNab69nk2MuYDaKkZz3yewpA==}
 
-  '@annotorious/openseadragon@3.9.5':
-    resolution: {integrity: sha512-L423LCW5mzOm2oghRhwOArt+WiTKakLzEK8WZuRr+I8mV1Rga57xd5Cq5eTZ74ESANdB6AMCELQtEgHxubt4Wg==}
+  '@annotorious/openseadragon@3.10.0':
+    resolution: {integrity: sha512-/zaBSTpvZLvg5C+lYBn78/Cn7Y9fUh90qY92yAmc/bN/6i0mKIH+m6H+L88C9V/PKgFos5Z48YzyS2jXVFHH+w==}
     peerDependencies:
       openseadragon: '>= ^4.0.0 || >= ^5.0.0 || >= ^6.0.0'
 
@@ -6897,15 +6897,15 @@ snapshots:
 
   '@alloc/quick-lru@5.3.0': {}
 
-  '@annotorious/annotorious@3.9.5':
+  '@annotorious/annotorious@3.10.0':
     dependencies:
-      '@annotorious/core': 3.9.5
+      '@annotorious/core': 3.10.0
       dequal: 2.0.3
       rbush: 4.0.1
       simplify-js: 1.2.4
       uuid: 14.0.3
 
-  '@annotorious/core@3.9.5':
+  '@annotorious/core@3.10.0':
     dependencies:
       dequal: 2.0.3
       nanoevents: 10.0.0
@@ -6913,10 +6913,10 @@ snapshots:
       nanostores: 1.5.5
       uuid: 14.0.3
 
-  '@annotorious/openseadragon@3.9.5(openseadragon@6.1.1)':
+  '@annotorious/openseadragon@3.10.0(openseadragon@6.1.1)':
     dependencies:
-      '@annotorious/annotorious': 3.9.5
-      '@annotorious/core': 3.9.5
+      '@annotorious/annotorious': 3.10.0
+      '@annotorious/core': 3.10.0
       openseadragon: 6.1.1
       pixi.js: 7.4.3
       uuid: 14.0.3

@@ -23,7 +23,7 @@
     "analyze": "next analyze"
   },
   "dependencies": {
-    "@annotorious/openseadragon": "^3.9.5",
+    "@annotorious/openseadragon": "^3.10.0",
     "@electric-sql/pglite": "0.5.16",
     "@rizer/config": "workspace:*",
     "@rizer/domain": "workspace:*",
