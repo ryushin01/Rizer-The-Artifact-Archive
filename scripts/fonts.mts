@@ -81,18 +81,18 @@ const TARGETS: Target[] = [
     app: "admin",
     fonts: [
       { family: "Sofia Sans", query: "Sofia+Sans:wght@1..1000", dir: "sofia-sans", preload: "latin" },
-      { family: "Sunflower", query: "Sunflower:wght@300;500;700", dir: "sunflower" },
+      { family: "Nanum Myeongjo", query: "Nanum+Myeongjo:wght@400;700;800", dir: "nanum-myeongjo" },
       { family: "Geist Mono", query: "Geist+Mono:wght@100..900", dir: "geist-mono", preload: "latin" },
     ],
     fallbacks: [
       { family: "Sofia Sans", local: "Arial", ascent: "90%", descent: "30%", lineGap: "0.0%", sizeAdjust: "100%" },
-      { family: "Sunflower", local: "Arial", ascent: "78.2%", descent: "21.8%", lineGap: "25%", sizeAdjust: "100%" },
+      { family: "Nanum Myeongjo", local: "Times New Roman", ascent: "84.11%", descent: "21.07%", lineGap: "0.0%", sizeAdjust: "109.38%" },
       { family: "Geist Mono", local: "Arial", ascent: "74.67%", descent: "21.92%", lineGap: "0.0%", sizeAdjust: "134.59%" },
     ],
     variables: [
       {
         className: "rizer-admin-fonts",
-        vars: { "--font-sofia": "Sofia Sans", "--font-sunflower": "Sunflower", "--font-geist-mono": "Geist Mono" },
+        vars: { "--font-sofia": "Sofia Sans", "--font-nanum-myeongjo": "Nanum Myeongjo", "--font-geist-mono": "Geist Mono" },
       },
     ],
   },
