@@ -27,7 +27,7 @@
     "lhci": "lhci autorun"
   },
   "dependencies": {
-    "@reduxjs/toolkit": "^2.14.0",
+    "@reduxjs/toolkit": "^2.16.0",
     "@rizer/config": "workspace:*",
     "@rizer/domain": "workspace:*",
     "@sentry/browser": "^11.14.0",
