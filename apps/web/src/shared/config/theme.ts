@@ -19,7 +19,7 @@ export const theme = {
     paper: "#f3f1ec",
     ink: "#141414",
     inkMuted: "#4a4845",
-    focus: "#ffd166",
+    focus: "#8ab4ff",
   },
   font: {
     // 대체 글꼴: 웹 글꼴을 받기 전이나 받지 못해도 전시실 분위기가 남도록 고른다.
