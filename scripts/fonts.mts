@@ -35,6 +35,8 @@ type Target = {
   app: "web" | "admin";
   fonts: Font[];
   fallbacks: Fallback[];
+  /** Google Fonts가 아니라 저장소에 직접 둔 한글 글꼴(눈누 등, OFL 확인됨). --download는 건드리지 않는다. 한글 글자에만 쓴다. */
+  localFonts?: { family: string; dir: string; faces: { file: string; weight: number }[] }[];
   /** 글꼴 변수: html에 이 클래스를 붙인 곳에서만 쓴다(Storybook 미리보기에는 붙이지 않아 예전처럼 시스템 글꼴로 그린다) */
   variables: { className: string; vars: Record<string, string> }[];
 };
@@ -87,6 +89,17 @@ const TARGETS: Target[] = [
       { family: "Bricolage Grotesque", local: "Arial", ascent: "88.21%", descent: "25.61%", lineGap: "0.0%", sizeAdjust: "105.43%" },
       { family: "Geist Mono", local: "Arial", ascent: "74.67%", descent: "21.92%", lineGap: "0.0%", sizeAdjust: "134.59%" },
     ],
+    // 오아고딕((주)오아, 눈누): 한글만. 영문은 Bricolage Grotesque 그대로.
+    localFonts: [
+      {
+        family: "OA Gothic",
+        dir: "oa-gothic",
+        faces: [
+          { file: "OAGothic-Medium.woff2", weight: 500 },
+          { file: "OAGothic-ExtraBold.woff2", weight: 800 },
+        ],
+      },
+    ],
     variables: [{ className: "rizer-admin-fonts", vars: { "--font-bricolage": "Bricolage Grotesque", "--font-geist-mono": "Geist Mono" } }],
   },
 ];
@@ -120,6 +133,8 @@ function parseGoogleCss(css: string): Face[] {
 
 const fileName = (font: Font, face: Face) => `${font.dir}-${face.weight}-${face.name}.woff2`;
 
+const HANGUL = "U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7A3,U+D7B0-D7FF";
+
 function renderCss(target: Target, facesOf: Map<string, Face[]>): string {
   const lines = [
     "/* 생성 파일입니다. 손으로 고치지 말고 scripts/fonts.mts를 고친 뒤 `node scripts/fonts.mts --download`로 다시 만듭니다. */",
@@ -130,6 +145,13 @@ function renderCss(target: Target, facesOf: Map<string, Face[]>): string {
       if (face.name === font.preload) continue;
       lines.push(
         `@font-face{font-family:"${font.family}";src:url(../fonts/${font.dir}/${fileName(font, face)}) format("woff2");${face.descriptors}}`,
+      );
+    }
+  }
+  for (const font of target.localFonts ?? []) {
+    for (const face of font.faces) {
+      lines.push(
+        `@font-face{font-family:"${font.family}";src:url(../fonts/${font.dir}/${face.file}) format("woff2");font-style:normal;font-weight:${face.weight};font-display:swap;unicode-range:${HANGUL}}`,
       );
     }
   }
@@ -182,6 +204,11 @@ function check(): string[] {
     if (/https?:\/\//.test(css)) problems.push(`${target.app}: fonts.css에 바깥 주소가 있습니다`);
     for (const [, url] of css.matchAll(/url\(([^)]+)\)/g)) {
       if (!url || !existsSync(path.join(path.dirname(file), url))) problems.push(`${target.app}: 없는 글꼴 파일 ${url}`);
+    }
+    for (const font of target.localFonts ?? []) {
+      const dir = path.join(fontsDir(target.app), font.dir);
+      if (!existsSync(path.join(dir, "OFL.txt"))) problems.push(`${target.app}: ${font.dir}/OFL.txt가 없습니다`);
+      if (!css.includes(`font-family:"${font.family}";`)) problems.push(`${target.app}: ${font.family} @font-face가 없습니다`);
     }
     for (const font of target.fonts) {
       const dir = path.join(fontsDir(target.app), font.dir);

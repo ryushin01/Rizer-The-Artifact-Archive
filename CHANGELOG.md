@@ -1,5 +1,15 @@
 # 변경 기록
 
+## 1.6.2 — 2026-12-06
+
+관리 화면(큐레이터 어드민) 한글 글꼴을 오아고딕으로 바꿨습니다. 영문·숫자는 Bricolage Grotesque 그대로입니다.
+
+### 글꼴
+
+- 오아고딕((주)오아, 눈누, SIL OFL 1.1) Medium·ExtraBold를 `apps/admin/src/_app/fonts/oa-gothic/`에 두고 한글 글자에만(`unicode-range`) 씁니다. 파일 두 개 약 540 kB이고 한글이 있는 화면에서만 받습니다. 바깥 요청은 없습니다
+- `scripts/fonts.mts`에 저장소에 직접 둔 글꼴(`localFonts`)을 더하고(`--download`는 건드리지 않음), `fonts.test.ts`가 파일·라이선스를 함께 확인합니다
+- 공개 사이트(전시실) 글꼴은 그대로입니다
+
 ## 1.6.1 — 2026-12-06
 
 - 배포 자동화: `main`에 병합되면 `.github/workflows/deploy.yml`이 공개 사이트·관리 화면을 `deploy:static`으로 Cloudflare Pages에 올림. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜀. 시드 타일 사이트는 바뀔 때만 이 Mac에서 `deploy:tiles`
