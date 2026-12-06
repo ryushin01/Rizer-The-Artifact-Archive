@@ -1,5 +1,10 @@
 [
   {
+    "version": "1.6.2",
+    "date": "2026-12-06",
+    "summary": "관리 화면(큐레이터 어드민) 한글 글꼴을 오아고딕으로 바꿨습니다. 영문·숫자는 Bricolage Grotesque 그대로입니다."
+  },
+  {
     "version": "1.6.1",
     "date": "2026-12-06",
     "summary": "배포 자동화: main에 병합되면 .github/workflows/deploy.yml이 공개 사이트·관리 화면을 deploy:static으로 Cloudflare Pages에 올림. 저장소 시크릿 CLOUDFLARE_API_TOKEN·CLOUDFLARE_ACCOUNT_ID를 쓰고, 없으면 건너뜀. 시드 타일 사이트는 바뀔 때만 이 Mac에서 deploy:tiles"

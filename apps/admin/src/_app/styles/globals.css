@@ -36,8 +36,10 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --font-heading: var(--font-bricolage), ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-sans:
+    var(--font-bricolage), "OA Gothic", ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-heading:
+    var(--font-bricolage), "OA Gothic", ui-sans-serif, system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --color-desk-select: var(--desk-select);
 }
 
