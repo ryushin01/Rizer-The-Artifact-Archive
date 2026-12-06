@@ -7,7 +7,7 @@
 //   그래서 글꼴 이름·굵기·font-display: swap·unicode-range 조각(한글은 약 90조각씩)·파일 크기가 예전과 같다.
 //   (Fontsource 패키지의 한글 조각은 40~65% 커서 첫 화면 Lighthouse 성능이 기준 아래로 떨어져 쓰지 않는다.)
 // - 레이아웃 이동(CLS)을 막는 대체 글꼴(… Fallback)의 지표는 next/font/google이 만들던 값을 그대로 옮겼다(1.5.3 빌드 결과).
-// - 미리 받는(preload) 라틴 조각(UnifrakturCook, 관리 화면의 Bricolage Grotesque·Geist Mono)은 각 앱의 root-layout.tsx에서
+// - 미리 받는(preload) 라틴 조각(UnifrakturCook, 관리 화면의 Sofia Sans·Geist Mono)은 각 앱의 root-layout.tsx에서
 //   next/font/local로 불러오므로 fonts.css에서는 뺀다. 그 나머지 조각만 같은 글꼴 이름으로 이어 붙인다.
 //   next/font/local은 대체 글꼴 지표를 파일에서 다시 재(값이 달라짐) 끄고(adjustFontFallback: false), 글꼴 변수도 fonts.css에서 넣는다
 //   (next/font/local의 변수는 글꼴 이름 대신 상수 이름을 담는다).
@@ -35,8 +35,6 @@ type Target = {
   app: "web" | "admin";
   fonts: Font[];
   fallbacks: Fallback[];
-  /** Google Fonts가 아니라 저장소에 직접 둔 한글 글꼴(눈누 등, OFL 확인됨). --download는 건드리지 않는다. 한글 글자에만 쓴다. */
-  localFonts?: { family: string; dir: string; faces: { file: string; weight: number }[] }[];
   /** 글꼴 변수: html에 이 클래스를 붙인 곳에서만 쓴다(Storybook 미리보기에는 붙이지 않아 예전처럼 시스템 글꼴로 그린다) */
   variables: { className: string; vars: Record<string, string> }[];
 };
@@ -82,25 +80,21 @@ const TARGETS: Target[] = [
   {
     app: "admin",
     fonts: [
-      { family: "Bricolage Grotesque", query: "Bricolage+Grotesque:wght@200..800", dir: "bricolage-grotesque", preload: "latin" },
+      { family: "Sofia Sans", query: "Sofia+Sans:wght@1..1000", dir: "sofia-sans", preload: "latin" },
+      { family: "Sunflower", query: "Sunflower:wght@300;500;700", dir: "sunflower" },
       { family: "Geist Mono", query: "Geist+Mono:wght@100..900", dir: "geist-mono", preload: "latin" },
     ],
     fallbacks: [
-      { family: "Bricolage Grotesque", local: "Arial", ascent: "88.21%", descent: "25.61%", lineGap: "0.0%", sizeAdjust: "105.43%" },
+      { family: "Sofia Sans", local: "Arial", ascent: "90%", descent: "30%", lineGap: "0.0%", sizeAdjust: "100%" },
+      { family: "Sunflower", local: "Arial", ascent: "78.2%", descent: "21.8%", lineGap: "25%", sizeAdjust: "100%" },
       { family: "Geist Mono", local: "Arial", ascent: "74.67%", descent: "21.92%", lineGap: "0.0%", sizeAdjust: "134.59%" },
     ],
-    // 오아고딕((주)오아, 눈누): 한글만. 영문은 Bricolage Grotesque 그대로.
-    localFonts: [
+    variables: [
       {
-        family: "OA Gothic",
-        dir: "oa-gothic",
-        faces: [
-          { file: "OAGothic-Medium.woff2", weight: 500 },
-          { file: "OAGothic-ExtraBold.woff2", weight: 800 },
-        ],
+        className: "rizer-admin-fonts",
+        vars: { "--font-sofia": "Sofia Sans", "--font-sunflower": "Sunflower", "--font-geist-mono": "Geist Mono" },
       },
     ],
-    variables: [{ className: "rizer-admin-fonts", vars: { "--font-bricolage": "Bricolage Grotesque", "--font-geist-mono": "Geist Mono" } }],
   },
 ];
 
@@ -133,8 +127,6 @@ function parseGoogleCss(css: string): Face[] {
 
 const fileName = (font: Font, face: Face) => `${font.dir}-${face.weight}-${face.name}.woff2`;
 
-const HANGUL = "U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7A3,U+D7B0-D7FF";
-
 function renderCss(target: Target, facesOf: Map<string, Face[]>): string {
   const lines = [
     "/* 생성 파일입니다. 손으로 고치지 말고 scripts/fonts.mts를 고친 뒤 `node scripts/fonts.mts --download`로 다시 만듭니다. */",
@@ -145,13 +137,6 @@ function renderCss(target: Target, facesOf: Map<string, Face[]>): string {
       if (face.name === font.preload) continue;
       lines.push(
         `@font-face{font-family:"${font.family}";src:url(../fonts/${font.dir}/${fileName(font, face)}) format("woff2");${face.descriptors}}`,
-      );
-    }
-  }
-  for (const font of target.localFonts ?? []) {
-    for (const face of font.faces) {
-      lines.push(
-        `@font-face{font-family:"${font.family}";src:url(../fonts/${font.dir}/${face.file}) format("woff2");font-style:normal;font-weight:${face.weight};font-display:swap;unicode-range:${HANGUL}}`,
       );
     }
   }
@@ -175,8 +160,12 @@ async function fetchOk(url: string): Promise<Response> {
   return res;
 }
 
+// `--download admin`처럼 앱 이름을 주면 그 앱만 다시 받는다.
+const onlyApp = process.argv[process.argv.indexOf("--download") + 1];
+
 async function download() {
   for (const target of TARGETS) {
+    if (onlyApp && !onlyApp.startsWith("--") && target.app !== onlyApp) continue;
     const facesOf = new Map<string, Face[]>();
     for (const font of target.fonts) {
       const css = await (await fetchOk(`https://fonts.googleapis.com/css2?family=${font.query}&display=swap`)).text();
@@ -204,11 +193,6 @@ function check(): string[] {
     if (/https?:\/\//.test(css)) problems.push(`${target.app}: fonts.css에 바깥 주소가 있습니다`);
     for (const [, url] of css.matchAll(/url\(([^)]+)\)/g)) {
       if (!url || !existsSync(path.join(path.dirname(file), url))) problems.push(`${target.app}: 없는 글꼴 파일 ${url}`);
-    }
-    for (const font of target.localFonts ?? []) {
-      const dir = path.join(fontsDir(target.app), font.dir);
-      if (!existsSync(path.join(dir, "OFL.txt"))) problems.push(`${target.app}: ${font.dir}/OFL.txt가 없습니다`);
-      if (!css.includes(`font-family:"${font.family}";`)) problems.push(`${target.app}: ${font.family} @font-face가 없습니다`);
     }
     for (const font of target.fonts) {
       const dir = path.join(fontsDir(target.app), font.dir);
