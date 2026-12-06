@@ -1,7 +1,7 @@
 # Rizer — The Artifact Archive
 
 [![CI](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.4-e2283c)
+![version](https://img.shields.io/badge/version-1.6.5-e2283c)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 엑스칼리버, 성배, 묠니르, 여의봉 같은 세계 곳곳의 전설이나 판타지 속에 등장하는 유물 300점을 고해상도 딥줌으로 확대해 보고, 사진의 부분마다 달린 해설을 읽는 온라인 전시실입니다. 큐레이터는 관리 화면에서 유물·해설·이미지 주석을 편집합니다.
@@ -163,7 +163,7 @@ packages/
 | Nanum Gothic Coding(나눔고딕코딩) 글꼴 (공개 사이트) | NHN(네이버), 디자인 산돌커뮤니케이션 | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Nanum+Gothic+Coding) |
 | Cormorant Garamond 글꼴 (영어판 해설) | The Cormorant Project Authors(Christian Thalmann) | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Cormorant+Garamond) |
 | Sofia Sans 글꼴 (관리 화면 영문·숫자) | The Sofia Sans Project Authors(Ben Nathan) | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Sofia+Sans) |
-| Sunflower 글꼴 (관리 화면 한글) | The Sunflower Project Authors(Jungsook Kim) | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Sunflower) |
+| Nanum Myeongjo(나눔명조) 글꼴 (관리 화면 한글) | NHN(네이버), 디자인 FONTRIX | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Nanum+Myeongjo) |
 | Geist Mono 글꼴 (관리 화면) | The Geist Project Authors(Vercel) | SIL OFL 1.1 | [vercel/geist-font](https://github.com/vercel/geist-font) |
 | Pretendard 글꼴 (공유 이미지) | 길형진(orioncactus) | SIL OFL 1.1 | [orioncactus/pretendard](https://github.com/orioncactus/pretendard) |
 

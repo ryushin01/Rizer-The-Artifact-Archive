@@ -1,5 +1,14 @@
 # 변경 기록
 
+## 1.6.5 — 2026-12-07
+
+관리 화면(큐레이터 어드민)의 한글 글꼴을 Sunflower에서 Nanum Myeongjo(나눔명조, Google Fonts, SIL OFL 1.1)로 바꿨습니다. 영문·숫자 Sofia Sans와 공개 사이트 글꼴은 그대로입니다.
+
+### 글꼴
+
+- `scripts/fonts.mts`의 관리 화면 목록에서 Sunflower를 Nanum Myeongjo(400·700·800, 한글 약 90조각씩)로 바꾸고 `--download admin`으로 파일과 `fonts.css`를 다시 만들었습니다. Sunflower 파일은 지웠습니다. 바깥 요청은 없습니다
+- 시각 회귀 기준 이미지를 다시 만들었습니다(관리 화면 로그인·대시보드)
+
 ## 1.6.4 — 2026-12-06
 
 관리 화면(큐레이터 어드민) 글꼴을 바꿨습니다. 영문·숫자는 Bricolage Grotesque에서 Sofia Sans로, 한글은 기기 글꼴에서 Sunflower로(둘 다 Google Fonts, SIL OFL 1.1) 바꿨고, 1.6.2에서 넣은 오아고딕은 눈누에서 복제·배포 금지로 표기돼 있어 뺐습니다. 공개 사이트(전시실) 글꼴은 그대로입니다.
