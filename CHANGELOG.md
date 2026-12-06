@@ -1,5 +1,10 @@
 # 변경 기록
 
+## 1.6.1 — 2026-12-06
+
+- 배포 자동화: `main`에 병합되면 `.github/workflows/deploy.yml`이 공개 사이트·관리 화면을 `deploy:static`으로 Cloudflare Pages에 올림. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜀. 시드 타일 사이트는 바뀔 때만 이 Mac에서 `deploy:tiles`
+- 배포 문서(AGENTS·deployment·INTEGRATION)를 자동 배포 기준으로 고침
+
 ## 1.6.0 — 2026-12-06
 
 Vercel 팀이 무료 사용량(Fluid Active CPU 4시간) 초과로 2027-01-05까지 일시 중지되어(모든 주소 402) 공개 데모를 Cloudflare Pages로 옮겼습니다. Workers 무료 요금제(요청당 CPU 10ms)로는 관리 화면의 서버 PGlite(열고 쿼리 한 번에 CPU 약 2.6초)와 서버 렌더링이 돌지 않아, 두 앱을 서버 없는 정적 데모로 다시 짰습니다. 서버 코드는 그대로 두었고 `NEXT_PUBLIC_DEMO=1`로 빌드할 때만 정적으로 내보냅니다.
