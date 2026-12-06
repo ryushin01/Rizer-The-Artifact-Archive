@@ -24,7 +24,7 @@
   },
   "dependencies": {
     "@annotorious/openseadragon": "^3.9.5",
-    "@electric-sql/pglite": "0.5.16",
+    "@electric-sql/pglite": "0.6.1",
     "@rizer/config": "workspace:*",
     "@rizer/domain": "workspace:*",
     "@rizer/storage": "workspace:*",
