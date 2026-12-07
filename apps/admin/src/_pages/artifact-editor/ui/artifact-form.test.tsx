@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast } from "sonner";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { makeArtifactFixture } from "@/entities/artifact";
 import { ACTION_ERROR_MESSAGE } from "@/shared/lib/use-guarded-action";
@@ -16,6 +16,9 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 const WAIT = { timeout: 5000 };
 
 describe("ArtifactForm", () => {
+  // 임시 저장본이 다음 테스트로 넘어가지 않게 지운다.
+  afterEach(() => localStorage.clear());
+
   it("운영 DB가 끊긴 데모 모드면 저장 단추를 끄고 이유를 단추 설명으로 알린다", async () => {
     const reason = "데이터베이스에 연결할 수 없어 지금은 저장·삭제할 수 없습니다.";
     render(<ArtifactForm artifact={makeArtifactFixture(0)} version={1} readOnly disabledReason={reason} />);
@@ -168,5 +171,55 @@ describe("ArtifactForm", () => {
     // 알림은 폼 전체의 요약 하나만(칸마다 알리지 않는다).
     expect(screen.getAllByRole("alert")).toHaveLength(1);
     expect(screen.getByRole("alert")).toHaveTextContent("입력값 1곳을 확인해 주세요.");
+  });
+
+  describe("임시 저장", () => {
+    const KEY = "rizer-admin:draft:artifact:new";
+
+    /** 새 유물 폼에서 이름을 적고 임시 저장될 때까지 기다린다. */
+    async function typeAndWaitForDraft(title: string) {
+      await userEvent.type(screen.getByLabelText("이름"), title);
+      await vi.waitFor(() => expect(localStorage.getItem(KEY)).toContain(title), WAIT);
+    }
+
+    it("고친 내용을 임시 저장해 두고, 다시 들어오면 복원할 수 있다", async () => {
+      const first = render(<ArtifactForm readOnly={false} />);
+      await typeAndWaitForDraft("임시의 검");
+      first.unmount();
+
+      render(<ArtifactForm readOnly={false} />);
+      expect(screen.getByLabelText("이름")).toHaveValue("");
+      await userEvent.click(screen.getByRole("button", { name: "임시 저장본 복원" }));
+      expect(screen.getByLabelText("이름")).toHaveValue("임시의 검");
+      // 복원하면 안내가 사라진다.
+      expect(screen.queryByRole("button", { name: "임시 저장본 복원" })).not.toBeInTheDocument();
+    });
+
+    it("버리면 안내가 사라지고 임시 저장본을 지운다", async () => {
+      const first = render(<ArtifactForm readOnly={false} />);
+      await typeAndWaitForDraft("버릴 검");
+      first.unmount();
+
+      render(<ArtifactForm readOnly={false} />);
+      await userEvent.click(screen.getByRole("button", { name: "임시 저장본 버리기" }));
+      expect(screen.queryByRole("button", { name: "임시 저장본 복원" })).not.toBeInTheDocument();
+      expect(localStorage.getItem(KEY)).toBeNull();
+      expect(screen.getByLabelText("이름")).toHaveValue("");
+    });
+
+    it("저장에 성공하면 임시 저장본을 지운다", async () => {
+      saveArtifactAction.mockResolvedValue({ status: "success", message: "저장했습니다." });
+      render(<ArtifactForm readOnly={false} />);
+      await typeAndWaitForDraft("저장할 검");
+      await userEvent.click(screen.getByRole("button", { name: "만들기" }));
+      await vi.waitFor(() => expect(toast.success).toHaveBeenCalledWith("저장했습니다."), WAIT);
+      expect(localStorage.getItem(KEY)).toBeNull();
+    });
+
+    it("읽기 전용(게스트)은 임시 저장하지 않는다", async () => {
+      localStorage.setItem(KEY, JSON.stringify({ owner: "x", savedAt: 0, values: { title: "남의 검" } }));
+      render(<ArtifactForm readOnly />);
+      expect(screen.queryByRole("button", { name: "임시 저장본 복원" })).not.toBeInTheDocument();
+    });
   });
 });
