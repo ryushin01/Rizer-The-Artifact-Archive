@@ -37,6 +37,7 @@ export function ArtifactTable({ items, selectFormId }: { items: ArtifactSummary[
         <TableCaption className="sr-only">유물 {items.length}점</TableCaption>
         <TableHeader>
           <TableRow>
+            {/* 고르기 칸의 머리글은 보이지 않게 이름만 둡니다(표 머리글이 비지 않게). */}
             {selectFormId && (
               <TableHead scope="col" className="w-10">
                 <span className="sr-only">고르기</span>

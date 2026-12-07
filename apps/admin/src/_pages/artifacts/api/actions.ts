@@ -36,7 +36,6 @@ export async function setStatusesAction(formData: FormData): Promise<ActionResul
   // 고른 것이 없거나 값이 이상하면 다시 고르라고 알립니다.
   if (!parsed.success) return { ok: false, message: "바꿀 유물을 먼저 고르세요." };
   const { ids, status } = parsed.data;
-  // 요청마다 DB 연결로 저장소를 만듭니다.
   const repo = createArtifactRepository(await getDb());
   // 실제로 바뀐 유물의 slug(공개 사이트 알림용)와, 이미지가 없어 건너뛴 수
   const changed: string[] = [];
@@ -51,7 +50,6 @@ export async function setStatusesAction(formData: FormData): Promise<ActionResul
       noImage += 1;
       continue;
     }
-    // 상태를 바꾸고 알림 대상에 넣습니다.
     await repo.setStatus(id, status);
     changed.push(current.slug);
   }

@@ -83,6 +83,7 @@ export function BulkStatusForm({ formId, total }: { formId: string; total: numbe
         const submitter = e.nativeEvent instanceof SubmitEvent ? e.nativeEvent.submitter : null;
         submit(new FormData(e.currentTarget, submitter));
       }}
+      // 이름이 있어야 form이 랜드마크(role="form")로 잡혀 화면 낭독기에서 바로 찾아갈 수 있습니다.
       aria-label="고른 유물 공개 상태 바꾸기"
       className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 px-3 py-2"
     >
@@ -90,6 +91,7 @@ export function BulkStatusForm({ formId, total }: { formId: string; total: numbe
         <input
           type="checkbox"
           className="size-4 accent-primary"
+          // 이 쪽의 모든 행을 골랐을 때만 켜진 상태로 보입니다(하나라도 풀면 꺼짐).
           checked={count > 0 && count === total}
           onChange={(e) => toggleAll(e.target.checked)}
         />
@@ -99,6 +101,7 @@ export function BulkStatusForm({ formId, total }: { formId: string; total: numbe
       <span className="text-sm text-muted-foreground" role="status">
         {count}점 고름
       </span>
+      {/* 고른 것이 없거나 제출 중이면 두 버튼을 끕니다. 누른 버튼의 value가 바꿀 상태가 됩니다. */}
       <div className="ms-auto flex flex-wrap gap-2">
         <Button type="submit" name="status" value="published" size="sm" disabled={pending || count === 0}>
           {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Eye aria-hidden />}
