@@ -1,3 +1,5 @@
+// 유물 목록 표입니다.
+
 import { galleryOf, imageSources, kindLabel, type ArtifactSummary } from "@rizer/domain";
 import { FileSearch } from "lucide-react";
 import Link from "next/link";
@@ -7,9 +9,10 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 
 import { ArtifactThumb, StatusBadge } from "@/entities/artifact";
 
+// 수정일 포매터(한국 시간 기준). 서버와 브라우저의 시간대가 달라도 같은 날짜가 나오게 시간대를 고정합니다.
 const formatDate = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeZone: "Asia/Seoul" });
 
-/** 유물 목록 표. 이름이 편집 화면으로 가는 링크다. */
+/** 유물 목록 표. 이름이 편집 화면으로 가는 링크입니다. 결과가 없으면 안내를 그립니다. */
 export function ArtifactTable({ items }: { items: ArtifactSummary[] }) {
   if (items.length === 0) {
     return (
@@ -27,6 +30,7 @@ export function ArtifactTable({ items }: { items: ArtifactSummary[] }) {
   return (
     <div className="overflow-x-auto rounded-lg border">
       <Table>
+        {/* 표의 설명(화면 낭독기용). 열 제목에는 scope="col"로 "이 칸은 열의 제목"임을 알립니다. */}
         <TableCaption className="sr-only">유물 {items.length}점</TableCaption>
         <TableHeader>
           <TableRow>
@@ -45,6 +49,7 @@ export function ArtifactTable({ items }: { items: ArtifactSummary[] }) {
             <TableRow key={a.id}>
               <TableCell>
                 <div className="flex items-center gap-3">
+                  {/* 사진은 꾸밈입니다(바로 옆에 이름이 있어 alt를 비웁니다). */}
                   <ArtifactThumb sources={a.image ? imageSources(a.image, "thumb") : undefined} alt="" color={a.image?.dominantColor} />
                   <div className="flex min-w-0 flex-col">
                     <Link href={`/artifacts/${a.id}`} className="font-medium underline-offset-4 hover:underline">
@@ -61,6 +66,7 @@ export function ArtifactTable({ items }: { items: ArtifactSummary[] }) {
                 <StatusBadge status={a.status} />
               </TableCell>
               <TableCell className="whitespace-nowrap text-muted-foreground">
+                {/* time 태그의 dateTime에는 기계가 읽는 값(ISO)을, 안에는 사람이 읽는 날짜를 둡니다. */}
                 <time dateTime={a.updatedAt}>{formatDate.format(new Date(a.updatedAt))}</time>
               </TableCell>
             </TableRow>

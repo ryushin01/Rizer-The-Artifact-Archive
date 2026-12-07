@@ -1,7 +1,9 @@
+// 대시보드 오른쪽의 전시실 폴더들입니다.
+
 import { GALLERIES } from "@rizer/domain";
 import Link from "next/link";
 
-/** 데스크톱 폴더 아이콘(뒤판·탭·앞판을 겹친 그림). 이름은 아래 이름표가 전한다. */
+/** 데스크톱 폴더 아이콘(뒤판·탭·앞판을 겹친 그림). 이름은 아래 이름표가 전합니다. */
 function FolderIcon() {
   return (
     <span
@@ -15,7 +17,7 @@ function FolderIcon() {
   );
 }
 
-/** 열 개 전시실을 바탕 화면 폴더처럼 늘어놓는다. 누르면 그 전시실로 거른 유물 목록이 열린다. */
+/** 열 개 전시실을 바탕 화면 폴더처럼 늘어놓습니다. 누르면 그 전시실로 거른 유물 목록이 열립니다. */
 export function GalleryFolders() {
   return (
     <nav aria-labelledby="galleries-title">

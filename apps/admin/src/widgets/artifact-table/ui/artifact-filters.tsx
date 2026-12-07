@@ -1,3 +1,5 @@
+// 유물 목록의 검색 폼입니다.
+
 "use client";
 
 import { GALLERIES } from "@rizer/domain";
@@ -8,6 +10,7 @@ import { Field, FieldLabel } from "@rizer/ui/components/field";
 import { Input } from "@rizer/ui/components/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@rizer/ui/components/select";
 
+// "전체"를 뜻하는 값과, 두 셀렉트의 선택지
 const ALL = "all";
 const GALLERY_ITEMS = [{ value: ALL, label: "모든 전시실" }, ...GALLERIES.map((g) => ({ value: g.id, label: g.label }))];
 const STATUS_ITEMS = [
@@ -16,7 +19,7 @@ const STATUS_ITEMS = [
   { value: "draft", label: "비공개" },
 ];
 
-/** 목록 검색. 주소 쿼리로 보내는 GET 폼이라 스크립트 없이도 동작하고, 검색 결과 주소를 공유할 수 있다. */
+/** 목록 검색. 주소 쿼리로 보내는 GET 폼이라 스크립트 없이도 동작하고, 검색 결과 주소를 공유할 수 있습니다. */
 export function ArtifactFilters({ q, gallery, status }: { q?: string; gallery?: string; status?: string }) {
   return (
     <form method="get" role="search" aria-label="유물 검색" className="flex flex-wrap items-end justify-center gap-3">

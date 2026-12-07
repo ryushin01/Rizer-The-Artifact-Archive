@@ -1,3 +1,5 @@
+// 유물 삭제 버튼과 확인 대화상자입니다.
+
 "use client";
 
 import { Loader2, Trash2 } from "lucide-react";
@@ -20,10 +22,10 @@ import { useGuardedAction } from "@/shared/lib/use-guarded-action";
 
 import { deleteArtifactAction } from "../api/actions";
 
-/** 삭제 확인 대화상자. 원본과 타일, 주석도 함께 지워진다. */
+/** 삭제 확인 대화상자. 원본과 타일, 주석도 함께 지워집니다. 되돌릴 수 없는 일이라 한 번 더 묻습니다. */
 export function DeleteArtifactButton({ id, title }: { id: string; title: string }) {
   const { pending, run } = useGuardedAction();
-  // 성공하면 서버가 목록으로 보내므로(화면을 떠남) 잠금이 풀리지 않는다. 실패하면 알리고 다시 누를 수 있다.
+  // 성공하면 서버가 목록으로 보내므로(화면을 떠남) 잠금이 풀리지 않습니다. 실패하면 알리고 다시 누를 수 있습니다.
   const onConfirm = () =>
     run(async () => {
       const result = await deleteArtifactAction(id);
@@ -31,6 +33,7 @@ export function DeleteArtifactButton({ id, title }: { id: string; title: string 
     });
 
   return (
+    // AlertDialog는 초점 가두기, Esc로 닫기, 닫힌 뒤 버튼으로 초점 돌려놓기를 알아서 해 줍니다.
     <AlertDialog>
       <AlertDialogTrigger render={<Button type="button" variant="outline" />}>
         <Trash2 aria-hidden />
