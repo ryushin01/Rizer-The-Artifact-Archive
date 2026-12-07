@@ -110,6 +110,35 @@ test.describe("어드민: 큐레이터", () => {
   });
 });
 
+test.describe("어드민: 일괄 공개", () => {
+  test("목록에서 고른 유물을 한 번에 비공개로 바꾸고 다시 공개한다", async ({ page }) => {
+    await loginAsCurator(page);
+    await page.goto("/artifacts?q=%EB%B0%9C%EB%AD%89");
+    const bulk = page.getByRole("form", { name: "고른 유물 공개 상태 바꾸기" });
+    const row = page.getByRole("row").filter({ has: page.getByRole("link", { name: "발뭉", exact: true }) });
+    // 아무것도 고르지 않으면 버튼이 꺼져 있다.
+    await expect(bulk.getByRole("button", { name: "고른 유물 비공개" })).toBeDisabled();
+    // "이 쪽 모두 고르기"는 보이는 행을 모두 고르고, 다시 누르면 모두 푼다.
+    await bulk.getByRole("checkbox", { name: "이 쪽 모두 고르기" }).check();
+    await expect(bulk.getByRole("status")).not.toHaveText("0점 고름");
+    await bulk.getByRole("checkbox", { name: "이 쪽 모두 고르기" }).uncheck();
+    await expect(bulk.getByRole("status")).toHaveText("0점 고름");
+
+    await row.getByRole("checkbox", { name: "발뭉 고르기" }).check();
+    await expect(bulk.getByRole("status")).toHaveText("1점 고름");
+    await bulk.getByRole("button", { name: "고른 유물 비공개" }).click();
+    await expect(page.getByText("1점을 비공개로 바꿨습니다.")).toBeVisible();
+    await expect(row.getByText("비공개", { exact: true })).toBeVisible();
+    // 성공하면 고른 것이 풀린다. 다시 골라 공개로 되돌린다(다른 테스트가 공개 상태를 기대함).
+    await expect(row.getByRole("checkbox", { name: "발뭉 고르기" })).not.toBeChecked();
+    await row.getByRole("checkbox", { name: "발뭉 고르기" }).check();
+    await bulk.getByRole("button", { name: "고른 유물 공개" }).click();
+    await expect(page.getByText("1점을 공개했습니다.")).toBeVisible();
+    await expect(row.getByText("공개", { exact: true })).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+});
+
 test.describe("어드민: 로고", () => {
   // 파비콘·Dock 홈 아이콘과 같은 브랜드 로고(public/brand/logo.png)를 쓴다. 로고를 바꿀 때 로그인 화면에만 예전 아이콘이 남은 적이 있다.
   test("로그인 화면과 Dock이 같은 브랜드 로고를 보여 준다", async ({ page }) => {

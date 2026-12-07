@@ -12,8 +12,11 @@ import { ArtifactThumb, StatusBadge } from "@/entities/artifact";
 // 수정일 포매터(한국 시간 기준). 서버와 브라우저의 시간대가 달라도 같은 날짜가 나오게 시간대를 고정합니다.
 const formatDate = new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeZone: "Asia/Seoul" });
 
-/** 유물 목록 표. 이름이 편집 화면으로 가는 링크입니다. 결과가 없으면 안내를 그립니다. */
-export function ArtifactTable({ items }: { items: ArtifactSummary[] }) {
+/**
+ * 유물 목록 표. 이름이 편집 화면으로 가는 링크입니다. 결과가 없으면 안내를 그립니다.
+ * selectFormId를 주면 맨 앞에 고르기 칸이 생깁니다. 체크박스는 HTML form 속성으로 표 밖의 그 폼(일괄 공개)에 속합니다.
+ */
+export function ArtifactTable({ items, selectFormId }: { items: ArtifactSummary[]; selectFormId?: string }) {
   if (items.length === 0) {
     return (
       <Empty className="border">
@@ -34,6 +37,11 @@ export function ArtifactTable({ items }: { items: ArtifactSummary[] }) {
         <TableCaption className="sr-only">유물 {items.length}점</TableCaption>
         <TableHeader>
           <TableRow>
+            {selectFormId && (
+              <TableHead scope="col" className="w-10">
+                <span className="sr-only">고르기</span>
+              </TableHead>
+            )}
             <TableHead scope="col">유물</TableHead>
             <TableHead scope="col">전시실</TableHead>
             <TableHead scope="col">종류</TableHead>
@@ -47,6 +55,15 @@ export function ArtifactTable({ items }: { items: ArtifactSummary[] }) {
         <TableBody>
           {items.map((a) => (
             <TableRow key={a.id}>
+              {selectFormId && (
+                <TableCell>
+                  {/* 누르기 쉽게 칸 전체를 레이블로 씁니다(44px). 접근 이름은 "<유물 이름> 고르기" */}
+                  <label className="flex size-11 cursor-pointer items-center justify-center">
+                    <input type="checkbox" name="ids" value={a.id} form={selectFormId} className="size-4 accent-primary" />
+                    <span className="sr-only">{a.title} 고르기</span>
+                  </label>
+                </TableCell>
+              )}
               <TableCell>
                 <div className="flex items-center gap-3">
                   {/* 사진은 꾸밈입니다(바로 옆에 이름이 있어 alt를 비웁니다). */}
