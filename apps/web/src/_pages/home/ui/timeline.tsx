@@ -2,27 +2,25 @@
 
 "use client";
 
-import { galleryOf } from "@rizer/domain";
+import { ERA_IDS, type EraId, galleryOf, inEra } from "@rizer/domain";
 import Link from "next/link";
 import { useState } from "react";
 import styled from "styled-components";
 
 import { media } from "@/shared/config";
 import { useLocale, useLocalePath, useMessages, yearLabel } from "@/shared/i18n";
-import { Container, MonoLabel, RedDot, SectionHeader } from "@/shared/ui";
+import { Container, IconArrowRight, MonoLabel, RedDot, SectionHeader } from "@/shared/ui";
 
 import type { TimelineItem } from "../model";
 
-/** 연표를 나누는 시대. 고른 시대의 유물만 보여 줘 300점에 이르는 유물을 한 줄로 넘기지 않아도 되게 합니다. test는 연도가 그 시대인지 판단합니다. */
-const ERAS = [
-  { id: "all", test: () => true },
-  { id: "ancient", test: (y: number) => y < 0 },
-  { id: "classical", test: (y: number) => y >= 0 && y <= 1000 },
-  { id: "medieval", test: (y: number) => y > 1000 && y <= 1500 },
-  { id: "modern", test: (y: number) => y > 1500 },
-] as const;
-// ERAS의 id들만 모은 타입("all" | "ancient" | …). 배열에서 타입을 뽑아 쓰면 목록을 고칠 때 타입도 함께 바뀝니다.
-type EraId = (typeof ERAS)[number]["id"];
+/**
+ * 연표를 나누는 시대 버튼. "전체"와 공용 시대(@rizer/domain의 ERA_IDS: 기원전, 1~1000년, 1001~1500년, 1501년 이후)입니다.
+ * 고른 시대의 유물만 보여 줘 300점에 이르는 유물을 한 줄로 넘기지 않아도 되게 합니다. 아카이브의 시대 조건과 같은 구간입니다.
+ */
+type EraFilter = "all" | EraId;
+const ERA_FILTERS: EraFilter[] = ["all", ...ERA_IDS];
+/** 그 해가 고른 시대에 드는지("전체"는 늘 참) */
+const inFilter = (year: number, era: EraFilter) => era === "all" || inEra(year, era);
 
 /**
  * 첫 기록 연표. 『리그베다』부터 근대 소설까지, 유물이 처음 글로 남은 순서입니다.
@@ -33,24 +31,31 @@ export function Timeline({ artifacts }: { artifacts: TimelineItem[] }) {
   const locale = useLocale();
   const t = useMessages().timeline;
   const path = useLocalePath();
-  const [era, setEra] = useState<EraId>("all");
+  const [era, setEra] = useState<EraFilter>("all");
   // 연도순, 같은 해면 이름순. toSorted는 props로 받은 배열을 건드리지 않고 새 배열을 줍니다.
   const sorted = artifacts.toSorted((a, b) => a.recordYear - b.recordYear || a.title.localeCompare(b.title));
-  // 고른 시대의 판단 함수로 거릅니다.
-  const test = ERAS.find((e) => e.id === era)!.test;
-  const shown = sorted.filter((a) => test(a.recordYear));
+  // 고른 시대의 유물만 거릅니다.
+  const shown = sorted.filter((a) => inFilter(a.recordYear, era));
   return (
     <Section id="timeline" aria-labelledby="timeline-title">
       <Container>
         <SectionHeader index="04" label="First Records" titleId="timeline-title" title={t.title} description={t.description} />
         <Eras role="group" aria-label={t.eras}>
-          {ERAS.map((e) => (
-            <EraButton key={e.id} type="button" aria-pressed={era === e.id} onClick={() => setEra(e.id)}>
+          {ERA_FILTERS.map((e) => (
+            <EraButton key={e} type="button" aria-pressed={era === e} onClick={() => setEra(e)}>
               {/* 시대 이름 옆에 그 시대의 유물 수를 보입니다. */}
-              {t[e.id]} <span>{sorted.filter((a) => e.test(a.recordYear)).length}</span>
+              {t[e]} <span>{sorted.filter((a) => inFilter(a.recordYear, e)).length}</span>
             </EraButton>
           ))}
         </Eras>
+        {/*
+          고른 시대의 유물을 아카이브에서 이어 보는 링크(?era=…). 아카이브의 시대 조건이 그 값으로 골라져 열립니다.
+          링크는 늘 두고 문구만 바꿔, 시대를 바꿔도 아래 내용이 밀리지 않게 합니다.
+        */}
+        <ArchiveLink href={path(era === "all" ? "/artifacts" : `/artifacts?era=${era}`)}>
+          {era === "all" ? t.archiveAll(sorted.length) : t.archiveEra(t[era], shown.length)}
+          <IconArrowRight />
+        </ArchiveLink>
       </Container>
       {/* 키보드로도 가로로 넘기도록 초점을 받는 영역. 이름을 붙이려면 역할이 있어야 해서 region으로 두고, */}
       {/* 섹션(같은 제목의 region)과 구별되는 짧은 이름을 줍니다(같은 이름의 영역이 둘이면 axe landmark-unique). */}
@@ -137,6 +142,24 @@ const Eras = styled.div`
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 32px;
+`;
+/** 아카이브로 이어지는 글자 링크. 누르기 좋게 높이 44px, 화살표는 꾸밈(아이콘의 aria-hidden). */
+const ArchiveLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 8px;
+  color: ${({ theme }) => theme.color.muted};
+  font-size: 14px;
+  text-underline-offset: 4px;
+  &:hover {
+    color: ${({ theme }) => theme.color.text};
+  }
+  svg {
+    width: 16px;
+    height: 16px;
+  }
 `;
 const EraButton = styled.button`
   min-height: 44px;

@@ -22,6 +22,14 @@ describe("저장해 둔 공개 유물 사본", () => {
     expect(en.items[0]!.title).not.toBe((await snapshotList({ limit: 1 })).items[0]!.title);
   });
 
+  it("시대 조건은 처음 기록된 해가 그 시대 안인 유물만 남긴다", async () => {
+    const medieval = await snapshotList({ era: "medieval" });
+    expect(medieval.total).toBeGreaterThan(0);
+    expect(medieval.items.every((a) => a.recordYear >= 1001 && a.recordYear <= 1500)).toBe(true);
+    const ancient = await snapshotList({ era: "ancient", gallery: "greek" });
+    expect(ancient.items.every((a) => a.recordYear < 0 && a.gallery === "greek")).toBe(true);
+  });
+
   it("전시실·종류로 거르고, 나눠 받아도 순서가 이어진다", async () => {
     const all = await snapshotList({ gallery: "arthurian" });
     expect(all.total).toBeGreaterThan(0);

@@ -1,8 +1,16 @@
 // 유물·주석 테이블을 읽고 쓰는 함수 모음(리포지토리)입니다. SQL은 이 파일에만 있고, 다른 곳은 여기의 함수를 부릅니다.
 
-import type { AnnotationInput, ArtifactInput, ArtifactQuery, ArtifactSource, ArtifactStatus, GalleryId } from "@rizer/domain";
+import {
+  type AnnotationInput,
+  type ArtifactInput,
+  type ArtifactQuery,
+  type ArtifactSource,
+  type ArtifactStatus,
+  ERA_RANGES,
+  type GalleryId,
+} from "@rizer/domain";
 import { SEED_ARTIFACTS } from "@rizer/domain/seed";
-import { and, asc, count, desc, eq, getTableColumns, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, getTableColumns, gte, ilike, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 
 import type { Database } from "@/db/index";
 import { newId } from "@/db/ids";
@@ -53,6 +61,12 @@ export function createArtifactRepository(db: Database) {
     if (query.status) where.push(eq(artifacts.status, query.status));
     if (query.gallery) where.push(eq(artifacts.gallery, query.gallery));
     if (query.kind) where.push(eq(artifacts.kind, query.kind));
+    // 시대: 처음 기록된 해(record_year)가 그 시대의 범위 안. 끝이 없는 쪽은 조건을 두지 않습니다(gte: 이상, lte: 이하).
+    if (query.era) {
+      const { from, to } = ERA_RANGES[query.era];
+      if (from !== undefined) where.push(gte(artifacts.recordYear, from));
+      if (to !== undefined) where.push(lte(artifacts.recordYear, to));
+    }
     if (query.q) {
       const pattern = `%${escapeLike(query.q)}%`;
       where.push(

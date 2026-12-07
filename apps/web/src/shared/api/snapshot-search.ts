@@ -8,6 +8,7 @@ import {
   artifactDetailResponseSchema,
   artifactSchema,
   artifactSummarySchema,
+  inEra,
   type Locale,
 } from "@rizer/domain";
 
@@ -73,10 +74,12 @@ const ORDER: Record<ArtifactQuery["sort"], (a: ArtifactSummary, b: ArtifactSumma
 export async function snapshotList(query: Partial<ArtifactQuery> = {}): Promise<ArtifactListResponse> {
   const { list, details } = (await load())[query.locale ?? "ko"];
   const q = query.q?.toLocaleLowerCase();
-  // 유물 하나가 조건(전시실·종류·검색어)에 맞는지
+  // 유물 하나가 조건(전시실·종류·시대·검색어)에 맞는지
   const matches = (item: ArtifactSummary) => {
     if (query.gallery && item.gallery !== query.gallery) return false;
     if (query.kind && item.kind !== query.kind) return false;
+    // 시대: 처음 기록된 해가 그 시대 안에 드는지(관리 화면의 DB 조건과 같은 범위, @rizer/domain의 inEra)
+    if (query.era && !inEra(item.recordYear, query.era)) return false;
     if (!q) return true;
     // 목록에는 본문과 주석이 없으므로 상세에서 찾아봅니다.
     const detail = details.get(item.slug);

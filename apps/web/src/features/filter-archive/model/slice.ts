@@ -4,7 +4,7 @@ import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { ArtifactQuery, ArtifactSummary } from "@rizer/domain";
 
 /** 화면 주소(?q=…&gallery=…)에 두는 조건의 이름. 페이지 나누기(limit·offset)와 언어는 주소에 두지 않습니다. */
-export const ARCHIVE_URL_KEYS = ["q", "gallery", "kind", "sort"] as const;
+export const ARCHIVE_URL_KEYS = ["q", "gallery", "kind", "era", "sort"] as const;
 
 /** 아카이브 한 번에 보여 줄 개수. "더 보기"를 누를 때마다 이만큼 더 읽습니다. */
 export const ARCHIVE_PAGE_SIZE = 24;
@@ -109,4 +109,4 @@ export const selectArchiveQuery = ({ archive }: WithArchive) => archive.query;
 /** 아직 보여 주지 않은 결과가 남았는지 */
 export const hasMore = ({ archive }: WithArchive) => archive.items.length < archive.total;
 /** 기본 조건(추천순, 거르지 않음)이 아닌지. "조건 지우기" 버튼을 보일지와 주소의 조건을 적용할지를 정합니다. */
-export const hasActiveFilters = (q: ArtifactQuery) => Boolean(q.q || q.gallery || q.kind || q.sort !== "featured");
+export const hasActiveFilters = (q: ArtifactQuery) => Boolean(q.q || q.gallery || q.kind || q.era || q.sort !== "featured");

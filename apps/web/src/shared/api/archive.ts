@@ -15,6 +15,7 @@ export function toSearchParams(query: Partial<ArtifactQuery>): URLSearchParams {
   if (query.q) params.set("q", query.q);
   if (query.gallery) params.set("gallery", query.gallery);
   if (query.kind) params.set("kind", query.kind);
+  if (query.era) params.set("era", query.era);
   if (query.sort && query.sort !== "featured") params.set("sort", query.sort);
   return params;
 }

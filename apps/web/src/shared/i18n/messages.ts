@@ -80,6 +80,9 @@ const ko = {
     classical: "1~1000년",
     medieval: "1001~1500년",
     modern: "1501년 이후",
+    /** 연표 아래의 아카이브 링크 */
+    archiveAll: (count: number) => `유물 ${count}점 모두 아카이브에서 보기`,
+    archiveEra: (era: string, count: number) => `${era} 유물 ${count}점을 아카이브에서 보기`,
   },
   faq: {
     title: "전설을 전시하는 방법에 대한 질문",
@@ -130,6 +133,8 @@ const ko = {
     placeholder: "이름, 해설, 주석까지 — 예: 무지개",
     kind: "종류",
     allKinds: "모든 종류",
+    era: "시대",
+    allEras: "모든 시대",
     sort: "정렬",
     sortFeatured: "대표 유물 먼저",
     sortOldest: "오래된 기록순",
@@ -304,6 +309,8 @@ const en: Messages = {
     classical: "1–1000",
     medieval: "1001–1500",
     modern: "After 1500",
+    archiveAll: (count: number) => `See all ${count} artifacts in the archive`,
+    archiveEra: (era: string, count: number) => `See ${count} artifacts (${era}) in the archive`,
   },
   faq: {
     title: "Questions about exhibiting legends",
@@ -353,6 +360,8 @@ const en: Messages = {
     placeholder: "Names, stories and notes — try: rainbow",
     kind: "Type",
     allKinds: "All types",
+    era: "Era",
+    allEras: "All eras",
     sort: "Sort",
     sortFeatured: "Highlights first",
     sortOldest: "Oldest record first",

@@ -64,6 +64,19 @@ test.describe("첫 화면", () => {
 test.describe("아카이브", () => {
   test.beforeEach(async ({ page }) => skipGate(page));
 
+  test("연표에서 고른 시대를 아카이브의 시대 조건으로 이어 연다", async ({ page }) => {
+    await page.goto("/");
+    const timeline = page.locator("#timeline");
+    await timeline.getByRole("button", { name: /1001~1500년/ }).click();
+    const link = timeline.getByRole("link", { name: /1001~1500년 유물 \d+점을 아카이브에서 보기/ });
+    const count = Number((await link.textContent())!.match(/(\d+)점/)![1]);
+    await link.click();
+    await expect(page).toHaveURL(/\/artifacts\?era=medieval$/);
+    const search = page.getByRole("search");
+    await expect(search.getByRole("combobox", { name: "시대" })).toHaveValue("medieval");
+    await expect(search.getByRole("status")).toHaveText(`유물 ${count}점`);
+  });
+
   test("검색어와 맞은 부분을 카드에서 강조한다", async ({ page }) => {
     await page.goto("/artifacts?q=%EB%AC%B4%EC%A7%80%EA%B0%9C");
     const results = page.getByRole("list", { name: "검색 결과" });
