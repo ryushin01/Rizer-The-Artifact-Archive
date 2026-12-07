@@ -3,7 +3,7 @@
 /**
  * 디자인 토큰. 어두운 전시실을 바탕으로, 붉은 점(강조)과 차가운 푸른 빛을 씁니다.
  * 대비(KWCAG 5.4.3): text·muted는 bg 대비 4.5:1 이상, accentText는 작은 글자에도 쓸 수 있는 붉은색(5.4:1).
- * accent는 큰 글자·도형에만 씁니다(3:1 이상). 초점 표시는 focus(파랑)입니다.
+ * accent는 큰 글자·도형에만 씁니다(3:1 이상). 초점 표시는 focus(파랑), 밝은 바탕(paper) 위에서는 focusOnLight(진한 파랑)입니다.
  */
 export const theme = {
   color: {
@@ -22,6 +22,8 @@ export const theme = {
     ink: "#141414",
     inkMuted: "#4a4845",
     focus: "#8ab4ff",
+    // 밝은 바탕(paper)용 초점 색. 밝은 파랑(focus)은 paper 위에서 대비가 낮아 진한 파랑으로 바꿉니다(KWCAG 5.4.3·6.1.2, 3:1 이상).
+    focusOnLight: "#1a4dd6",
   },
   // 대체 글꼴: 웹 글꼴을 받기 전이나 받지 못해도 전시실 분위기가 남도록 고릅니다.
   // 표시 글꼴은 블랙레터(Old English Text MT, 오피스가 깔린 윈도·맥) 다음 운영체제 명조,

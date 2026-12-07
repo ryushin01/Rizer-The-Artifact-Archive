@@ -8,13 +8,13 @@
 
 | 종류   | 값                                                                                                                              |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------- |
-| 색     | `bg`, `surface`, `surface2`, `line`, `lineStrong`, `text`, `muted`, `accent`, `accentText`, `glowRed`, `glowBlue`, `paper`, `ink`, `inkMuted`, `focus` |
+| 색     | `bg`, `surface`, `surface2`, `line`, `lineStrong`, `text`, `muted`, `accent`, `accentText`, `glowRed`, `glowBlue`, `paper`, `ink`, `inkMuted`, `focus`, `focusOnLight` |
 | 글꼴   | `font.display`(블랙레터·명조), `font.body`(명조), `font.mono`. 영어판은 Cormorant Garamond가 앞에 옴                              |
 | 모양   | `radius`(sm 8·md 14·lg 24·pill), `bp`(sm 640·md 900·lg 1200), `z`(nav·cursor·gate), `ease.out`                                    |
 | 매체   | `media.sm`·`md`·`lg`, `media.reduced`(동작 줄이기), `media.finePointer`                                                         |
 
 - 대비(KWCAG 5.4.3): `text`·`muted`는 `bg` 대비 4.5:1 이상, `accentText`는 작은 글자용, `accent`는 큰 글자·도형용(3:1 이상)입니다
-- 초점 표시는 `focus`(차가운 파랑 `#8ab4ff`, 1.6.3에서 노랑을 뺌)의 3px 외곽선입니다. 밝은 바탕(FAQ)에서는 진한 파랑(`#1a4dd6`)으로 바꿉니다
+- 초점 표시는 `focus`(차가운 파랑 `#8ab4ff`, 1.6.3에서 노랑을 뺌)의 3px 외곽선입니다. 밝은 바탕(FAQ)에서는 `focusOnLight`(진한 파랑 `#1a4dd6`)로 바꿉니다. 강조색(`accent`, 빨강)은 초점 표시에 쓰지 않습니다(1.7.1에서 주석 링크 복사·연표·전승 지도에 남은 빨강 2px를 바꿈)
 - 글꼴: 제목은 UnifrakturCook(영문 블랙레터)·Song Myung(한글), 본문은 Nanum Myeongjo(영어판은 Cormorant Garamond가 앞), 번호·라벨은 Nanum Gothic Coding. 파일은 저장소에 두고 함께 냅니다(`apps/web/src/_app/fonts`)
 - 움직임: 화면 전환(React `<ViewTransition>`: 화면 흐려지기, 카드 사진이 딥줌 뷰어로 커지기), 히어로 사진 전환, 스크롤 문장, 커서 점, 안내 투어. 모두 메뉴의 움직임 버튼이나 운영체제의 "동작 줄이기"로 멈춥니다(`html[data-motion="reduce"]`, `selectReducedMotion`)
 - 공용 부품은 `apps/web/src/shared/ui`(`Container`, `MonoLabel`, `Display`, `Button`, `LinkButton`, `IconButton`, `VisuallyHidden`, `SectionHeader`, `SnapshotNotice` 등)이며 스토리(`*.stories.tsx`)가 있습니다

@@ -2,31 +2,19 @@
 
 import "server-only";
 
-import { timingSafeEqual } from "node:crypto";
-
 import { CACHE_TAGS, revalidateRequestSchema } from "@rizer/domain";
+import { hasBearerSecret } from "@rizer/domain/bearer";
 import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
-
-// 두 글자열이 같은지 "걸리는 시간이 일정하게" 비교합니다(timingSafeEqual).
-// 보통의 === 비교는 다른 글자를 만나자마자 끝나므로, 응답 시간을 재서 비밀값을 한 글자씩 맞혀 가는 공격이 가능합니다.
-// timingSafeEqual은 길이가 다르면 오류를 던지므로 길이를 먼저 봅니다.
-const same = (a: string, b: string) => {
-  const x = Buffer.from(a);
-  const y = Buffer.from(b);
-  return x.length === y.length && timingSafeEqual(x, y);
-};
 
 /**
  * 어드민이 유물을 바꾸면 부르는 캐시 비우기. Authorization: Bearer <REVALIDATE_SECRET>
  * 큐레이터가 저장하고 바로 공개 사이트에서 확인하므로, 오래된 화면을 보여 주지 않고(expire: 0) 다음 요청에서 다시 읽습니다.
  */
 export async function revalidateHandler(request: NextRequest) {
-  const secret = process.env.REVALIDATE_SECRET;
-  // "Bearer 비밀값" 모양의 헤더에서 앞의 "Bearer "를 떼어 냅니다. `?.`는 헤더가 없으면(null) 뒤를 건너뛰는 문법입니다.
-  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+  // 관리 화면 서버가 함께 가진 비밀값(REVALIDATE_SECRET)을 Bearer로 들고 왔는지 봅니다(시간이 일정한 비교, @rizer/domain/bearer).
   // 서버에 비밀값이 설정되지 않았거나 받은 값이 다르면 401로 거절합니다.
-  if (!secret || !same(token, secret)) return NextResponse.json({ message: "unauthorized" }, { status: 401 });
+  if (!hasBearerSecret(request, process.env.REVALIDATE_SECRET)) return NextResponse.json({ message: "unauthorized" }, { status: 401 });
 
   // 본문(JSON)을 읽어 검증합니다. JSON이 아니면 빈 객체로 보고, 스키마의 기본값(slugs: [])이 쓰입니다.
   const parsed = revalidateRequestSchema.safeParse(await request.json().catch(() => ({})));

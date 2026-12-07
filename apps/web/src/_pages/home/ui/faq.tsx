@@ -33,15 +33,15 @@ export function Faq() {
   );
 }
 
-// 밝은 바탕에서는 기본 초점 색(밝은 파랑)이 잘 보이지 않아 진한 파랑으로 바꿉니다(KWCAG 6.1.2).
+// 밝은 바탕에서는 기본 초점 색(밝은 파랑)이 잘 보이지 않아 진한 파랑(focusOnLight)으로 바꿉니다(KWCAG 6.1.2).
 const Section = styled.section`
   padding: 120px 0;
   background: ${({ theme }) => theme.color.paper};
   color: ${({ theme }) => theme.color.ink};
   scroll-margin-top: 24px;
-  /* 밝은 바탕에서는 노란 초점 표시가 잘 보이지 않아 진한 파랑으로 바꾼다(KWCAG 6.1.2). */
+  /* 밝은 바탕에서는 밝은 파랑 초점 표시가 잘 보이지 않아 진한 파랑으로 바꾼다(KWCAG 6.1.2). */
   *:focus-visible {
-    outline-color: #1a4dd6;
+    outline-color: ${({ theme }) => theme.color.focusOnLight};
   }
 `;
 const Grid = styled.div`

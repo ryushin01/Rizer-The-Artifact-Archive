@@ -160,7 +160,8 @@ const EraButton = styled.button`
     color: ${({ theme }) => theme.color.bg};
   }
   &:focus-visible {
-    outline: 2px solid ${({ theme }) => theme.color.accent};
+    /* 초점 표시는 사이트 전체와 같은 파랑 3px(테마 focus). 강조색(빨강)은 큰 글자·도형에만 쓴다. */
+    outline: 3px solid ${({ theme }) => theme.color.focus};
     outline-offset: 3px;
   }
 `;
