@@ -113,7 +113,7 @@ test.describe("어드민: 큐레이터", () => {
 test.describe("어드민: 일괄 공개", () => {
   test("목록에서 고른 유물을 한 번에 비공개로 바꾸고 다시 공개한다", async ({ page }) => {
     await loginAsCurator(page);
-    await page.goto("/artifacts?q=%EB%B0%9C%EB%AD%89");
+    await page.goto(`${ADMIN_URL}/artifacts?q=%EB%B0%9C%EB%AD%89`);
     const bulk = page.getByRole("form", { name: "고른 유물 공개 상태 바꾸기" });
     const row = page.getByRole("row").filter({ has: page.getByRole("link", { name: "발뭉", exact: true }) });
     // 아무것도 고르지 않으면 버튼이 꺼져 있다.
