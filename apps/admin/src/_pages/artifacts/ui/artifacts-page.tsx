@@ -16,6 +16,11 @@ import { listForAdmin } from "@/server/artifacts/queries";
 import { PageHeading, ReadOnlyBanner } from "@/widgets/app-shell";
 import { ArtifactFilters, ArtifactPagination, ArtifactTable } from "@/widgets/artifact-table";
 
+import { BulkStatusForm } from "./bulk-status-form";
+
+/** 일괄 공개 폼의 id(표의 체크박스가 form 속성으로 가리킴) */
+const BULK_FORM_ID = "bulk-status";
+
 export const metadata: Metadata = { title: "유물" };
 
 // 같은 이름의 쿼리가 여러 번 오면 배열로 들어옵니다. 첫 값만 씁니다.
@@ -65,7 +70,9 @@ async function Content({ searchParams }: { searchParams: PageProps<"/artifacts">
       <p className="sr-only" role="status">
         검색 결과 {total}점{pageCount > 1 && `, ${pageCount}쪽 중 ${page}쪽`}
       </p>
-      <ArtifactTable items={items} />
+      {/* 편집할 수 있는 계정만 표에서 여러 점을 골라 한 번에 공개·비공개로 바꿀 수 있습니다. */}
+      {canEdit(user) && items.length > 0 && <BulkStatusForm formId={BULK_FORM_ID} total={items.length} />}
+      <ArtifactTable items={items} selectFormId={canEdit(user) && items.length > 0 ? BULK_FORM_ID : undefined} />
       <ArtifactPagination page={page} pageCount={pageCount} params={{ q, gallery, status }} />
     </>
   );

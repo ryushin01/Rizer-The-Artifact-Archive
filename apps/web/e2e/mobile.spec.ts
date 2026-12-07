@@ -19,7 +19,8 @@ test("유물 화면: 이동 버튼을 눌러 사진을 옮긴다", async ({ page
   await page.goto("/artifacts/excalibur");
   const marker = page.getByRole("button", { name: /^주석 1: / });
   await expect(marker).toBeVisible({ timeout: 20_000 });
-  const y = async () => (await marker.boundingBox())!.y;
+  // 화면 기준이 아니라 문서 기준 위치로 잽니다. 이동 버튼을 누를 때 버튼이 보이도록 페이지가 스크롤되면 화면 기준 위치가 함께 바뀌기 때문입니다.
+  const y = () => marker.evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
   const before = await y();
   // 위로 이동하면 사진이 아래로 내려와 번호도 내려온다. 반대로 아래로 이동하면 사진 위쪽 끝에 있는 번호가
   // 뷰어 밖으로 나가 숨겨져서(세로로 긴 사진) 위치를 잴 수 없으므로, 번호가 화면에 남는 쪽으로 옮긴다.
