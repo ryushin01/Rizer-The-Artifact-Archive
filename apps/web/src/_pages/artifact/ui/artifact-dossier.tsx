@@ -15,6 +15,7 @@ import { media } from "@/shared/config";
 import { pad2 } from "@/shared/lib/format";
 import { IconArrowLeft, MonoLabel, RedDot } from "@/shared/ui";
 
+import { CompareView } from "./compare-view";
 /**
  * 유물 해설 패널: 이름·권능·기록, 주석 목록, 해설, 사진 속 실제 소장품(출처는 README), 같은 전시실의 유물.
  * 주석을 고르면 뷰어가 그 부분으로 확대하고, 고른 주석의 설명을 화면 낭독기에 알립니다.
@@ -163,7 +164,16 @@ export function ArtifactDossier({
       {/* 같은 전시실의 다른 유물 */}
       {related.length > 0 && (
         <Section aria-labelledby="related-title">
-          <h2 id="related-title">{t.related(galleryLabel)}</h2>
+          <RelatedHead>
+            <h2 id="related-title">{t.related(galleryLabel)}</h2>
+            {/* 지금 유물과 관련 유물 하나를 딥줌으로 나란히 보는 대화 상자(사진이 있을 때만) */}
+            {artifact.image && (
+              <CompareView
+                current={{ slug: artifact.slug, title: artifact.title, imageAlt: artifact.imageAlt, image: artifact.image }}
+                candidates={related}
+              />
+            )}
+          </RelatedHead>
           <Related>
             {related.map((r) => (
               <li key={r.id}>
@@ -270,6 +280,19 @@ const Meta = styled.dl`
   }
 `;
 const Section = styled.section``;
+/** 관련 유물 제목과 "나란히 보기" 버튼을 한 줄에. 좁으면 버튼이 아래로 내려갑니다. */
+const RelatedHead = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  /* 제목의 아래 여백은 이 줄이 대신 가집니다(버튼과 세로 가운데를 맞추려고). */
+  h2 {
+    margin-bottom: 0;
+  }
+`;
 const Notes = styled.ol`
   list-style: none;
   border-top: 1px solid ${({ theme }) => theme.color.line};

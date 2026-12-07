@@ -112,6 +112,18 @@ const WEB_SCREENS: Screen[] = [
     },
   },
   {
+    name: "나란히 보기(유물 두 점의 딥줌)",
+    path: "/artifacts/excalibur",
+    snapshot: false,
+    ready: async (page) => {
+      await expect(page.getByRole("heading", { level: 1, name: "엑스칼리버" })).toBeVisible();
+      await page.getByRole("button", { name: "나란히 보기" }).click();
+      const dialog = page.getByRole("dialog", { name: "나란히 보기" });
+      // 두 칸 모두 사진(딥줌 또는 대체 이미지)을 그린다.
+      await expect(dialog.locator(".openseadragon-canvas")).toHaveCount(2, { timeout: 20_000 });
+    },
+  },
+  {
     name: "주석 바로가기",
     path: "/artifacts/holy-grail?note=2",
     snapshot: false,

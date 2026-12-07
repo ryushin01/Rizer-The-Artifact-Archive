@@ -200,6 +200,16 @@ const ko = {
     panDown: "아래로 이동",
     panRight: "오른쪽으로 이동",
     degraded: "고해상도 타일을 불러오지 못해 미리보기 사진으로 보여 드립니다. 확대·주석은 그대로 쓸 수 있습니다.",
+    /** 나란히 보기의 사진 칸에 붙이는 짧은 안내 */
+    degradedShort: "미리보기 사진",
+  },
+  /** 유물 두 점을 딥줌으로 나란히 보는 대화 상자 */
+  compare: {
+    open: "나란히 보기",
+    title: "나란히 보기",
+    pick: "함께 볼 유물",
+    link: "확대·이동 맞추기",
+    close: "닫기",
   },
   tour: {
     label: "안내 투어",
@@ -426,6 +436,14 @@ const en: Messages = {
     panDown: "Move down",
     panRight: "Move right",
     degraded: "The high-resolution tiles could not be loaded, so a preview photograph is shown. Zoom and notes still work.",
+    degradedShort: "Preview image",
+  },
+  compare: {
+    open: "Side by side",
+    title: "Side by side",
+    pick: "Compare with",
+    link: "Link zoom and pan",
+    close: "Close",
   },
   tour: {
     label: "Guided tour",
