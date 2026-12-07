@@ -70,7 +70,9 @@ export async function createArtifact(page: Page, { slug, title }: { slug: string
 /** 딥줌 뷰어의 주석 번호 버튼이 20프레임 동안 조금도 움직이지 않을 때까지 기다린다(감속하는 끝부분까지). */
 export async function waitForMarkersToSettle(page: Page) {
   // 번호가 하나도 없으면 아래 검사가 그냥 통과하므로 먼저 확인한다.
-  await expect(page.locator(".rz-marker").first()).toBeVisible();
+  // 도구 막대·미니맵에 가린 번호는 뷰어가 일부러 숨기므로(data-covered) 가려지지 않은 번호 하나를 기다린다.
+  // 주석으로 확대하면 1번이 도구 막대 밑에 깔릴 수 있어, "첫 번째 번호"를 기다리면 흔들렸다.
+  await expect(page.locator('.rz-marker:not([data-covered="true"])').first()).toBeVisible();
   await page.waitForFunction(
     () =>
       new Promise<boolean>((resolve) => {
