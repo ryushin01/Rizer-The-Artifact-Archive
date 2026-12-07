@@ -13,18 +13,18 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1171.0",
-    "@aws-sdk/s3-request-presigner": "^3.1171.0",
+    "@aws-sdk/client-s3": "^3.1184.0",
+    "@aws-sdk/s3-request-presigner": "^3.1184.0",
     "@vercel/blob": "^2.9.0",
     "ky": "^2.2.0"
   },
   "devDependencies": {
     "@rizer/config": "workspace:*",
-    "@types/node": "^24.19.2",
-    "@vitest/coverage-v8": "5.1.1",
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "5.1.2",
     "eslint": "^9",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.73.0",
-    "vitest": "^5.1.1"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }
