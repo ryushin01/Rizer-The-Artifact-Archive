@@ -20,7 +20,7 @@ export const getCurrentUser = cache(async (): Promise<User> => {
   // 세션 확인은 요청마다 해야 하므로 미리 렌더링하지 않는다(Auth.js가 내부에서 난수를 쓴다).
   await connection();
   const session = await getServerSession(authOptions);
-  const id = (session?.user as { id?: string } | undefined)?.id;
+  const id = session?.user?.id;
   if (!id) redirect("/login");
   const user = await createUserRepository(await getConsoleDb()).get(id);
   if (!user) redirect("/login");

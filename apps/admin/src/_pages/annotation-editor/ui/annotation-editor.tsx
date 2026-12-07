@@ -22,7 +22,7 @@ import {
   ZoomOut,
 } from "lucide-react";
 import type OpenSeadragon from "openseadragon";
-import { useEffect, useId, useReducer, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useReducer, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@rizer/ui/components/badge";
@@ -89,7 +89,9 @@ export function AnnotationEditor({
   const [drawing, setDrawing] = useState(false);
   const { pending: saving, run: runSave } = useGuardedAction();
   const hintId = useId();
-  const size = { width: image.width, height: image.height };
+  // 아래 effect의 의존성 배열에 객체(image)가 아니라 값(글자·숫자)을 넣으려고 꺼내 둔다.
+  const { dziUrl, width, height } = image;
+  const size = { width, height };
   // 다음 저장의 낙관적 잠금 기준. 편집기가 들고 있는 목록의 버전이라 저장에 성공했을 때만 서버가 돌려준 새 버전으로 바꾼다.
   // 화면을 다시 읽어도(저장 뒤 revalidatePath) 목록은 처음 읽은 것을 계속 고치므로 props의 새 버전을 따르지 않는다.
   // 따르면 그사이 다른 곳이 저장한 목록을 이 편집기의 예전 목록으로 덮어쓴다.
@@ -102,10 +104,13 @@ export function AnnotationEditor({
   const syncShapes = (list: Item[]) =>
     annoRef.current?.setAnnotations(list.map((i) => toAnnotoriousShape(i.id, i.region, size)) as never, true);
 
+  // 뷰어를 만들 때 한 번 읽는 값들. 읽기만 하고, 바뀌어도 뷰어를 다시 만들지 않는다(주석 목록은 처음 값만 쓴다).
+  const mountOptions = useEffectEvent(() => ({ readOnly, shapes: initial.map((a) => toAnnotoriousShape(a.id, a.region, size)) }));
+
   // 뷰어와 Annotorious는 브라우저에서만 돈다. 한 번 만들고 화면을 떠날 때 정리한다.
   useEffect(() => {
     let disposed = false;
-    const sizeAtMount = { width: image.width, height: image.height };
+    const sizeAtMount = { width, height };
     (async () => {
       const [{ default: OSD }, { createOSDAnnotator, UserSelectAction }] = await Promise.all([
         import("openseadragon"),
@@ -114,7 +119,7 @@ export function AnnotationEditor({
       if (disposed || !containerRef.current) return;
       const viewer = OSD({
         element: containerRef.current,
-        tileSources: image.dziUrl,
+        tileSources: dziUrl,
         crossOriginPolicy: "Anonymous",
         showNavigationControl: false,
         gestureSettingsMouse: { clickToZoom: false },
@@ -124,13 +129,14 @@ export function AnnotationEditor({
       // 타일을 내보내는 곳(공개 사이트·스토리지)에 닿지 못하면 알린다. 영역 좌표가 원본 크기 기준이라
       // 저해상도 사진으로 바꿔 열지 않고(편집하면 좌표가 어긋날 수 있다), 주석 글만 고칠 수 있게 둔다.
       viewer.addHandler("open-failed", () => setTilesFailed(true));
+      const options = mountOptions();
       const anno = createOSDAnnotator(viewer, {
         drawingEnabled: false,
-        userSelectAction: readOnly ? UserSelectAction.SELECT : UserSelectAction.EDIT,
+        userSelectAction: options.readOnly ? UserSelectAction.SELECT : UserSelectAction.EDIT,
         style: { fill: "#e11d48", fillOpacity: 0.15, stroke: "#e11d48", strokeWidth: 2 },
       });
       anno.setDrawingTool("rectangle");
-      anno.setAnnotations(initial.map((a) => toAnnotoriousShape(a.id, a.region, sizeAtMount)) as never, true);
+      anno.setAnnotations(options.shapes as never, true);
       anno.on("createAnnotation", (created) => {
         const shape = created as unknown as Shape;
         const region = pixelsToRegion(shape.target.selector.geometry, sizeAtMount);
@@ -160,43 +166,40 @@ export function AnnotationEditor({
       annoRef.current = null;
       viewerRef.current = null;
     };
-    // 이미지가 바뀌면(새로 올림) 다시 만든다. 주석 목록은 처음 값만 쓴다.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [image.dziUrl]);
+    // 이미지가 바뀌면(새로 올림) 다시 만든다. 같은 이미지면 세 값이 모두 그대로다.
+  }, [dziUrl, width, height]);
 
-  const undo = () => {
-    const target = history.past.at(-1);
+  /** 실행 취소·다시 실행. 돌아갈 목록으로 기록을 옮기고, 사진 위의 사각형과 고른 주석도 그 목록에 맞춘다. */
+  const travel = (type: "undo" | "redo") => {
+    const target = type === "undo" ? history.past.at(-1) : history.future[0];
     if (!target) return;
-    dispatch({ type: "undo" });
+    dispatch({ type });
     syncShapes(target);
     if (selected && !target.some((i) => i.id === selected)) setSelected(null);
   };
-  const redo = () => {
-    const target = history.future[0];
-    if (!target) return;
-    dispatch({ type: "redo" });
-    syncShapes(target);
-    if (selected && !target.some((i) => i.id === selected)) setSelected(null);
-  };
+  const undo = () => travel("undo");
+  const redo = () => travel("redo");
 
   // Ctrl(⌘)+Z 실행 취소, Ctrl(⌘)+Shift+Z·Ctrl+Y 다시 실행. 글 칸 안에서는 브라우저의 글자 실행 취소를 그대로 둔다.
+  // 처리 함수는 부를 때의 기록(history)을 읽어야 하므로 Effect Event로 두고, 리스너는 한 번만 단다.
+  const onShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+    if (event.target instanceof Element && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
+    const key = event.key.toLowerCase();
+    if (key === "z" && !event.shiftKey) {
+      event.preventDefault();
+      travel("undo");
+    } else if ((key === "z" && event.shiftKey) || key === "y") {
+      event.preventDefault();
+      travel("redo");
+    }
+  });
   useEffect(() => {
     if (readOnly) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
-      if ((event.target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable='true']")) return;
-      const key = event.key.toLowerCase();
-      if (key === "z" && !event.shiftKey) {
-        event.preventDefault();
-        undo();
-      } else if ((key === "z" && event.shiftKey) || key === "y") {
-        event.preventDefault();
-        redo();
-      }
-    };
+    const onKeyDown = (event: KeyboardEvent) => onShortcut(event);
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  });
+  }, [readOnly]);
 
   const toggleDrawing = () => {
     const next = !drawing;
@@ -246,7 +249,7 @@ export function AnnotationEditor({
   const exportJson = () => {
     const page = toAnnotationPage(
       items.map((i, order) => ({ ...i, order, artifactId })),
-      image.dziUrl,
+      dziUrl,
     );
     const url = URL.createObjectURL(new Blob([JSON.stringify(page, null, 2)], { type: "application/ld+json" }));
     const link = document.createElement("a");

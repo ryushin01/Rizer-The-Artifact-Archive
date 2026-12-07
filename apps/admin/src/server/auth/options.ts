@@ -41,9 +41,7 @@ export const authOptions: NextAuthOptions = {
       return token;
     },
     session({ session, token }) {
-      if (session.user && typeof token.uid === "string") {
-        (session.user as { id?: string }).id = token.uid;
-      }
+      if (session.user && typeof token.uid === "string") session.user.id = token.uid;
       return session;
     },
   },

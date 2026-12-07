@@ -49,7 +49,7 @@ function ArtifactList({ items, params }: { items: ArtifactSummary[]; params: URL
     .filter((a) => (!gallery || a.gallery === gallery) && (!status || a.status === status))
     .filter((a) => !needle || relevance(a, needle) < 2 || Boolean(stories?.get(a.slug)?.includes(needle)))
     .map((item, order) => ({ item, order }))
-    .sort((a, b) => (needle ? relevance(a.item, needle) - relevance(b.item, needle) : 0) || a.order - b.order)
+    .toSorted((a, b) => (needle ? relevance(a.item, needle) - relevance(b.item, needle) : 0) || a.order - b.order)
     .map(({ item }) => item);
   const total = matched.length;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));

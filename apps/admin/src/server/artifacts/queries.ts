@@ -88,7 +88,7 @@ export async function listPublished(query: ArtifactQuery): Promise<ArtifactListR
     const { limit, offset = 0, ...all } = filter;
     const sorted = (await r.list(all))
       .map((row) => localizeArtifact(toArtifactSummary(row, storage)))
-      .sort((a, b) => a.title.localeCompare(b.title, "en"));
+      .toSorted((a, b) => a.title.localeCompare(b.title, "en"));
     const items = limit ? sorted.slice(offset, offset + limit) : sorted;
     return { items: await withMatchedNotes(r, items, rest.q, "en"), total: sorted.length };
   }

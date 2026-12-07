@@ -10,7 +10,7 @@ import {
 
 /** 처음·끝과 지금 쪽 앞뒤만 보이고 나머지는 줄임표로 접는다. */
 export function pageWindow(current: number, last: number): (number | "gap")[] {
-  const pages = [...new Set([1, current - 1, current, current + 1, last])].filter((p) => p >= 1 && p <= last).sort((a, b) => a - b);
+  const pages = [...new Set([1, current - 1, current, current + 1, last])].filter((p) => p >= 1 && p <= last).toSorted((a, b) => a - b);
   return pages.flatMap((p, i) => (i > 0 && p - pages[i - 1]! > 1 ? (["gap", p] as const) : [p]));
 }
 

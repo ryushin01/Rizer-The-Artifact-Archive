@@ -21,8 +21,8 @@ export function createUserRepository(db: Database) {
         .from(users)
         .where(eq(users.email, key(email)));
       if (!row) return null;
-      const { passwordHash, ...user } = row;
-      return { user: user as User, passwordHash };
+      const { id, name, role, passwordHash } = row;
+      return { user: { id, email: row.email, name, role } satisfies User, passwordHash };
     },
   };
 }

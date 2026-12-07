@@ -3,7 +3,7 @@
 import { Folder, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { type ReactNode, Suspense, useEffect, useState } from "react";
 
 import { BrandLogo } from "@/shared/ui/brand-logo";
 
@@ -60,29 +60,22 @@ function CalendarTile() {
  */
 export function Dock({ siteUrl, account }: { siteUrl?: string; account: ReactNode }) {
   const [quiet, setQuiet] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
   // 이름표는 Escape로 언제든 숨길 수 있고, 마우스를 다시 올리거나 초점이 옮겨 가면 다시 보인다(WCAG 1.4.13).
+  // Escape는 초점이 Dock 밖에 있어도 들어야 해서 문서에 리스너를 단다.
   useEffect(() => {
-    const dock = ref.current;
-    if (!dock) return;
     const hide = (e: KeyboardEvent) => {
       if (e.key === "Escape") setQuiet(true);
     };
-    const show = () => setQuiet(false);
     document.addEventListener("keydown", hide);
-    dock.addEventListener("pointerenter", show);
-    dock.addEventListener("focusin", show);
-    return () => {
-      document.removeEventListener("keydown", hide);
-      dock.removeEventListener("pointerenter", show);
-      dock.removeEventListener("focusin", show);
-    };
+    return () => document.removeEventListener("keydown", hide);
   }, []);
+  const show = () => setQuiet(false);
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
       <div
-        ref={ref}
         data-quiet={quiet || undefined}
+        onPointerEnter={show}
+        onFocus={show}
         className="glass group/dock pointer-events-auto flex items-start gap-2.5 px-3 pt-2 pb-2"
       >
         <nav aria-label="주 메뉴">

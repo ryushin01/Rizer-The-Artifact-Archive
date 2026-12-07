@@ -125,38 +125,36 @@ async function open() {
   const manifest = await readManifest();
   if (await isEmpty(db)) {
     const curatorPassword = production ? process.env.CURATOR_PASSWORD : DEV_CURATOR_PASSWORD;
-    try {
-      await insertSeedData(
-        db,
-        {
-          guest: await hash(GUEST_PASSWORD, 10),
-          curator: curatorPassword ? await hash(curatorPassword, 10) : undefined,
-        },
-        manifest,
-      );
-    } catch (error) {
-      // 서버리스에서 함수 여러 개가 빈 DB에 동시에 시드를 넣으면 늦은 쪽은 고유 키 위반(23505)이 난다.
-      // 다른 인스턴스가 이미 넣은 것이므로 그대로 쓴다.
-      if (!isUniqueViolation(error)) throw error;
-    }
+    const hashes = {
+      guest: await hash(GUEST_PASSWORD, 10),
+      curator: curatorPassword ? await hash(curatorPassword, 10) : undefined,
+    };
+    await unlessAlreadyInserted(() => insertSeedData(db, hashes, manifest));
   } else {
-    try {
-      await insertMissingSeedArtifacts(db, manifest);
-    } catch (error) {
-      // 여러 인스턴스가 동시에 넣으면 늦은 쪽은 고유 키 위반이 난다. 이미 들어간 것이다.
-      if (!isUniqueViolation(error)) throw error;
-    }
-    try {
-      await refreshUntouchedSeedArtifacts(db, manifest);
-    } catch (error) {
-      if (!isUniqueViolation(error)) throw error;
-    }
+    await unlessAlreadyInserted(() => insertMissingSeedArtifacts(db, manifest));
+    await unlessAlreadyInserted(() => refreshUntouchedSeedArtifacts(db, manifest));
     await syncSeedImages(db, manifest);
   }
   return db;
 }
 
+/**
+ * 시드를 넣는 일을 하되, 고유 키 위반(23505)은 넘어간다. 서버리스에서 함수 여러 개가 같은 DB에 동시에 시드를 넣으면
+ * 늦은 쪽은 고유 키 위반이 난다. 다른 인스턴스가 이미 넣은 것이므로 그대로 쓴다. 그 밖의 오류는 그대로 던진다.
+ */
+async function unlessAlreadyInserted(work: () => Promise<unknown>) {
+  try {
+    await work();
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
+  }
+}
+
+/** 오류 객체의 code와 cause를 읽는다. `in`으로 속성이 있는지 확인하면 TypeScript가 그 속성을 읽게 해 준다(타입 단언 없이). */
+const codeOf = (error: unknown) => (typeof error === "object" && error !== null && "code" in error ? error.code : undefined);
+const causeOf = (error: unknown) => (typeof error === "object" && error !== null && "cause" in error ? error.cause : undefined);
+
+/** PostgreSQL의 고유 키 위반인지. Drizzle은 원래 오류를 cause에 담아 감싸므로 둘 다 본다. */
 function isUniqueViolation(error: unknown): boolean {
-  const codeOf = (e: unknown) => (e && typeof e === "object" && "code" in e ? (e as { code?: unknown }).code : undefined);
-  return codeOf(error) === "23505" || codeOf((error as { cause?: unknown } | undefined)?.cause) === "23505";
+  return codeOf(error) === "23505" || codeOf(causeOf(error)) === "23505";
 }

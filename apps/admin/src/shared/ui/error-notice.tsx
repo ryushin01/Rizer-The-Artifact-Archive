@@ -18,7 +18,7 @@ export function ErrorNotice({ error, retry, insideMain = false }: { error: unkno
     console.error(error);
   }, [error]);
 
-  const digest = error instanceof Error ? (error as Error & { digest?: string }).digest : undefined;
+  const digest = error instanceof Error && "digest" in error && typeof error.digest === "string" ? error.digest : undefined;
 
   const card = (
     <Card className="w-full max-w-sm">

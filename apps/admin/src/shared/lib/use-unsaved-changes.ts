@@ -7,7 +7,7 @@ export const UNSAVED_MESSAGE = "저장하지 않은 변경이 있습니다. 이 
 /** 같은 출처의 다른 화면으로 가는 링크 클릭인지(새 창·내려받기·보조 키 클릭·같은 화면의 #이동은 아니다). */
 function leavingLink(event: MouseEvent): HTMLAnchorElement | null {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
-  const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+  const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
   if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return null;
   const url = new URL(link.href, window.location.href);
   if (url.origin !== window.location.origin) return null; // 다른 사이트로 가면 beforeunload가 묻는다.
