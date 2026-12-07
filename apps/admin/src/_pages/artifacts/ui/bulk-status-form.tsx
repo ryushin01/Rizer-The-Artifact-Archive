@@ -22,13 +22,17 @@ import { setStatusesAction } from "../api/actions";
  * - 성공하면 폼을 초기화해 체크를 풉니다. 결과는 알림(toast, role="status")으로 알립니다.
  */
 export function BulkStatusForm({ formId, total }: { formId: string; total: number }) {
+  // 제출 중 여부와, 두 번 눌러도 한 번만 실행하는 실행 함수
   const { pending, run } = useGuardedAction();
+  // 이벤트 처리기에서 폼을 읽기 위한 ref(렌더 중에는 읽지 않음)
   const formRef = useRef<HTMLFormElement>(null);
+  // 지금 고른 행의 수(도구 줄 안내와 버튼 켜기·끄기에 씀)
   const [count, setCount] = useState(0);
 
   /** 이 폼에 속한 행 체크박스들. form.elements에는 form 속성으로 이어진 입력칸도 들어 있습니다. */
   const boxes = () =>
     [...(formRef.current?.elements ?? [])].filter((el): el is HTMLInputElement => el instanceof HTMLInputElement && el.name === "ids");
+  /** 체크된 행 수를 다시 셉니다. */
   const recount = () => setCount(boxes().filter((el) => el.checked).length);
 
   /**
@@ -37,12 +41,14 @@ export function BulkStatusForm({ formId, total }: { formId: string; total: numbe
    */
   const attach = useCallback((form: HTMLFormElement) => {
     formRef.current = form;
+    // 이 폼에 속한 행 체크박스의 변화일 때만 고른 수를 다시 셉니다.
     const onChange = (e: Event) => {
       if (e.target instanceof HTMLInputElement && e.target.form === form && e.target.name === "ids") {
         setCount([...form.elements].filter((el) => el instanceof HTMLInputElement && el.name === "ids" && el.checked).length);
       }
     };
     document.addEventListener("change", onChange);
+    // 폼이 떨어질 때 리스너를 떼고 ref도 비웁니다.
     return () => {
       document.removeEventListener("change", onChange);
       formRef.current = null;
@@ -55,6 +61,7 @@ export function BulkStatusForm({ formId, total }: { formId: string; total: numbe
     recount();
   };
 
+  /** 서버 액션을 부르고, 성공하면 고른 것을 풀고 실패하면 까닭을 알립니다. */
   const submit = (formData: FormData) =>
     run(async () => {
       const result = await setStatusesAction(formData);
