@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
 
 import { TourSync } from "@/features/annotation-tour";
+import { RememberVisit } from "@/features/recently-viewed";
 import { getArtifact, getArtifacts } from "@/shared/api/index.server";
 import { isStaticDemo, siteUrl } from "@/shared/config";
 import { localePath, MESSAGES } from "@/shared/i18n";
@@ -78,6 +79,8 @@ async function Content({ params, locale = "ko" }: LocaleProps) {
       />
       {/* 주석 순서를 스토어에 넣는 컴포넌트. 유물이 바뀌면 key로 새로 만듭니다. */}
       <TourSync key={artifact.id} ids={annotations.map((a) => a.id)} />
+      {/* 이 유물을 "최근 본 유물"에 기록합니다(이 브라우저에만, 화면에는 아무것도 그리지 않음). */}
+      <RememberVisit slug={artifact.slug} title={artifact.title} />
       <ViewerColumn>
         {artifact.image ? (
           // 사진이 있으면 딥줌 뷰어를, 없으면 "준비 중" 문구를 그립니다. 사진이 바뀌면 key로 뷰어를 새로 만듭니다.

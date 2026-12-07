@@ -64,6 +64,27 @@ test.describe("첫 화면", () => {
 test.describe("아카이브", () => {
   test.beforeEach(async ({ page }) => skipGate(page));
 
+  test("검색어와 맞은 부분을 카드에서 강조한다", async ({ page }) => {
+    await page.goto("/artifacts?q=%EB%AC%B4%EC%A7%80%EA%B0%9C");
+    const results = page.getByRole("list", { name: "검색 결과" });
+    await expect(results.getByRole("link").first()).toBeVisible();
+    // 주석에서 맞은 결과는 그 주석 줄의 "무지개"가 강조된다.
+    await expect(results.locator("mark", { hasText: "무지개" }).first()).toBeVisible();
+  });
+
+  test("유물을 보고 오면 아카이브 아래에 최근 본 유물로 남고, 지울 수 있다", async ({ page }) => {
+    await page.goto("/artifacts/excalibur");
+    // 기록은 화면이 수화된 뒤(effect)에 남는다. 저장될 때까지 기다린 뒤 아카이브로 간다.
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("rizer:recent:ko"))).toContain("excalibur");
+    await page.goto("/artifacts");
+    const recent = page.getByRole("region", { name: "최근 본 유물" });
+    await expect(recent.getByRole("link", { name: "엑스칼리버" })).toHaveAttribute("href", "/artifacts/excalibur");
+    await expectNoA11yViolations(page);
+    await recent.getByRole("button", { name: "기록 지우기" }).click();
+    await expect(recent).toBeHidden();
+    await expect(page.getByText("최근 본 유물 기록을 지웠습니다.")).toBeAttached();
+  });
+
   test("검색어와 전시실로 거르고 주소에 남긴다", async ({ page }) => {
     await page.goto("/artifacts");
     // 다른 테스트가 동시에 유물을 공개할 수 있어 정확한 개수는 단위 테스트에서 확인한다.

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { ARCHIVE_PAGE_SIZE, ArchiveFiltersFromUrl, ArchiveHydrator } from "@/features/filter-archive";
+import { RecentlyViewed } from "@/features/recently-viewed";
 import { getArtifacts } from "@/shared/api/index.server";
 import { MESSAGES } from "@/shared/i18n";
 import { Container } from "@/shared/ui";
@@ -45,6 +46,8 @@ export function ArchivePage({ locale = "ko" }: { locale?: Locale }) {
           <Suspense fallback={<p>{MESSAGES[locale].archive.loading}</p>}>
             <Results locale={locale} />
           </Suspense>
+          {/* 최근 본 유물(브라우저에만 저장). 결과 아래에 두어 나중에 나타나도 위쪽 내용을 밀지 않습니다. */}
+          <RecentlyViewed />
         </ArchiveLayout>
       </Container>
     </main>

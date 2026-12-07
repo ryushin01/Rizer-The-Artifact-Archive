@@ -43,3 +43,13 @@ export const MatchedNote: Story = {
 export const WithoutImage: Story = {
   args: { artifact: { ...ARTIFACT_FIXTURES[1]!, image: null } },
 };
+
+/** 아카이브 검색어와 맞은 부분을 강조한다. 링크 이름은 그대로 유물 이름이다(<mark>는 이름을 바꾸지 않음). */
+export const Highlighted: Story = {
+  args: { artifact: { ...ARTIFACT_FIXTURES[0]!, matchedNote: { number: 2, title: "십자형 코등이" } }, highlight: "코등이" },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole("link", { name: "엑스칼리버" })).toBeVisible();
+    const marks = canvasElement.querySelectorAll("mark");
+    await expect([...marks].map((m) => m.textContent)).toContain("코등이");
+  },
+};

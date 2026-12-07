@@ -21,7 +21,7 @@ import { Button, VisuallyHidden } from "@/shared/ui";
 export function ArchiveGrid() {
   const dispatch = useDispatch();
   const t = useMessages().archive;
-  const { items, total, status, error, more } = useSelector(selectArchive);
+  const { items, total, status, error, more, query } = useSelector(selectArchive);
   const canLoadMore = useSelector(hasMore);
   const listRef = useRef<HTMLUListElement>(null);
   /** "더 보기"를 누른 때의 개수. 결과가 붙으면 그 자리의 카드로 초점을 옮깁니다. */
@@ -73,8 +73,8 @@ export function ArchiveGrid() {
         <Grid ref={listRef} aria-busy={status === "loading"} aria-labelledby={headingId} $loading={status === "loading"}>
           {items.map((a, i) => (
             <li key={a.id}>
-              {/* 맨 위 네 장은 사진을 바로 받습니다. */}
-              <ArtifactCard artifact={a} priority={i < 4} morph />
+              {/* 맨 위 네 장은 사진을 바로 받습니다. morph: 누르면 사진이 뷰어로 커짐, highlight: 검색어와 맞은 부분 강조 */}
+              <ArtifactCard artifact={a} priority={i < 4} morph highlight={query.q} />
             </li>
           ))}
         </Grid>
