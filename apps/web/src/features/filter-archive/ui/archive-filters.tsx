@@ -1,6 +1,6 @@
 "use client";
 
-import { GALLERIES, galleryName, KINDS, kindName, SEARCH_MAX_LENGTH, type ArtifactQuery, type GalleryId, type KindId } from "@rizer/domain";
+import { GALLERIES, galleryName, KINDS, kindName, parseArtifactQuery, SEARCH_MAX_LENGTH, type ArtifactQuery } from "@rizer/domain";
 import { useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import styled from "styled-components";
@@ -58,7 +58,7 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
             <select
               id={`${id}-kind`}
               value={query.kind ?? ""}
-              onChange={(e) => dispatch(queryChanged({ kind: (e.target.value || undefined) as KindId | undefined }))}
+              onChange={(e) => dispatch(queryChanged({ kind: parseArtifactQuery({ kind: e.target.value }).kind }))}
             >
               <option value="">{t.allKinds}</option>
               {KINDS.map((k) => (
@@ -78,7 +78,7 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
             <select
               id={`${id}-sort`}
               value={query.sort}
-              onChange={(e) => dispatch(queryChanged({ sort: e.target.value as ArtifactQuery["sort"] }))}
+              onChange={(e) => dispatch(queryChanged({ sort: parseArtifactQuery({ sort: e.target.value }).sort }))}
             >
               {SORTS.map((s) => (
                 <option key={s.value} value={s.value}>
@@ -103,7 +103,7 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
                 name={`${id}-gallery`}
                 value={g.id}
                 checked={(query.gallery ?? "") === g.id}
-                onChange={() => dispatch(queryChanged({ gallery: (g.id || undefined) as GalleryId | undefined }))}
+                onChange={() => dispatch(queryChanged({ gallery: g.id === "" ? undefined : g.id }))}
               />
               <span>{g.id ? galleryName(g.id, locale) : t.allGalleries}</span>
             </Chip>

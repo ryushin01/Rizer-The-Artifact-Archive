@@ -20,8 +20,8 @@ export async function GET(): Promise<Response> {
   const base = siteUrl();
   const { items } = await getArtifacts();
 
-  const artifactItems: RssItem[] = [...items]
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const artifactItems: RssItem[] = items
+    .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
     .slice(0, MAX_ARTIFACTS)
     .map((a) => ({
       title: a.title,
@@ -33,7 +33,7 @@ export async function GET(): Promise<Response> {
     }));
 
   const all = [...artifactItems, ...changelogFeedItems(changelogEntries)]
-    .sort((a, b) => b.pubDate.getTime() - a.pubDate.getTime())
+    .toSorted((a, b) => b.pubDate.getTime() - a.pubDate.getTime())
     .slice(0, MAX_ITEMS);
 
   const xml = buildRss(

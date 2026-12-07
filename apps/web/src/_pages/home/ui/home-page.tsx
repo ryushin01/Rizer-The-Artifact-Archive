@@ -11,7 +11,7 @@ import { LegendMap } from "./legend-map";
 import { Realms } from "./realms";
 import { Statement } from "./statement";
 import { Timeline } from "./timeline";
-import { toRealmItem, toTimelineItem } from "../model";
+import { toRealmSummaries, toTimelineItem } from "../model";
 
 /** 컬렉션에 먼저 보여 줄 유물 수. 대표 유물이 앞에 오므로 처음 시드한 열여섯 점이 나온다. */
 const COLLECTION_SIZE = 16;
@@ -23,14 +23,15 @@ const COLLECTION_SIZE = 16;
 async function Exhibition({ locale }: { locale: Locale }) {
   const { items, offline } = await getArtifacts(locale === "ko" ? {} : { locale });
   const featured = items.filter((a) => a.featured);
+  const realms = toRealmSummaries(items);
   return (
     <>
       {offline && <SnapshotNotice />}
       <Hero featured={featured.length ? featured : items.slice(0, 5)} />
       <Statement />
       <Collection artifacts={items.slice(0, COLLECTION_SIZE)} total={items.length} />
-      <Realms artifacts={items.map(toRealmItem)} />
-      <LegendMap artifacts={items.map(toRealmItem)} />
+      <Realms realms={realms} />
+      <LegendMap realms={realms} />
       <Timeline artifacts={items.map(toTimelineItem)} />
       <Faq />
       <FinalCta count={items.length} />

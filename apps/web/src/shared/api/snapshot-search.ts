@@ -19,7 +19,7 @@ import {
 // 상세의 관련 유물은 사본 크기를 줄이려고 슬러그만 담았다.
 const detailSchema = artifactDetailResponseSchema.extend({ related: artifactSchema.shape.slug.array() });
 type SnapshotDetail = ReturnType<typeof detailSchema.parse>;
-type LocaleSnapshot = { list: ArtifactSummary[]; details: Map<string, SnapshotDetail> };
+type LocaleSnapshot = { list: ArtifactSummary[]; bySlug: Map<string, ArtifactSummary>; details: Map<string, SnapshotDetail> };
 
 let loaded: Promise<Record<Locale, LocaleSnapshot>> | undefined;
 
@@ -27,10 +27,14 @@ function load(): Promise<Record<Locale, LocaleSnapshot>> {
   loaded ??= import("./snapshot/archive-snapshot.json").then(({ default: json }) => {
     const tiles = (process.env.STATIC_TILES_URL ?? "").replace(/\/$/, "");
     const raw: typeof json = tiles ? JSON.parse(JSON.stringify(json).replaceAll('"/tiles/', `"${tiles}/tiles/`)) : json;
-    const read = (locale: Locale): LocaleSnapshot => ({
-      list: artifactSummarySchema.array().parse(raw[locale].list),
-      details: new Map(Object.entries(raw[locale].details).map(([slug, detail]) => [slug, detailSchema.parse(detail)])),
-    });
+    const read = (locale: Locale): LocaleSnapshot => {
+      const list = artifactSummarySchema.array().parse(raw[locale].list);
+      return {
+        list,
+        bySlug: new Map(list.map((item) => [item.slug, item])),
+        details: new Map(Object.entries(raw[locale].details).map(([slug, detail]) => [slug, detailSchema.parse(detail)])),
+      };
+    };
     return { ko: read("ko"), en: read("en") };
   });
   return loaded;
@@ -72,7 +76,7 @@ export async function snapshotList(query: Partial<ArtifactQuery> = {}): Promise<
   const sorted = list
     .filter(matches)
     .map((item, index) => ({ item, index }))
-    .sort((a, b) => (q ? relevance(a.item, q) - relevance(b.item, q) : 0) || order(a.item, b.item) || a.index - b.index)
+    .toSorted((a, b) => (q ? relevance(a.item, q) - relevance(b.item, q) : 0) || order(a.item, b.item) || a.index - b.index)
     .map(({ item }) => item);
   const offset = query.offset ?? 0;
   const page = query.limit ? sorted.slice(offset, offset + query.limit) : sorted.slice(offset);
@@ -92,12 +96,12 @@ function withMatchedNote(item: ArtifactSummary, detail: SnapshotDetail | undefin
 
 /** 사본에서 공개 유물 하나. 사본에 없으면 null. */
 export async function snapshotDetail(slug: string, locale: Locale = "ko"): Promise<ArtifactDetailResponse | null> {
-  const { list, details } = (await load())[locale];
+  const { bySlug, details } = (await load())[locale];
   const detail = details.get(slug);
   if (!detail) return null;
   return {
     artifact: detail.artifact,
     annotations: detail.annotations,
-    related: detail.related.flatMap((s) => list.filter((item) => item.slug === s)),
+    related: detail.related.flatMap((related) => bySlug.get(related) ?? []),
   };
 }

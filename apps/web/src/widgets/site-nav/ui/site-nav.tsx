@@ -8,6 +8,7 @@ import styled from "styled-components";
 
 import { MotionToggle } from "@/features/motion-preference";
 import { media } from "@/shared/config";
+import { useScrollFrame } from "@/shared/lib/hooks";
 import { otherLocalePath, stripLocale, useLocale, useLocalePath, useMessages } from "@/shared/i18n";
 
 const SECTIONS = ["collection", "realms", "timeline", "faq"] as const;
@@ -25,27 +26,12 @@ export function SiteNav() {
   const [active, setActive] = useState<string | null>(null);
   const barRef = useRef<HTMLDivElement>(null);
 
-  // 스크롤 진행선: 렌더링 없이 transform만 바꾼다.
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const p = max > 0 ? window.scrollY / max : 0;
-      if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, [pathname]);
+  // 스크롤 진행선: 렌더링 없이 transform만 바꾼다. 화면을 옮기면(pathname) 새 화면의 길이로 다시 잰다.
+  useScrollFrame(() => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = max > 0 ? window.scrollY / max : 0;
+    if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
+  }, pathname);
 
   useEffect(() => {
     if (!home) return;

@@ -9,6 +9,8 @@ import styled from "styled-components";
 import { ArtifactCard } from "@/entities/artifact";
 import { CopyNoteLink, selected, selectTour } from "@/features/annotation-tour";
 import { useLocale, useLocalePath, useMessages, yearLabel } from "@/shared/i18n";
+import { media } from "@/shared/config";
+import { pad2 } from "@/shared/lib/format";
 import { IconArrowLeft, MonoLabel, RedDot } from "@/shared/ui";
 
 /**
@@ -96,7 +98,7 @@ export function ArtifactDossier({
                   aria-pressed={a.id === activeId}
                   onClick={() => dispatch(selected(a.id === activeId ? null : a.id))}
                 >
-                  <span className="n">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="n">{pad2(i + 1)}</span>
                   <span className="t">{a.title}</span>
                 </NoteButton>
                 {a.id === activeId && (
@@ -132,7 +134,7 @@ export function ArtifactDossier({
               {source.parts.map((part) => (
                 <li key={part.objectId}>
                   <span>{part.objectTitle}</span>
-                  <span>{[part.objectCulture, part.objectDate].filter(Boolean).join(", ")}</span>
+                  <span>{provenance(part)}</span>
                 </li>
               ))}
             </ul>
@@ -140,7 +142,7 @@ export function ArtifactDossier({
         ) : (
           <p>
             {t.photoBefore}
-            {source.objectTitle}({[source.objectCulture, source.objectDate].filter(Boolean).join(", ")}){t.photoAfter}
+            {source.objectTitle}({provenance(source)}){t.photoAfter}
           </p>
         )}
       </Credit>
@@ -161,6 +163,10 @@ export function ArtifactDossier({
   );
 }
 
+/** 실제 소장품의 문화권과 제작 시기를 "문화권, 시기"로 잇는다. 비어 있는 쪽은 뺀다. */
+const provenance = ({ objectCulture, objectDate }: { objectCulture: string; objectDate: string }) =>
+  [objectCulture, objectDate].filter(Boolean).join(", ");
+
 const Wrap = styled.div`
   display: grid;
   gap: 40px;
@@ -174,7 +180,7 @@ const Wrap = styled.div`
     font-weight: 700;
     margin-bottom: 16px;
   }
-  @media (min-width: 900px) {
+  ${media.md} {
     padding: 40px 40px 160px 8px;
   }
 `;

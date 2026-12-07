@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { atRequestTime, getArtifacts } from "@/shared/api/index.server";
 import { siteUrl } from "@/shared/config";
+import { localePath } from "@/shared/i18n";
 
 export { staticRouteParams as generateStaticParams } from "@/shared/config";
 
@@ -12,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { items } = await getArtifacts();
   // 한국어판과 영어판은 서로의 다른 언어 주소다(hreflang). 페이지 메타데이터의 alternates와 같다.
   const languages = (path: string) => ({
-    alternates: { languages: { ko: `${base}${path}`, en: `${base}${path === "/" ? "/en" : `/en${path}`}` } },
+    alternates: { languages: { ko: `${base}${path}`, en: `${base}${localePath("en", path)}` } },
   });
   return [
     { url: `${base}/`, changeFrequency: "monthly", priority: 1, ...languages("/") },

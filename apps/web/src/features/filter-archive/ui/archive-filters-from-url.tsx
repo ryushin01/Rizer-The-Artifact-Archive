@@ -1,21 +1,19 @@
 "use client";
 
 import { type ArtifactQuery, parseArtifactQuery } from "@rizer/domain";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useEffect, useMemo } from "react";
 import { useDispatch } from "react-redux";
 
-import { queryChanged } from "../model/slice";
-import { ArchiveFilters } from "./archive-filters";
+import { useClientValue } from "@/shared/lib/hooks";
 
-const subscribeNothing = () => () => {};
+import { ARCHIVE_URL_KEYS, hasActiveFilters, queryChanged } from "../model/slice";
+import { ArchiveFilters } from "./archive-filters";
 
 /** 주소의 검색 조건. 기본 조건(추천순, 거르지 않음)이면 undefined */
 function queryFromSearch(search: string): Partial<ArtifactQuery> | undefined {
   const params = new URLSearchParams(search);
-  const { q, gallery, kind, sort } = parseArtifactQuery(
-    Object.fromEntries(["q", "gallery", "kind", "sort"].map((key) => [key, params.get(key) ?? undefined])),
-  );
-  return q || gallery || kind || sort !== "featured" ? { q, gallery, kind, sort } : undefined;
+  const query = parseArtifactQuery(Object.fromEntries(ARCHIVE_URL_KEYS.map((key) => [key, params.get(key) ?? undefined])));
+  return hasActiveFilters(query) ? query : undefined;
 }
 
 /**
@@ -25,11 +23,7 @@ function queryFromSearch(search: string): Partial<ArtifactQuery> | undefined {
  */
 export function ArchiveFiltersFromUrl() {
   const dispatch = useDispatch();
-  const search = useSyncExternalStore(
-    subscribeNothing,
-    () => window.location.search,
-    () => "",
-  );
+  const search = useClientValue(() => window.location.search, "");
   const query = useMemo(() => queryFromSearch(search), [search]);
   useEffect(() => {
     if (query) dispatch(queryChanged(query));

@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import styled from "styled-components";
 
 import { useMessages } from "@/shared/i18n";
 import { pad2 } from "@/shared/lib/format";
+import { useScrollFrame } from "@/shared/lib/hooks";
 import { GlowBackdrop, MonoLabel, RedDot } from "@/shared/ui";
 
 const WORDS = ["A BLADE", "A VESSEL", "A RELIC"];
@@ -18,27 +19,14 @@ export function Statement() {
   const ref = useRef<HTMLElement>(null);
   const [index, setIndex] = useState(0);
 
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const el = ref.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const total = rect.height - window.innerHeight;
-      const p = total > 0 ? Math.min(Math.max(-rect.top / total, 0), 0.999) : 0;
-      setIndex(Math.floor(p * WORDS.length));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, []);
+  useScrollFrame(() => {
+    const el = ref.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const total = rect.height - window.innerHeight;
+    const progress = total > 0 ? Math.min(Math.max(-rect.top / total, 0), 0.999) : 0;
+    setIndex(Math.floor(progress * WORDS.length));
+  });
 
   return (
     <Section ref={ref} aria-labelledby="statement-title">

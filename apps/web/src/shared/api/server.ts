@@ -7,6 +7,9 @@ import { draftMode } from "next/headers";
 import { type ArchiveRequestOptions, fetchArtifact, fetchArtifacts } from "./archive";
 import { snapshotDetail, snapshotList } from "./snapshot";
 
+/** 관리 화면(공개 API)을 기다리는 시간 */
+const ARCHIVE_TIMEOUT_MS = 8000;
+
 /**
  * 관리 화면이 공개 사이트의 서버로 알아보는 비밀값(두 앱이 함께 가진 REVALIDATE_SECRET).
  * 이 요청은 공개 API의 요청 제한을 받지 않고, 초안 미리보기로 비공개 유물도 읽는다. 서버에서만 쓴다.
@@ -14,12 +17,8 @@ import { snapshotDetail, snapshotList } from "./snapshot";
 function serverOptions(): ArchiveRequestOptions {
   const secret = process.env.REVALIDATE_SECRET;
   // 관리 화면이 답하지 않으면 오래 기다리지 않고 저장해 둔 사본으로 넘어간다(fetchBaseQuery의 timeout).
-  const timeout = ARCHIVE_TIMEOUT_MS;
-  return secret ? { headers: { authorization: `Bearer ${secret}` }, timeout } : { timeout };
+  return { timeout: ARCHIVE_TIMEOUT_MS, ...(secret && { headers: { authorization: `Bearer ${secret}` } }) };
 }
-
-/** 관리 화면(공개 API)을 기다리는 시간 */
-const ARCHIVE_TIMEOUT_MS = 8000;
 
 /**
  * 서버에서 읽는 공개 API. 결과를 캐시해 두고, 어드민이 바꾸면 /api/revalidate로 태그를 비운다.

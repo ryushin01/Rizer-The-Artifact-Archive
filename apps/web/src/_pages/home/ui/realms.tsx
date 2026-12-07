@@ -1,6 +1,6 @@
 "use client";
 
-import { GALLERIES, galleryName } from "@rizer/domain";
+import { galleryName, galleryOf } from "@rizer/domain";
 import Link from "next/link";
 import styled, { keyframes } from "styled-components";
 
@@ -9,10 +9,10 @@ import { useLocale, useLocalePath, useMessages, type Messages } from "@/shared/i
 import { Container, MonoLabel, SectionHeader } from "@/shared/ui";
 import { pad2 } from "@/shared/lib/format";
 
-import type { RealmItem } from "../model";
+import { REALM_NAMES_SHOWN, type RealmSummary } from "../model";
 
 /** 전시실 목록. 궤도 선화가 천천히 돈다(움직임을 끄면 멈춘다). */
-export function Realms({ artifacts }: { artifacts: RealmItem[] }) {
+export function Realms({ realms }: { realms: RealmSummary[] }) {
   const locale = useLocale();
   const { realms: t, count } = useMessages();
   const path = useLocalePath();
@@ -29,20 +29,17 @@ export function Realms({ artifacts }: { artifacts: RealmItem[] }) {
       <Container>
         <SectionHeader index="02" label="Ten Realms" titleId="realms-title" title={t.title} description={t.description} />
         <List>
-          {GALLERIES.map((g, i) => {
-            const items = artifacts.filter((a) => a.gallery === g.id);
-            return (
-              <li key={g.id}>
-                <RealmLink href={path(`/artifacts?gallery=${g.id}`)}>
-                  <MonoLabel $tone="accent">{pad2(i + 1)}</MonoLabel>
-                  <strong>{galleryName(g.id, locale)}</strong>
-                  <MonoLabel>{g.labelEn}</MonoLabel>
-                  <span className="names">{namesOf(items, t)}</span>
-                  <span className="count">{count(items.length)}</span>
-                </RealmLink>
-              </li>
-            );
-          })}
+          {realms.map((realm, i) => (
+            <li key={realm.id}>
+              <RealmLink href={path(`/artifacts?gallery=${realm.id}`)}>
+                <MonoLabel $tone="accent">{pad2(i + 1)}</MonoLabel>
+                <strong>{galleryName(realm.id, locale)}</strong>
+                <MonoLabel>{galleryOf(realm.id).labelEn}</MonoLabel>
+                <span className="names">{namesOf(realm, t)}</span>
+                <span className="count">{count(realm.count)}</span>
+              </RealmLink>
+            </li>
+          ))}
         </List>
       </Container>
     </Section>
@@ -50,13 +47,10 @@ export function Realms({ artifacts }: { artifacts: RealmItem[] }) {
 }
 
 /** 전시실마다 앞의 몇 점만 이름을 보이고 나머지는 개수로 줄인다. */
-function namesOf(items: RealmItem[], t: Messages["realms"], shown = 4) {
-  if (!items.length) return t.soon;
-  const names = items
-    .slice(0, shown)
-    .map((a) => a.title)
-    .join(" · ");
-  return items.length > shown ? t.more(names, items.length - shown) : names;
+function namesOf({ count, names }: RealmSummary, t: Messages["realms"]) {
+  if (!count) return t.soon;
+  const shown = names.join(" · ");
+  return count > REALM_NAMES_SHOWN ? t.more(shown, count - REALM_NAMES_SHOWN) : shown;
 }
 
 const spin = keyframes`

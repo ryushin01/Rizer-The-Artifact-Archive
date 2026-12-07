@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import styled from "styled-components";
 
+import { media } from "@/shared/config";
 import { useLocale, useLocalePath, useMessages, yearLabel } from "@/shared/i18n";
 import { Container, MonoLabel, RedDot, SectionHeader } from "@/shared/ui";
 
@@ -30,7 +31,7 @@ export function Timeline({ artifacts }: { artifacts: TimelineItem[] }) {
   const t = useMessages().timeline;
   const path = useLocalePath();
   const [era, setEra] = useState<EraId>("all");
-  const sorted = [...artifacts].sort((a, b) => a.recordYear - b.recordYear || a.title.localeCompare(b.title));
+  const sorted = artifacts.toSorted((a, b) => a.recordYear - b.recordYear || a.title.localeCompare(b.title));
   const test = ERAS.find((e) => e.id === era)!.test;
   const shown = sorted.filter((a) => test(a.recordYear));
   return (
@@ -78,7 +79,7 @@ const Scroller = styled.div`
   overflow-x: auto;
   padding: 0 16px 24px;
   scrollbar-width: thin;
-  @media (min-width: 900px) {
+  ${media.md} {
     padding-inline: 40px;
   }
 `;

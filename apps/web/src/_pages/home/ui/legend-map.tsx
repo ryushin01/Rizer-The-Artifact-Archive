@@ -1,6 +1,6 @@
 "use client";
 
-import { GALLERIES, galleryName, type GalleryId } from "@rizer/domain";
+import { galleryName, type GalleryId } from "@rizer/domain";
 import Link from "next/link";
 import styled from "styled-components";
 
@@ -9,7 +9,7 @@ import { useLocale, useLocalePath, useMessages } from "@/shared/i18n";
 import { pad2 } from "@/shared/lib/format";
 import { Container, SectionHeader } from "@/shared/ui";
 
-import type { RealmItem } from "../model";
+import type { RealmSummary } from "../model";
 
 /** 지도(public/map/eurasia-dots.svg)의 범위. 등장방형 투영이라 경도·위도를 그대로 비율로 바꾼다. */
 const BOUNDS = { west: -25, east: 150, north: 72, south: 5 };
@@ -36,7 +36,7 @@ const PLACES: Record<GalleryId, { lat: number; lon: number; side: Side }> = {
  * 전설이 전해진 곳. 지도 위의 이름표가 곧 전시실로 가는 링크이고, 작은 화면에서는 지도 아래 목록이 된다.
  * 링크는 전시실 순서의 목록 하나뿐이라 키보드와 화면 낭독기로도 그대로 읽힌다. 지도 그림 자체는 장식이다.
  */
-export function LegendMap({ artifacts }: { artifacts: RealmItem[] }) {
+export function LegendMap({ realms }: { realms: RealmSummary[] }) {
   const locale = useLocale();
   const { map: t, count: countLabel } = useMessages();
   const path = useLocalePath();
@@ -48,8 +48,8 @@ export function LegendMap({ artifacts }: { artifacts: RealmItem[] }) {
           {/* eslint-disable-next-line @next/next/no-img-element -- 크기가 정해진 장식용 정적 SVG */}
           <img src="/map/eurasia-dots.svg" alt="" loading="lazy" width={1000} height={500} />
           <Numbers aria-hidden viewBox="0 0 1000 500">
-            {GALLERIES.map((g, i) => (
-              <g key={g.id} transform={`translate(${toX(PLACES[g.id].lon) * 10} ${toY(PLACES[g.id].lat) * 5})`}>
+            {realms.map(({ id }, i) => (
+              <g key={id} transform={`translate(${toX(PLACES[id].lon) * 10} ${toY(PLACES[id].lat) * 5})`}>
                 <circle r="20" />
                 <text textAnchor="middle" dy="8">
                   {i + 1}
@@ -58,14 +58,13 @@ export function LegendMap({ artifacts }: { artifacts: RealmItem[] }) {
             ))}
           </Numbers>
           <Places>
-            {GALLERIES.map((g, i) => {
-              const place = PLACES[g.id];
-              const count = artifacts.filter((a) => a.gallery === g.id).length;
+            {realms.map(({ id, count }, i) => {
+              const place = PLACES[id];
               return (
-                <Place key={g.id} style={{ left: `${toX(place.lon)}%`, top: `${toY(place.lat)}%` }} data-side={place.side}>
-                  <Link href={path(`/artifacts?gallery=${g.id}`)}>
+                <Place key={id} style={{ left: `${toX(place.lon)}%`, top: `${toY(place.lat)}%` }} data-side={place.side}>
+                  <Link href={path(`/artifacts?gallery=${id}`)}>
                     <span className="n">{pad2(i + 1)}</span>
-                    <span className="name">{galleryName(g.id, locale)}</span>
+                    <span className="name">{galleryName(id, locale)}</span>
                     <span className="count">{countLabel(count)}</span>
                   </Link>
                 </Place>

@@ -1,6 +1,9 @@
 import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import type { ArtifactQuery, ArtifactSummary } from "@rizer/domain";
 
+/** 화면 주소(?q=…&gallery=…)에 두는 조건의 이름. 페이지 나누기(limit·offset)와 언어는 주소에 두지 않는다. */
+export const ARCHIVE_URL_KEYS = ["q", "gallery", "kind", "sort"] as const;
+
 /** 아카이브 한 번에 보여 줄 개수. "더 보기"를 누를 때마다 이만큼 더 읽는다. */
 export const ARCHIVE_PAGE_SIZE = 24;
 

@@ -2,13 +2,13 @@
 
 import { type Annotation, type DeepZoomImage, imageSources } from "@rizer/domain";
 import type OpenSeadragon from "openseadragon";
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import styled from "styled-components";
 
 import { selected, selectTour, TourControls } from "@/features/annotation-tour";
 import { selectReducedMotion } from "@/features/motion-preference";
-import { media } from "@/shared/config";
+import { media, theme } from "@/shared/config";
 import { useMessages } from "@/shared/i18n";
 import { IconArrowLeft, IconArrowRight, IconButton, IconExpand, IconHome, IconMinus, IconPlus, MonoLabel } from "@/shared/ui";
 
@@ -69,20 +69,47 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
     () => subscribeFullscreen(() => setFullscreen(document.fullscreenElement !== null && document.fullscreenElement === wrapRef.current)),
     [],
   );
-  const size = { width: image.width, height: image.height };
+  // 아래 effect의 의존성 배열에 객체(image)가 아니라 값(글자·숫자)을 넣으려고 꺼내 둔다.
+  // 객체는 서버가 화면을 다시 보낼 때마다 새로 만들어져, 내용이 같아도 "바뀌었다"고 판단된다.
+  const { dziUrl, dominantColor, width, height } = image;
+  const size = { width, height };
+
+  // 타일을 받지 못했을 때 차례로 열 대체 이미지. 뷰어를 만드는 effect가 부를 때의 image를 읽는다.
+  const fallbackSources = useEffectEvent(() => imageSources(image, "preview"));
+
+  // 주석 번호 버튼을 사진 위에 얹는다. 주석·문구(t)·dispatch는 "읽기만" 하고, 바뀌어도 뷰어를 다시 만들지 않는다.
+  const placeMarkers = useEffectEvent((viewer: OpenSeadragon.Viewer, OSD: typeof OpenSeadragon) => {
+    // 대체 이미지로 다시 열면 주석 표시를 새로 얹는다.
+    viewer.clearOverlays();
+    annotations.forEach((a, i) => {
+      const el = document.createElement("div");
+      el.className = "rz-region";
+      el.dataset.id = a.id;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "rz-marker";
+      button.textContent = String(i + 1);
+      button.setAttribute("aria-label", t.marker(i + 1, a.title));
+      // OpenSeadragon이 끌기로 가로채지 않도록 포인터 누름이 뷰어로 올라가지 않게 한다.
+      button.addEventListener("pointerdown", (e) => e.stopPropagation());
+      button.addEventListener("click", () => dispatch(selected(a.id)));
+      el.appendChild(button);
+      const r = imageRectToViewport(regionToImageRect(a.region, size), size);
+      viewer.addOverlay({ element: el, location: new OSD.Rect(r.x, r.y, r.width, r.height) });
+    });
+  });
 
   useEffect(() => {
     let disposed = false;
     let unlisten = () => {};
     let unobserve = () => {};
-    const sizeAtMount = { width: image.width, height: image.height };
     (async () => {
       const { default: OSD } = await import("openseadragon");
       if (disposed || !hostRef.current) return;
-      const wideQuery = window.matchMedia("(min-width: 900px)");
+      const wideQuery = window.matchMedia(`(min-width: ${theme.bp.md})`);
       const viewer = OSD({
         element: hostRef.current,
-        tileSources: image.dziUrl,
+        tileSources: dziUrl,
         crossOriginPolicy: "Anonymous",
         showNavigationControl: false,
         // 좁은 화면에서는 미니맵이 사진을 많이 가리므로 넓은 화면에서만 보인다(아래에서 너비 변화에 맞춘다).
@@ -98,7 +125,7 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
         animationTime: document.documentElement.dataset.motion === "reduce" ? 0 : 1.1,
         springStiffness: 8,
         gestureSettingsMouse: { clickToZoom: false, scrollToZoom: true },
-        placeholderFillStyle: image.dominantColor,
+        placeholderFillStyle: dominantColor,
         immediateRender: false,
         // 기본(WebGL)은 타일마다 텍스처를 올려, GPU가 없는 환경(소프트웨어 WebGL)에서는 본 뷰어와 미니맵이
         // 메인 스레드를 수백 ms씩 막는다. 사진 한 장과 HTML 주석만 그리므로 캔버스로 충분하다.
@@ -106,7 +133,7 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
       });
 
       // 딥줌 타일을 받지 못하면 대체 이미지를 차례로 연다. stage -1은 딥줌 타일, 0부터는 imageSources의 순서.
-      const fallbacks = imageSources(image, "preview");
+      const fallbacks = fallbackSources();
       let stage = -1;
       const degrade = () => {
         stage += 1;
@@ -122,29 +149,12 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
       });
 
       viewer.addHandler("open", () => {
-        // 대체 이미지로 다시 열면 주석 표시를 새로 얹는다.
-        viewer.clearOverlays();
-        annotations.forEach((a, i) => {
-          const el = document.createElement("div");
-          el.className = "rz-region";
-          el.dataset.id = a.id;
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "rz-marker";
-          button.textContent = String(i + 1);
-          button.setAttribute("aria-label", t.marker(i + 1, a.title));
-          // OpenSeadragon이 끌기로 가로채지 않도록 포인터 누름이 뷰어로 올라가지 않게 한다.
-          button.addEventListener("pointerdown", (e) => e.stopPropagation());
-          button.addEventListener("click", () => dispatch(selected(a.id)));
-          el.appendChild(button);
-          const r = imageRectToViewport(regionToImageRect(a.region, sizeAtMount), sizeAtMount);
-          viewer.addOverlay({ element: el, location: new OSD.Rect(r.x, r.y, r.width, r.height) });
-        });
+        placeMarkers(viewer, OSD);
         setReady(true);
       });
       viewer.addHandler("zoom", () => {
         // 원본 크기 기준 배율(대체 이미지를 열어도 같은 값). 뷰포트 배율 1은 이미지 너비가 화면 너비와 같다는 뜻이다.
-        const z = (viewer.viewport.getZoom(true) * viewer.viewport.getContainerSize().x) / sizeAtMount.width;
+        const z = (viewer.viewport.getZoom(true) * viewer.viewport.getContainerSize().x) / width;
         setZoomPercent(Math.round(z * 100));
       });
       // 위쪽 도구 막대와 아래쪽 줄(좁으면 두 줄로 넘어간다)에 사진과 주석 번호가 가리지 않게,
@@ -205,23 +215,25 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
       viewerRef.current?.destroy();
       viewerRef.current = null;
     };
-    // 이미지가 바뀔 때만 다시 만든다. 주석은 그 이미지와 함께 온다.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [image.dziUrl]);
+    // 이미지가 바뀔 때만 다시 만든다(같은 이미지면 세 값이 모두 그대로다). 주석은 그 이미지와 함께 온다.
+  }, [dziUrl, dominantColor, width]);
 
-  // 고른 주석으로 확대하고 표시를 바꾼다.
-  useEffect(() => {
+  // 고른 주석으로 확대하고 표시를 바꾼다. 주석 목록·이미지 크기·움직임 설정은 부를 때의 값을 읽기만 한다.
+  const focusAnnotation = useEffectEvent((id: string | null) => {
     const viewer = viewerRef.current;
     const OSD = osdRef.current;
-    if (!viewer || !OSD || !ready) return;
+    if (!viewer || !OSD) return;
     hostRef.current?.querySelectorAll<HTMLElement>(".rz-region").forEach((el) => {
-      el.dataset.active = String(el.dataset.id === activeId);
+      el.dataset.active = String(el.dataset.id === id);
     });
-    const target = annotations.find((a) => a.id === activeId);
+    const target = annotations.find((a) => a.id === id);
     if (!target) return;
     const r = imageRectToViewport(padRect(regionToImageRect(target.region, size), size), size);
     viewer.viewport.fitBoundsWithConstraints(new OSD.Rect(r.x, r.y, r.width, r.height), reduced);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  });
+  // 뷰어가 준비됐을 때와 고른 주석이 바뀔 때만 움직인다.
+  useEffect(() => {
+    if (ready) focusAnnotation(activeId);
   }, [activeId, ready]);
 
   const zoomBy = (factor: number) => viewerRef.current?.viewport.zoomBy(factor).applyConstraints(reduced);
@@ -253,7 +265,7 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
       <Stage
         ref={hostRef}
         aria-describedby={helpId}
-        style={{ backgroundColor: image.dominantColor, backgroundImage: ready ? undefined : `url(${image.lqip})` }}
+        style={{ backgroundColor: dominantColor, backgroundImage: ready ? undefined : `url(${image.lqip})` }}
       />
       <p id={helpId} className="sr-only">
         {t.hint}
@@ -301,10 +313,10 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
         <Resolution>
           <MonoLabel>
             <span className="full">
-              {image.width.toLocaleString("ko-KR")} × {image.height.toLocaleString("ko-KR")} PX
+              {width.toLocaleString("ko-KR")} × {height.toLocaleString("ko-KR")} PX
             </span>
             <span className="short">
-              {image.width}×{image.height}
+              {width}×{height}
             </span>
           </MonoLabel>
         </Resolution>

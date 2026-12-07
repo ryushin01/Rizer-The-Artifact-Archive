@@ -1,10 +1,9 @@
 import { LinearIntegrator, type SsgoiConfig, type Transition, withOverride } from "@ssgoi/react";
 import { fade, zoom } from "@ssgoi/react/view-transitions";
 
-// 설정 객체는 컴포넌트 밖에 둔다. 렌더마다 새로 만들면 전환 엔진이 다시 만들어져 저장된 스크롤 위치를 잃는다.
+import { stripLocale } from "@/shared/i18n";
 
-/** 영어 화면(/en/...)도 같은 규칙을 쓰도록 접두어를 떼고 비교한다. */
-export const stripLocale = (path: string) => path.replace(/^\/en(?=\/|$)/, "") || "/";
+// 설정 객체는 컴포넌트 밖에 둔다. 렌더마다 새로 만들면 전환 엔진이 다시 만들어져 저장된 스크롤 위치를 잃는다.
 
 const middleware: SsgoiConfig["middleware"] = (from, to) => ({ from: stripLocale(from), to: stripLocale(to) });
 

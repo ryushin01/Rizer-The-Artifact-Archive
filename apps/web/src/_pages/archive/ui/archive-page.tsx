@@ -2,7 +2,7 @@ import { type ArtifactQuery, type Locale, parseArtifactQuery } from "@rizer/doma
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { ARCHIVE_PAGE_SIZE, ArchiveFilters, ArchiveHydrator } from "@/features/filter-archive";
+import { ARCHIVE_PAGE_SIZE, ARCHIVE_URL_KEYS, ArchiveFilters, ArchiveHydrator } from "@/features/filter-archive";
 import { getArtifacts } from "@/shared/api/index.server";
 import { MESSAGES } from "@/shared/i18n";
 import { Container, SnapshotNotice } from "@/shared/ui";
@@ -21,7 +21,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 /** 화면 주소의 조건(검색어·전시실·종류·정렬). 잘못된 값만 버리고 나머지는 지킨다. */
 function parseQuery(params: Record<string, string | string[] | undefined>): ArtifactQuery {
-  return parseArtifactQuery(Object.fromEntries(["q", "gallery", "kind", "sort"].map((k) => [k, one(params[k])])));
+  return parseArtifactQuery(Object.fromEntries(ARCHIVE_URL_KEYS.map((key) => [key, one(params[key])])));
 }
 
 async function Results({ searchParams, locale }: Props & { locale: Locale }) {

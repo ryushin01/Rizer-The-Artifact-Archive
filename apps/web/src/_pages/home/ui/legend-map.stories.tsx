@@ -2,17 +2,18 @@ import { GALLERIES } from "@rizer/domain";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, within } from "storybook/test";
 
+import { toRealmSummaries } from "../model";
 import { LegendMap } from "./legend-map";
 
 const meta = {
   title: "Pages/Home/LegendMap",
   component: LegendMap,
   args: {
-    artifacts: [
-      { id: "a", title: "엑스칼리버", gallery: "arthurian" },
-      { id: "b", title: "성배", gallery: "arthurian" },
-      { id: "c", title: "만파식적", gallery: "korean" },
-    ],
+    realms: toRealmSummaries([
+      { title: "엑스칼리버", gallery: "arthurian" },
+      { title: "성배", gallery: "arthurian" },
+      { title: "만파식적", gallery: "korean" },
+    ]),
   },
 } satisfies Meta<typeof LegendMap>;
 export default meta;
