@@ -161,6 +161,28 @@ test.describe("아카이브", () => {
 test.describe("유물 화면", () => {
   test.beforeEach(async ({ page }) => skipGate(page));
 
+  test("나란히 보기: 관련 유물을 골라 딥줌으로 함께 보고, 닫으면 연 버튼으로 초점이 돌아온다", async ({ page }) => {
+    await page.goto("/artifacts/excalibur");
+    const open = page.getByRole("button", { name: "나란히 보기" });
+    await open.click();
+    const dialog = page.getByRole("dialog", { name: "나란히 보기" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("group", { name: "엑스칼리버 딥줌 뷰어" })).toBeVisible();
+    // 함께 볼 유물을 바꾸면 오른쪽 칸이 그 유물로 바뀐다.
+    const pick = dialog.getByRole("combobox", { name: "함께 볼 유물" });
+    const second = (await pick.locator("option").nth(1).textContent())!;
+    await pick.selectOption({ index: 1 });
+    await expect(dialog.getByRole("group", { name: `${second} 딥줌 뷰어` })).toBeVisible();
+    await expect(dialog.getByRole("checkbox", { name: "확대·이동 맞추기" })).toBeChecked();
+    await expect(dialog.locator(".openseadragon-canvas")).toHaveCount(2, { timeout: 20_000 });
+    await expectNoA11yViolations(page);
+    // 확대 버튼은 두 사진을 함께 키운다.
+    await dialog.getByRole("button", { name: "확대", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(open).toBeFocused();
+  });
+
   test("딥줌 뷰어와 주석, 안내 투어", async ({ page }) => {
     await page.goto("/artifacts/excalibur");
     await expect(page.getByRole("heading", { level: 1, name: "엑스칼리버" })).toBeVisible();
