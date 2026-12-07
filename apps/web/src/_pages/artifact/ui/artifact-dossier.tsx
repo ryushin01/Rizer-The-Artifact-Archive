@@ -167,7 +167,7 @@ export function ArtifactDossier({
           <Related>
             {related.map((r) => (
               <li key={r.id}>
-                <ArtifactCard artifact={r} />
+                <ArtifactCard artifact={r} morph />
               </li>
             ))}
           </Related>

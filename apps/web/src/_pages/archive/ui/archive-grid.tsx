@@ -74,7 +74,7 @@ export function ArchiveGrid() {
           {items.map((a, i) => (
             <li key={a.id}>
               {/* 맨 위 네 장은 사진을 바로 받습니다. */}
-              <ArtifactCard artifact={a} priority={i < 4} />
+              <ArtifactCard artifact={a} priority={i < 4} morph />
             </li>
           ))}
         </Grid>

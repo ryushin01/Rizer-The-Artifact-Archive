@@ -4,12 +4,14 @@
 
 import { galleryOf, imageSources, kindName, recoverBrokenImage, showNextImage, type ArtifactSummary } from "@rizer/domain";
 import Link from "next/link";
-import { useId } from "react";
+import { useEffect, useId, useState, ViewTransition } from "react";
 import styled from "styled-components";
 
 import { useLocale, useLocalePath, useMessages, yearLabel } from "@/shared/i18n";
 import { pad2 } from "@/shared/lib/format";
 import { MonoLabel } from "@/shared/ui";
+
+import { ARTIFACT_MORPH_CLASS, artifactMorphName } from "../model/morph";
 
 /**
  * 유물 카드. 카드 전체가 링크이고 이름이 링크 텍스트입니다(KWCAG 6.4.3).
@@ -17,13 +19,33 @@ import { MonoLabel } from "@/shared/ui";
  * 검색어가 주석에서 맞았으면(matchedNote) 그 주석을 한 줄로 보이고, 링크가 그 주석으로 바로 엽니다(?note=N).
  * 그 줄은 링크의 설명(aria-describedby)으로도 읽힙니다.
  * priority: 화면 맨 위의 카드는 사진을 바로 받고(eager), 나머지는 보일 때 받습니다(lazy).
+ * morph: 이 카드를 누르면 카드 사진이 상세 화면의 딥줌 뷰어로 커집니다(아카이브와 관련 유물에서 켭니다).
+ *   첫 화면의 컬렉션은 끕니다. 첫 화면에는 같은 유물을 가리키는 히어로 바로가기도 있어, 누른 곳과 다른 데서 커지면 어색합니다.
  */
-export function ArtifactCard({ artifact, priority = false }: { artifact: ArtifactSummary; priority?: boolean }) {
+export function ArtifactCard({
+  artifact,
+  priority = false,
+  morph = false,
+}: {
+  artifact: ArtifactSummary;
+  priority?: boolean;
+  morph?: boolean;
+}) {
   const { image, matchedNote } = artifact;
   const locale = useLocale();
   const t = useMessages().card;
   const path = useLocalePath();
   const noteId = useId();
+  // settled: 이 카드가 화면에 자리 잡았는지. 막 나타난 카드(새 화면의 관련 유물 등)는 공유 요소의 "도착점"이 되지 않게 합니다.
+  // 그러지 않으면 아카이브에서 A 카드를 눌렀을 때, 떠나는 A 카드가 새 화면 아래쪽 관련 유물의 A 카드와 짝이 되어
+  // 화면 밖으로 날아갑니다. 도착점은 딥줌 뷰어 하나여야 합니다. (짝은 떠나는 쪽이 정하고, 도착하는 쪽은 share가 "none"이면
+  // 이름을 받지 않습니다.) 화면에 처음 그려진 다음 프레임(requestAnimationFrame)에 "자리 잡음"으로 바꿉니다.
+  // 그 프레임은 화면 전환이 새 화면을 찍은 뒤라, 이번 전환에는 도착점으로 끼지 않습니다. 정리 함수는 그 전에 카드가 사라지면 예약을 취소합니다.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setSettled(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   // 카드의 링크. 주석에서 맞은 검색 결과면 그 주석 번호를 쿼리로 붙입니다.
   const href = path(`/artifacts/${artifact.slug}${matchedNote ? `?note=${matchedNote.number}` : ""}`);
   return (
@@ -32,28 +54,35 @@ export function ArtifactCard({ artifact, priority = false }: { artifact: Artifac
       {/* 사진이 오기 전에 대표 색과 흐린 저해상도 이미지를 바탕으로 깔아 둡니다(값이 유물마다 달라 인라인 스타일로 넣습니다). */}
       <Media style={{ backgroundColor: image?.dominantColor, backgroundImage: image ? `url(${image.lqip})` : undefined }}>
         {/* 카드는 넓어야 340px이라 긴 변 960px 썸네일로 충분합니다(썸네일이 없던 때 올린 이미지는 미리보기). */}
+        {/*
+          ViewTransition은 React 19.3의 화면 전환 컴포넌트입니다. 화면을 옮기는 동안 브라우저의 View Transitions API가
+          바뀌기 전과 후를 사진 찍듯 잡아 이어서 움직입니다. 떠나는 화면과 들어오는 화면에 name이 같은 요소가 하나씩 있으면
+          "같은 물건"으로 보고 자리와 크기를 이어 줍니다(공유 요소). share는 그때 붙일 클래스(움직임 이름)입니다.
+          default="none": 공유가 아닌 경우(이 카드가 그냥 사라지거나 나타날 때)에는 따로 움직이지 않습니다.
+          morph가 꺼져 있거나 카드가 막 나타났으면 share가 "none"이라 이름이 붙지 않고, 이 사진은 화면 전체의 흐려지기에만 따라갑니다.
+        */}
         {image && (
-          // eslint-disable-next-line @next/next/no-img-element -- 타일 서버의 미리보기라 next/image 최적화를 거치지 않는다
-          <img
-            // 이미지가 바뀌면 새 요소로 그려 미리보기로 바꾼 표시(data-fallback)도 처음부터 다시 씁니다.
-            key={`${image.thumbUrl ?? ""}|${image.previewUrl}`}
-            src={image.thumbUrl ?? image.previewUrl}
-            // 썸네일을 받지 못하면(없는 파일, 이미지 저장소 끊김) 미리보기로, 그것도 안 되면 흐린 저해상도 이미지(LQIP)로 바꿔 그립니다.
-            // 서버에서 그린 사진이 화면을 잇기 전에 이미 실패했으면 onError가 불리지 않으므로 처음 붙을 때 한 번 확인합니다.
-            // ref에 함수를 넘기면 요소가 화면에 붙을 때 그 요소를 받아 실행됩니다(ref 콜백).
-            ref={(img) => {
-              if (img) recoverBrokenImage(img, imageSources(image, "thumb"));
-            }}
-            onError={(event) => showNextImage(event.currentTarget, imageSources(image, "thumb"))}
-            alt={artifact.imageAlt}
-            // 상세 화면의 딥줌 뷰어(data-zoom-enter-key)로 커지는 화면 전환의 출발점
-            data-zoom-exit-key={artifact.slug}
-            loading={priority ? "eager" : "lazy"}
-            decoding="async"
-            // 크기를 미리 알려 주면 사진이 오기 전에도 자리가 잡혀, 받은 뒤 화면이 밀리지 않습니다(CLS 방지).
-            width={image.width}
-            height={image.height}
-          />
+          <ViewTransition name={artifactMorphName(artifact.slug)} share={morph && settled ? ARTIFACT_MORPH_CLASS : "none"} default="none">
+            {/* eslint-disable-next-line @next/next/no-img-element -- 타일 서버의 미리보기라 next/image 최적화를 거치지 않는다 */}
+            <img
+              // 이미지가 바뀌면 새 요소로 그려 미리보기로 바꾼 표시(data-fallback)도 처음부터 다시 씁니다.
+              key={`${image.thumbUrl ?? ""}|${image.previewUrl}`}
+              src={image.thumbUrl ?? image.previewUrl}
+              // 썸네일을 받지 못하면(없는 파일, 이미지 저장소 끊김) 미리보기로, 그것도 안 되면 흐린 저해상도 이미지(LQIP)로 바꿔 그립니다.
+              // 서버에서 그린 사진이 화면을 잇기 전에 이미 실패했으면 onError가 불리지 않으므로 처음 붙을 때 한 번 확인합니다.
+              // ref에 함수를 넘기면 요소가 화면에 붙을 때 그 요소를 받아 실행됩니다(ref 콜백).
+              ref={(img) => {
+                if (img) recoverBrokenImage(img, imageSources(image, "thumb"));
+              }}
+              onError={(event) => showNextImage(event.currentTarget, imageSources(image, "thumb"))}
+              alt={artifact.imageAlt}
+              loading={priority ? "eager" : "lazy"}
+              decoding="async"
+              // 크기를 미리 알려 주면 사진이 오기 전에도 자리가 잡혀, 받은 뒤 화면이 밀리지 않습니다(CLS 방지).
+              width={image.width}
+              height={image.height}
+            />
+          </ViewTransition>
         )}
         <Gallery>
           <MonoLabel>{galleryOf(artifact.gallery).labelEn}</MonoLabel>

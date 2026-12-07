@@ -20,3 +20,6 @@ packages/domain/src/seed
 docs/images
 # 생성 파일(scripts/fonts.mts)
 **/fonts.css
+
+# Impeccable 플러그인의 로컬 캐시(저장소에 넣지 않음)
+.impeccable/

@@ -4,10 +4,11 @@
 
 import { type Annotation, type DeepZoomImage, imageSources } from "@rizer/domain";
 import type OpenSeadragon from "openseadragon";
-import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStore, ViewTransition } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import styled from "styled-components";
 
+import { ARTIFACT_MORPH_CLASS, artifactMorphName } from "@/entities/artifact";
 import { selected, selectTour, TourControls } from "@/features/annotation-tour";
 import { selectReducedMotion } from "@/features/motion-preference";
 import { media, theme } from "@/shared/config";
@@ -22,6 +23,7 @@ type Props = {
   image: DeepZoomImage;
   imageAlt: string;
   annotations: Annotation[];
+  /** 유물 카드 사진에서 이 뷰어로 커지는 화면 전환(공유 요소)에 쓸 slug. 없으면 전환에 참여하지 않습니다. */
   transitionKey?: string;
 };
 
@@ -282,79 +284,88 @@ export function DeepZoomViewer({ title, image, imageAlt, annotations, transition
   };
 
   return (
-    // data-zoom-enter-key: 유물 카드 사진에서 이 뷰어로 커지는 화면 전환의 도착점
-    <Wrap ref={wrapRef} aria-label={t.label(title)} $markers={markersVisible} data-zoom-enter-key={transitionKey}>
-      {/* 뷰어 안에 초점을 받는 캔버스와 주석 버튼이 있어 role="img"를 쓰지 않고, 사진 설명은 글로 둡니다. */}
-      <p className="sr-only">
-        {t.photo}: {imageAlt}
-      </p>
-      {/* OpenSeadragon이 그릴 자리. 사진이 열리기 전에는 대표 색과 흐린 저해상도 이미지를 바탕으로 보입니다. */}
-      <Stage
-        ref={hostRef}
-        aria-describedby={helpId}
-        style={{ backgroundColor: dominantColor, backgroundImage: ready ? undefined : `url(${image.lqip})` }}
-      />
-      {/* 키보드 조작 안내(화면 낭독기용). 위의 Stage가 aria-describedby로 이 글을 가리킵니다. */}
-      <p id={helpId} className="sr-only">
-        {t.hint}
-      </p>
-      {/* 대체 이미지로 바꾼 것을 화면 낭독기에도 알립니다. 상태 영역은 처음부터 두어야 바뀐 내용이 읽힙니다. */}
-      <p role="status" className="sr-only">
-        {degraded ? t.degraded : ""}
-      </p>
-      <Toolbar ref={toolbarRef}>
-        <TourControls />
-        <Zoom role="group" aria-label={t.zoomGroup}>
-          <IconButton type="button" aria-label={t.zoomIn} onClick={() => zoomBy(1.6)} disabled={!ready}>
-            <IconPlus />
-          </IconButton>
-          {/* 배율은 확대하는 내내 바뀌므로 화면 낭독기가 매번 읽지 않게 합니다. */}
-          <ZoomLabel aria-live="off">{zoomPercent}%</ZoomLabel>
-          <IconButton type="button" aria-label={t.zoomOut} onClick={() => zoomBy(1 / 1.6)} disabled={!ready}>
-            <IconMinus />
-          </IconButton>
-          <IconButton type="button" aria-label={t.home} onClick={home} disabled={!ready}>
-            <IconHome />
-          </IconButton>
-          {/* 전체 화면을 쓸 수 있는 브라우저에서만 버튼을 보입니다. */}
-          {canFullscreen && (
-            <IconButton type="button" aria-label={t.fullscreen} aria-pressed={fullscreen} onClick={toggleFullscreen} disabled={!ready}>
-              <IconExpand />
+    // 유물 카드 사진에서 이 뷰어로 커지는 화면 전환의 도착점입니다. 카드와 같은 name을 달면 브라우저가 둘을 이어 움직입니다.
+    // share는 사진이 열리기 전(ready가 false인, 화면에 막 들어온 때)에만 켭니다. 켜 둔 채로 두면 이 화면을 떠날 때
+    // 이 뷰어가 다음 화면의 "관련 유물" 카드(같은 유물)와 짝이 되어, 큰 사진이 화면 밖 카드로 날아가는 움직임이 생깁니다.
+    // (짝이 생길지는 떠나는 쪽의 share가 정합니다. 떠날 때 "none"이면 짝을 만들지 않습니다.)
+    <ViewTransition
+      name={transitionKey ? artifactMorphName(transitionKey) : undefined}
+      share={transitionKey && !ready ? ARTIFACT_MORPH_CLASS : "none"}
+      default="none"
+    >
+      <Wrap ref={wrapRef} aria-label={t.label(title)} $markers={markersVisible}>
+        {/* 뷰어 안에 초점을 받는 캔버스와 주석 버튼이 있어 role="img"를 쓰지 않고, 사진 설명은 글로 둡니다. */}
+        <p className="sr-only">
+          {t.photo}: {imageAlt}
+        </p>
+        {/* OpenSeadragon이 그릴 자리. 사진이 열리기 전에는 대표 색과 흐린 저해상도 이미지를 바탕으로 보입니다. */}
+        <Stage
+          ref={hostRef}
+          aria-describedby={helpId}
+          style={{ backgroundColor: dominantColor, backgroundImage: ready ? undefined : `url(${image.lqip})` }}
+        />
+        {/* 키보드 조작 안내(화면 낭독기용). 위의 Stage가 aria-describedby로 이 글을 가리킵니다. */}
+        <p id={helpId} className="sr-only">
+          {t.hint}
+        </p>
+        {/* 대체 이미지로 바꾼 것을 화면 낭독기에도 알립니다. 상태 영역은 처음부터 두어야 바뀐 내용이 읽힙니다. */}
+        <p role="status" className="sr-only">
+          {degraded ? t.degraded : ""}
+        </p>
+        <Toolbar ref={toolbarRef}>
+          <TourControls />
+          <Zoom role="group" aria-label={t.zoomGroup}>
+            <IconButton type="button" aria-label={t.zoomIn} onClick={() => zoomBy(1.6)} disabled={!ready}>
+              <IconPlus />
             </IconButton>
-          )}
-        </Zoom>
-        {/* 눈에 보이는 안내(같은 문구를 위의 status가 이미 읽어 주므로 여기는 낭독에서 뺍니다) */}
-        {degraded && <Degraded aria-hidden>{t.degraded}</Degraded>}
-      </Toolbar>
-      <Bottom ref={bottomRef}>
-        <Pan role="group" aria-label={t.panGroup}>
-          <IconButton type="button" aria-label={t.panLeft} onClick={() => pan(-1, 0)} disabled={!ready}>
-            <IconArrowLeft />
-          </IconButton>
-          <IconButton type="button" aria-label={t.panUp} onClick={() => pan(0, -1)} disabled={!ready}>
-            {/* 위·아래 화살표는 오른쪽 화살표를 돌려 씁니다. */}
-            <IconArrowRight style={{ transform: "rotate(-90deg)" }} />
-          </IconButton>
-          <IconButton type="button" aria-label={t.panDown} onClick={() => pan(0, 1)} disabled={!ready}>
-            <IconArrowRight style={{ transform: "rotate(90deg)" }} />
-          </IconButton>
-          <IconButton type="button" aria-label={t.panRight} onClick={() => pan(1, 0)} disabled={!ready}>
-            <IconArrowRight />
-          </IconButton>
-        </Pan>
-        <Resolution>
-          <MonoLabel>
-            {/* 넓은 화면에는 "4,000 × 5,000 PX", 좁은 화면에는 "4000×5000"으로 짧게 보입니다(CSS가 하나만 보이게 합니다). */}
-            <span className="full">
-              {width.toLocaleString("ko-KR")} × {height.toLocaleString("ko-KR")} PX
-            </span>
-            <span className="short">
-              {width}×{height}
-            </span>
-          </MonoLabel>
-        </Resolution>
-      </Bottom>
-    </Wrap>
+            {/* 배율은 확대하는 내내 바뀌므로 화면 낭독기가 매번 읽지 않게 합니다. */}
+            <ZoomLabel aria-live="off">{zoomPercent}%</ZoomLabel>
+            <IconButton type="button" aria-label={t.zoomOut} onClick={() => zoomBy(1 / 1.6)} disabled={!ready}>
+              <IconMinus />
+            </IconButton>
+            <IconButton type="button" aria-label={t.home} onClick={home} disabled={!ready}>
+              <IconHome />
+            </IconButton>
+            {/* 전체 화면을 쓸 수 있는 브라우저에서만 버튼을 보입니다. */}
+            {canFullscreen && (
+              <IconButton type="button" aria-label={t.fullscreen} aria-pressed={fullscreen} onClick={toggleFullscreen} disabled={!ready}>
+                <IconExpand />
+              </IconButton>
+            )}
+          </Zoom>
+          {/* 눈에 보이는 안내(같은 문구를 위의 status가 이미 읽어 주므로 여기는 낭독에서 뺍니다) */}
+          {degraded && <Degraded aria-hidden>{t.degraded}</Degraded>}
+        </Toolbar>
+        <Bottom ref={bottomRef}>
+          <Pan role="group" aria-label={t.panGroup}>
+            <IconButton type="button" aria-label={t.panLeft} onClick={() => pan(-1, 0)} disabled={!ready}>
+              <IconArrowLeft />
+            </IconButton>
+            <IconButton type="button" aria-label={t.panUp} onClick={() => pan(0, -1)} disabled={!ready}>
+              {/* 위·아래 화살표는 오른쪽 화살표를 돌려 씁니다. */}
+              <IconArrowRight style={{ transform: "rotate(-90deg)" }} />
+            </IconButton>
+            <IconButton type="button" aria-label={t.panDown} onClick={() => pan(0, 1)} disabled={!ready}>
+              <IconArrowRight style={{ transform: "rotate(90deg)" }} />
+            </IconButton>
+            <IconButton type="button" aria-label={t.panRight} onClick={() => pan(1, 0)} disabled={!ready}>
+              <IconArrowRight />
+            </IconButton>
+          </Pan>
+          <Resolution>
+            <MonoLabel>
+              {/* 넓은 화면에는 "4,000 × 5,000 PX", 좁은 화면에는 "4000×5000"으로 짧게 보입니다(CSS가 하나만 보이게 합니다). */}
+              <span className="full">
+                {width.toLocaleString("ko-KR")} × {height.toLocaleString("ko-KR")} PX
+              </span>
+              <span className="short">
+                {width}×{height}
+              </span>
+            </MonoLabel>
+          </Resolution>
+        </Bottom>
+      </Wrap>
+    </ViewTransition>
   );
 }
 

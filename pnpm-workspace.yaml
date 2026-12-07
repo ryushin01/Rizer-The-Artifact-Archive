@@ -14,5 +14,3 @@ overrides:
   "get-uri@>=8 <8.0.2": ^8.0.2
   "esbuild@<0.25.0": ^0.25.0
   "ws@>=8 <8.23.0": ^8.23.0
-patchedDependencies:
-  "@ssgoi/core@7.5.0": patches/@ssgoi__core@7.5.0.patch

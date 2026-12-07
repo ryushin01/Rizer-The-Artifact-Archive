@@ -1,7 +1,7 @@
 # Rizer — The Artifact Archive
 
 [![CI](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ryushin01/Rizer-The-Artifact-Archive/actions/workflows/ci.yml)
-![version](https://img.shields.io/badge/version-1.6.6-e2283c)
+![version](https://img.shields.io/badge/version-1.7.0-e2283c)
 ![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)
 
 엑스칼리버, 성배, 묠니르, 여의봉 같은 세계 곳곳의 전설이나 판타지 속에 등장하는 유물 300점을 고해상도 딥줌으로 확대해 보고, 사진의 부분마다 달린 해설을 읽는 온라인 전시실입니다. 큐레이터는 관리 화면에서 유물·해설·이미지 주석을 편집합니다.
@@ -85,7 +85,7 @@
 | 구분        | 사용 기술                                                                                                                              |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | 공통        | pnpm 워크스페이스 + Turborepo, Next.js 16 (App Router, Cache Components), React 19, TypeScript, zod                                    |
-| 공개 사이트 | styled-components, Redux Toolkit + redux-saga, OpenSeadragon, SSGOI(화면 전환), UnifrakturCook·Song Myung·Nanum Myeongjo·Cormorant Garamond(영어판)·Nanum Gothic Coding |
+| 공개 사이트 | styled-components, Redux Toolkit + redux-saga, OpenSeadragon, React `<ViewTransition>`(화면 전환), UnifrakturCook·Song Myung·Nanum Myeongjo·Cormorant Garamond(영어판)·Nanum Gothic Coding |
 | 관리 화면   | shadcn/ui(Base UI) + Tailwind CSS 4(데스크톱 모양: 메뉴 막대·Dock·유리 질감 위젯), Drizzle ORM + PostgreSQL(개발·테스트는 PGlite), Auth.js, Annotorious                              |
 | 이미지·배포 | sharp(DZI 타일·미리보기·LQIP), Cloudflare Pages(정적 데모 3개 사이트), 서버 모드는 Vercel + Vercel Blob(S3 호환 R2 드라이버도 있음) |
 | 품질        | ESLint(FSD 경계 규칙), Vitest + Testing Library + coverage-v8, redux-saga-test-plan, Storybook 10 스토리 테스트(두 앱, axe), Playwright E2E·시각 회귀·Web Vitals, eslint-plugin-jsx-a11y, size-limit, Lighthouse CI, GitHub Actions |

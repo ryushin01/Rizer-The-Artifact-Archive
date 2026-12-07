@@ -72,7 +72,7 @@
   - 이미지 저장소가 끊긴 상태(`/tiles/…`·`/files/…`를 끊음): 딥줌 타일만 끊기면 미리보기로 열고 주석·투어가 되는지, 미리보기까지 끊기면 LQIP로 그려 첫 화면·목록·상세에 깨진 사진이 없는지, 관리 화면 목록 사진과 주석 편집기의 안내
 
 - **시각 회귀(`e2e/visual.spec.ts`):** 주요 화면(첫 화면·아카이브·유물 상세·영어판·404·관리 화면 로그인·대시보드, 데스크톱·모바일)과 공개 사이트 Storybook의 모든 스토리를 `toHaveScreenshot`으로 기준 이미지(`e2e/__screenshots__`)와 비교합니다.
-  - 움직임은 멈추거나 가립니다: 사이트 움직임 끄기 + `prefers-reduced-motion`(화면 전환 SSGOI·첫 화면 슬라이드·스크롤 연출), `animations: "disabled"`, 딥줌 타일과 주석 표시는 `e2e/visual.css`로 숨김, 브라우저 시계 고정(관리 화면 시계·요일), 언어·시간대 고정.
+  - 움직임은 멈추거나 가립니다: 사이트 움직임 끄기 + `prefers-reduced-motion`(화면 전환·첫 화면 슬라이드·스크롤 연출), `animations: "disabled"`, 딥줌 타일과 주석 표시는 `e2e/visual.css`로 숨김, 브라우저 시계 고정(관리 화면 시계·요일), 언어·시간대 고정.
   - 글꼴 렌더링이 운영체제마다 달라 Linux에서만 비교합니다(macOS에서는 건너뜀). CI는 Playwright 공식 Docker 이미지(`mcr.microsoft.com/playwright:v1.65.1-noble`) 안에서 돌립니다.
   - 화면을 일부러 바꿨으면 기준을 새로 찍습니다: GitHub Actions에서 CI를 브랜치로 손으로 실행하며 `update-visual`을 켜고, 결과물 `visual-baseline`을 받아 `apps/web/e2e/__screenshots__`에 덮어써 커밋합니다. 실패했을 때 올라가는 `visual-diff`에는 기준·실제·차이 이미지가 있습니다.
 - **Web Vitals(`e2e/vitals.spec.ts`):** 첫 화면·아카이브·유물 상세·영어판 첫 화면의 LCP(2.5초 이하)와 CLS(0.1 이하)를 프로덕션 빌드에서 잽니다(Lighthouse CI와 같은 기준). 긴 작업 시간은 기록만 합니다. CPU를 나눠 쓰면 흔들려 워커 하나로 돌립니다(`pnpm --filter @rizer/web e2e:vitals`).
@@ -192,7 +192,7 @@
 
 ## 품질 예산
 
-- **번들 크기:** `pnpm --filter @rizer/web size`가 공개 사이트 전체 JS 480 kB, CSS 96 kB(gzip)를 넘으면 실패합니다. 기준은 `.size-limit.json`에 있습니다. 0.6.0에서 화면 전환(SSGOI, 약 32 kB)을 넣으며 440 kB에서 470 kB로, 1.5.1에서 RTK Query(약 15.5 kB)를 넣으며 480 kB로 올렸습니다. 첫 화면 속도는 Lighthouse CI 기준을 그대로 지킵니다.
+- **번들 크기:** `pnpm --filter @rizer/web size`가 공개 사이트 전체 JS 480 kB, CSS 96 kB(gzip)를 넘으면 실패합니다. 기준은 `.size-limit.json`에 있습니다. 0.6.0에서 화면 전환(SSGOI, 약 32 kB)을 넣으며 440 kB에서 470 kB로, 1.5.1에서 RTK Query(약 15.5 kB)를 넣으며 480 kB로 올렸습니다. 1.7.0에서 SSGOI를 React `<ViewTransition>`으로 바꿔 그만큼 줄었습니다. 첫 화면 속도는 Lighthouse CI 기준을 그대로 지킵니다.
 - **번들 분석:** `pnpm --filter @rizer/web analyze`·`pnpm --filter @rizer/admin analyze`가 어떤 모듈이 어느 경로의 번들에 실리는지 보여 주는 화면을 띄웁니다. Turbopack 빌드라 webpack용 `@next/bundle-analyzer`는 쓰지 않고 Next.js 내장 `next analyze`를 씁니다(결과만 저장하려면 `--output`).
 - **Lighthouse:** `pnpm --filter @rizer/web lhci`가 공개 사이트의 첫 화면·유물 목록·엑스칼리버 상세·영문 첫 화면이 데스크톱 기준 성능 90·접근성 100·권장 사항 95·SEO 90점, LCP 2.5초·TBT 200ms·CLS 0.1 이하인지 3번씩 재서 확인합니다. 기준은 `lighthouserc.json`에 있습니다.
 - **접근성 린트:** `eslint-config-next`는 jsx-a11y 규칙을 몇 개만 켭니다. 플러그인은 이미 등록되어 있어 `eslint.config`에서 recommended 규칙만 더해 모두 켭니다.
