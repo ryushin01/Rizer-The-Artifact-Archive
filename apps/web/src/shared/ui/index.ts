@@ -17,5 +17,6 @@ export {
   IconPlus,
   IconSearch,
 } from "./icons";
+export { Highlight } from "./highlight";
 export { SectionHeader } from "./section-header";
 export { SnapshotNotice } from "./snapshot-notice";

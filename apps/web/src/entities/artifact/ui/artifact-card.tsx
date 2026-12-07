@@ -9,7 +9,7 @@ import styled from "styled-components";
 
 import { useLocale, useLocalePath, useMessages, yearLabel } from "@/shared/i18n";
 import { pad2 } from "@/shared/lib/format";
-import { MonoLabel } from "@/shared/ui";
+import { Highlight, MonoLabel } from "@/shared/ui";
 
 import { ARTIFACT_MORPH_CLASS, artifactMorphName } from "../model/morph";
 
@@ -21,15 +21,18 @@ import { ARTIFACT_MORPH_CLASS, artifactMorphName } from "../model/morph";
  * priority: 화면 맨 위의 카드는 사진을 바로 받고(eager), 나머지는 보일 때 받습니다(lazy).
  * morph: 이 카드를 누르면 카드 사진이 상세 화면의 딥줌 뷰어로 커집니다(아카이브와 관련 유물에서 켭니다).
  *   첫 화면의 컬렉션은 끕니다. 첫 화면에는 같은 유물을 가리키는 히어로 바로가기도 있어, 누른 곳과 다른 데서 커지면 어색합니다.
+ * highlight: 아카이브의 검색어. 이름·원어 이름·한 줄 설명·맞은 주석에서 검색어와 맞은 부분을 강조합니다.
  */
 export function ArtifactCard({
   artifact,
   priority = false,
   morph = false,
+  highlight,
 }: {
   artifact: ArtifactSummary;
   priority?: boolean;
   morph?: boolean;
+  highlight?: string;
 }) {
   const { image, matchedNote } = artifact;
   const locale = useLocale();
@@ -92,17 +95,23 @@ export function ArtifactCard({
         <Title>
           {/* 링크의 이름은 유물 이름입니다. 주석에서 맞았으면 그 줄을 "설명"으로 이어 읽게 합니다. */}
           <Link href={href} aria-describedby={matchedNote ? noteId : undefined}>
-            {artifact.title}
+            <Highlight text={artifact.title} query={highlight} />
           </Link>
         </Title>
-        <Original>{artifact.titleOriginal}</Original>
+        <Original>
+          <Highlight text={artifact.titleOriginal} query={highlight} />
+        </Original>
         {/* 검색어가 맞은 주석 한 줄(검색했을 때만) */}
         {matchedNote && (
           <MatchedNote id={noteId}>
-            <MonoLabel $tone="accent">{t.note(pad2(matchedNote.number), matchedNote.title)}</MonoLabel>
+            <MonoLabel $tone="accent">
+              <Highlight text={t.note(pad2(matchedNote.number), matchedNote.title)} query={highlight} />
+            </MonoLabel>
           </MatchedNote>
         )}
-        <Power>{artifact.power}</Power>
+        <Power>
+          <Highlight text={artifact.power} query={highlight} />
+        </Power>
         <Meta>
           <MonoLabel>{kindName(artifact.kind, locale)}</MonoLabel>
           <MonoLabel>{t.firstRecord(yearLabel(artifact.recordYear, locale))}</MonoLabel>

@@ -115,6 +115,13 @@ const ko = {
     caption: "검, 잔, 반지, 피리. 전설이 남긴 것들을 가까이에서 들여다보세요.",
   },
   count: (n: number) => `${n}점`,
+  /** 아카이브 아래쪽의 최근 본 유물(이 브라우저에만 저장) */
+  recent: {
+    title: "최근 본 유물",
+    note: "이 브라우저에만 저장됩니다.",
+    clear: "기록 지우기",
+    cleared: "최근 본 유물 기록을 지웠습니다.",
+  },
   archive: {
     lead: "세계 곳곳의 전설 속 유물을 이름, 전시실, 종류로 찾아봅니다. 카드를 고르면 딥줌 뷰어가 열립니다.",
     loading: "유물을 불러오는 중…",
@@ -332,6 +339,12 @@ const en: Messages = {
     caption: "Blades, cups, rings, flutes. Take a closer look at what legend left behind.",
   },
   count: (n: number) => String(n),
+  recent: {
+    title: "Recently viewed",
+    note: "Saved only in this browser.",
+    clear: "Clear history",
+    cleared: "Cleared your recently viewed artifacts.",
+  },
   archive: {
     lead: "Search legendary artifacts from around the world by name, gallery and type. Choose a card to open the deep zoom viewer.",
     loading: "Loading artifacts…",
