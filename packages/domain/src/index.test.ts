@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CACHE_TAGS,
+  galleryName,
+  galleryOf,
+  kindLabel,
+  kindName,
+  PUBLIC_API,
   annotationInputSchema,
   artifactInputSchema,
   fromFragment,
@@ -129,6 +135,24 @@ describe("유물", () => {
     for (const seed of SEED_ARTIFACTS) {
       expect(SEED_ANNOTATIONS[seed.slug]?.length ?? 0, seed.slug).toBeGreaterThanOrEqual(2);
     }
+  });
+});
+
+describe("전시실·종류 이름과 공개 API 주소", () => {
+  it("전시실과 종류의 이름을 언어에 맞게 준다", () => {
+    expect(galleryOf("norse").label).toBe("북유럽·게르만 신화");
+    expect(galleryName("norse", "ko")).toBe("북유럽·게르만 신화");
+    expect(galleryName("norse", "en")).toBe("Norse & Germanic");
+    expect(kindLabel("weapon")).toBe("무기");
+    expect(kindName("weapon", "ko")).toBe("무기");
+    expect(kindName("weapon", "en")).toBe("Weapon");
+  });
+
+  it("유물 주소는 주소에 쓸 수 없는 글자를 바꿔 만들고, 캐시 태그는 유물마다 다르다", () => {
+    expect(PUBLIC_API.artifact("excalibur")).toBe("/api/public/artifacts/excalibur");
+    expect(PUBLIC_API.artifact("a/b c")).toBe("/api/public/artifacts/a%2Fb%20c");
+    expect(CACHE_TAGS.artifact("excalibur")).toBe("artifact:excalibur");
+    expect(CACHE_TAGS.artifact("gram")).not.toBe(CACHE_TAGS.artifact("excalibur"));
   });
 });
 
