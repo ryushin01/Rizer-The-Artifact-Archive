@@ -3,7 +3,7 @@
 import type { Locale } from "@rizer/domain";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, ViewTransition } from "react";
 
 import { TourSync } from "@/features/annotation-tour";
 import { getArtifact, getArtifacts } from "@/shared/api/index.server";
@@ -116,7 +116,14 @@ export function ArtifactPage({ locale = "ko", ...props }: LocaleProps) {
   return (
     <main id="main" tabIndex={-1}>
       <Suspense fallback={<p style={{ padding: 40 }}>{MESSAGES[locale].artifact.loading}</p>}>
-        <Content {...props} locale={locale} />
+        {/*
+          화면 전환 중에 내용이 아직 준비되지 않았으면(유물 화면의 자바스크립트를 처음 받는 때 등) 위의 "불러오는 중"이 먼저 보입니다.
+          그때는 카드 사진이 뷰어로 커지는 연출 대신, 내용이 도착하는 순간 흐릿하게 나타나게 합니다(Suspense 드러내기).
+          enter="page"는 화면 전환과 같은 움직임(전역 스타일의 .page)이고, default="none"이라 다른 경우에는 움직이지 않습니다.
+        */}
+        <ViewTransition enter="page" default="none">
+          <Content {...props} locale={locale} />
+        </ViewTransition>
       </Suspense>
     </main>
   );

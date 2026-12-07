@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { ADMIN_URL } from "./env";
 import { expectNoA11yViolations, expectNotFound, skipGate, waitForMarkersToSettle } from "./helpers";
@@ -380,41 +380,49 @@ test.describe("화면 전환", () => {
   test.beforeEach(async ({ page }) => skipGate(page));
 
   /**
-   * 겹쳐 있는 화면(라우트 경계) 수의 최댓값과, 두 화면이 함께 보인 프레임 수를 기록한다.
-   * 전환 중에는 떠나는 화면과 들어오는 화면이 함께 있다.
+   * 화면 전환(React <ViewTransition> → document.startViewTransition)을 기록한다.
+   * 전환이 시작될 때마다 횟수를 세고, 애니메이션이 준비되면(ready) 움직이는 겹침 층의 이름(예: ::view-transition-group(artifact-…))을 모은다.
    */
-  async function trackOverlap(page: Page) {
-    await page.evaluate(() => {
-      const w = window as unknown as { __maxPages: number; __overlapFrames: number };
-      w.__maxPages = 0;
-      w.__overlapFrames = 0;
-      // cacheComponents는 이전 화면을 지우지 않고 숨겨 두므로, 화면에 보이는 것만 센다.
-      const count = () => {
-        const visible = [...document.querySelectorAll("[data-ssgoi-transition]")].filter((el) => el.getClientRects().length > 0);
-        w.__maxPages = Math.max(w.__maxPages, visible.length);
-        if (visible.length > 1) w.__overlapFrames += 1;
-      };
-      // 그려진 프레임만 센다. DOM이 바뀌는 순간(MutationObserver)에는 전환이 없어도 SSGOI가 떠나는 화면을
-      // 잠깐 다시 붙였다 떼는 상태가 잡히는데, 이 상태는 그려지지 않는다. 실제 전환은 수백 ms 동안 겹친다.
-      const tick = () => {
-        count();
-        requestAnimationFrame(tick);
-      };
-      tick();
+  async function recordTransitions(page: Page) {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __vt: { count: number; pseudos: string[]; longest: number } };
+      w.__vt = { count: 0, pseudos: [], longest: 0 };
+      const start = document.startViewTransition?.bind(document);
+      if (!start) return;
+      document.startViewTransition = ((arg: Parameters<typeof start>[0]) => {
+        const transition = start(arg);
+        w.__vt.count += 1;
+        void transition.ready
+          .then(() => {
+            for (const animation of document.getAnimations()) {
+              const effect = animation.effect;
+              if (!(effect instanceof KeyframeEffect) || !effect.pseudoElement?.startsWith("::view-transition")) continue;
+              w.__vt.pseudos.push(effect.pseudoElement);
+              // 가장 긴 애니메이션의 끝 시각(ms). 움직임을 끄면 0이어야 한다.
+              w.__vt.longest = Math.max(w.__vt.longest, Number(effect.getComputedTiming().endTime));
+            }
+          })
+          .catch(() => {});
+        return transition;
+      }) as typeof document.startViewTransition;
     });
   }
-  const maxPages = (page: Page) => page.evaluate(() => (window as unknown as { __maxPages: number }).__maxPages);
-  const overlapFrames = (page: Page) => page.evaluate(() => (window as unknown as { __overlapFrames: number }).__overlapFrames);
+  const transitions = (page: Page) =>
+    page.evaluate(() => (window as unknown as { __vt: { count: number; pseudos: string[]; longest: number } }).__vt);
+  /**
+   * 기록된 겹침 층 가운데, 도착점(new)까지 있는 유물 공유 요소(artifact-…)의 이름들. 실제로 "날아가는" 짝이다.
+   * 떠나는 쪽만 이름을 받은 경우(old만 있음)는 제자리에서 흐려질 뿐이라 세지 않는다.
+   */
+  const morphNames = async (page: Page) => [
+    ...new Set((await transitions(page)).pseudos.flatMap((p) => p.match(/^::view-transition-new\(artifact-([^)]+)\)$/)?.[1] ?? [])),
+  ];
 
   /** 수화(hydration)가 끝나 클라이언트 이동이 될 때까지 기다린다. */
   async function waitForHydration(page: Page) {
     await page.waitForFunction(() => Boolean((window as unknown as { next?: { router?: unknown } }).next?.router));
   }
 
-  /**
-   * 화면이 열린 뒤 몇 프레임 기다린다. SSGOI는 화면이 열린 직후 10프레임 동안의 스크롤을 기록하지 않으므로
-   * (스크롤 복원 중의 움직임을 사용자의 스크롤로 착각하지 않으려는 것), 사람이 스크롤하듯 그 뒤에 움직인다.
-   */
+  /** 화면이 열린 뒤 몇 프레임 기다린다(스크롤 복원이 끝난 뒤 사람이 스크롤하듯 움직이려고). */
   const waitForFrames = (page: Page, frames = 15) =>
     page.evaluate(
       (count) =>
@@ -427,57 +435,84 @@ test.describe("화면 전환", () => {
     );
   const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
   const reduceMotion = (page: Page) => page.addInitScript(() => localStorage.setItem("rizer:motion", "reduce"));
+  /** 검색 결과의 카드 링크(카드 이름) */
+  const resultLinks = (page: Page) => page.getByRole("list", { name: "검색 결과" }).getByRole("link");
+  const slugOf = async (link: Locator) => (await link.getAttribute("href"))!.split("/").pop()!.split("?")[0];
 
   /** 아카이브를 내려 여덟 번째 카드가 보이게 하고, 그 위치와 카드의 slug를 돌려준다. */
   async function scrollArchive(page: Page) {
     await page.goto("/artifacts");
     await waitForHydration(page);
     await waitForFrames(page);
-    const card = page.locator("[data-zoom-exit-key]").nth(7);
-    await card.scrollIntoViewIfNeeded();
+    const link = resultLinks(page).nth(7);
+    await link.scrollIntoViewIfNeeded();
     await waitForFrames(page, 3);
     const position = await scrollY(page);
     expect(position).toBeGreaterThan(0);
-    return { position, slug: (await card.getAttribute("data-zoom-exit-key"))! };
+    return { position, slug: await slugOf(link) };
   }
 
-  async function openFirstArtifact(page: Page) {
+  /*
+   * 카드 사진이 딥줌 뷰어로 커지는 공유 요소 전환은, 새 화면이 같은 순간에 다 그려질 때(미리 받은 정적 화면)만 짝이 생긴다.
+   * E2E의 서버 모드 빌드는 관리 화면 없이 만들어 유물 화면이 부분 정적(◐)이라, 이동하면 "불러오는 중"을 거쳐 내용이 흐릿하게 나타난다.
+   * 그래서 여기서는 어느 쪽이든 성립하는 것(전환이 일어나고, 누른 유물 말고는 짝이 생기지 않음)을 본다.
+   * 정적 데모(운영)에서의 커지는 움직임은 docs/architecture.md의 "화면 전환 점검"으로 확인한다.
+   */
+  test("유물 카드를 누르면 화면 전환이 일어나고, 누른 유물 말고는 공유 요소 짝이 생기지 않는다", async ({ page }) => {
+    await recordTransitions(page);
     await page.goto("/artifacts");
-    const card = page.locator("[data-zoom-exit-key]").first();
-    await expect(card).toBeVisible();
-    const slug = await card.getAttribute("data-zoom-exit-key");
-    await trackOverlap(page);
-    await page.locator(`a[href$="/artifacts/${slug}"]`).first().click();
+    await waitForHydration(page);
+    // 카드가 자리 잡을 때까지(다음 프레임) 기다린다.
+    await waitForFrames(page, 3);
+    const link = resultLinks(page).first();
+    const slug = await slugOf(link);
+    await link.click();
     await expect(page).toHaveURL(new RegExp(`/artifacts/${slug}$`));
-    // 카드 사진과 같은 키를 단 뷰어로 커진다.
-    await expect(page.locator(`[data-zoom-enter-key="${slug}"]`)).toBeVisible();
-    await expect(page.locator("[data-ssgoi-transition]")).toHaveCount(1);
-  }
-
-  test("유물 카드를 누르면 두 화면이 겹쳐 움직이고, 끝나면 하나만 남는다", async ({ page }) => {
-    await openFirstArtifact(page);
-    expect(await maxPages(page)).toBe(2);
-    // 실측: 움직이면 두 화면이 약 24프레임 겹친다.
-    expect(await overlapFrames(page)).toBeGreaterThan(10);
-    await page.goBack();
-    await expect(page).toHaveURL(/\/artifacts$/);
-    await expect(page.locator("[data-ssgoi-transition]")).toHaveCount(1);
+    await expect(page.getByRole("region", { name: /딥줌 뷰어/ })).toBeVisible();
+    await expect.poll(async () => (await transitions(page)).count).toBeGreaterThan(0);
+    expect((await morphNames(page)).filter((name) => name !== slug)).toEqual([]);
   });
 
-  test("사이트의 움직임 설정을 끄면 움직이지 않고 바로 바뀐다(겹침은 몇 프레임 안)", async ({ page }) => {
+  test("관련 유물로 가면 떠나는 뷰어는 짝을 만들지 않는다", async ({ page }) => {
+    await recordTransitions(page);
+    await page.goto("/artifacts/excalibur");
+    await waitForHydration(page);
+    // 사진이 열려야 떠나는 뷰어의 공유가 꺼진다(막 들어온 동안만 켬).
+    await expect(page.locator(".rz-marker").first()).toBeAttached({ timeout: 20_000 });
+    const related = page
+      .getByRole("region", { name: /다른 유물/ })
+      .getByRole("link")
+      .first();
+    const slug = await slugOf(related);
+    await related.click();
+    await expect(page).toHaveURL(new RegExp(`/artifacts/${slug}$`));
+    await expect(page.getByRole("region", { name: /딥줌 뷰어/ })).toBeVisible();
+    await expect.poll(async () => (await transitions(page)).count).toBeGreaterThan(0);
+    expect(await morphNames(page)).not.toContain("excalibur");
+  });
+
+  test("사이트의 움직임 설정을 끄면 전환은 일어나도 아무것도 움직이지 않는다", async ({ page }) => {
     await reduceMotion(page);
-    await openFirstArtifact(page);
-    // 스크롤 정책을 지키려고 규칙은 그대로 두고 전환만 즉시 끝나게 하므로, 준비와 정리 동안 두 화면이 몇 프레임 함께 보인다(실측 3~4).
-    expect(await overlapFrames(page)).toBeLessThanOrEqual(6);
+    await recordTransitions(page);
+    await page.goto("/artifacts");
+    await waitForHydration(page);
+    const link = resultLinks(page).first();
+    const slug = await slugOf(link);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`/artifacts/${slug}$`));
+    await expect(page.getByRole("region", { name: /딥줌 뷰어/ })).toBeVisible();
+    await expect.poll(async () => (await transitions(page)).count).toBeGreaterThan(0);
+    // 겹침 층의 애니메이션을 모두 없애므로(길이 0) 움직이는 것이 없다.
+    expect((await transitions(page)).longest).toBe(0);
   });
 
   for (const motion of ["켬", "끔"] as const) {
     test(`아카이브에서 유물 상세로 갔다 뒤로 가면 보던 자리로 돌아온다(움직임 ${motion})`, async ({ page }) => {
       if (motion === "끔") await reduceMotion(page);
       const { position, slug } = await scrollArchive(page);
-      await page.locator(`a[href$="/artifacts/${slug}"]`).first().click();
+      await resultLinks(page).nth(7).click();
       await expect(page).toHaveURL(new RegExp(`/artifacts/${slug}$`));
-      await expect(page.locator("[data-ssgoi-transition]")).toHaveCount(1);
+      await expect(page.getByRole("region", { name: /딥줌 뷰어/ })).toBeVisible();
       await page.goBack();
       await expect(page).toHaveURL(/\/artifacts$/);
       await expect.poll(async () => Math.abs((await scrollY(page)) - position)).toBeLessThanOrEqual(10);
@@ -499,19 +534,17 @@ test.describe("화면 전환", () => {
         (window as unknown as { next: { router: { push: (href: string) => void } } }).next.router.push("/artifacts"),
       );
       await expect(page).toHaveURL(/\/artifacts$/);
-      await expect(page.locator('[data-ssgoi-transition="/artifacts"]')).toBeVisible();
-      await expect(page.locator('[data-ssgoi-transition="/"]')).toBeHidden();
+      await expect(page.getByRole("heading", { level: 1, name: "Archive" })).toBeVisible();
       await page.goBack();
       await expect(page).toHaveURL(/\/$/);
-      await expect(page.locator('[data-ssgoi-transition="/"]')).toBeVisible();
+      await expect(page.getByRole("heading", { name: "처음 글로 남은 순간" })).toBeAttached();
       await expect.poll(async () => Math.abs((await scrollY(page)) - position)).toBeLessThanOrEqual(10);
     });
   }
 
   /**
-   * SSGOI 7.5.0은 문서의 첫 화면을 맨 위로 보내 브라우저가 되살린 위치를 지웠다. patches/@ssgoi__core@7.5.0.patch로 고친다.
-   * 목록은 셸보다 늦게 와서, 브라우저가 위치를 되살리는 때와 SSGOI가 화면을 여는(수화) 때의 순서가 매번 달라진다.
-   * 자바스크립트를 1초 늦게 줘서, 느린 기기처럼 브라우저가 목록까지 받아 되살린 뒤에 SSGOI가 열리게 한다.
+   * 목록은 셸보다 늦게 와서, 브라우저가 위치를 되살리는 때와 수화(hydration)의 순서가 매번 달라진다.
+   * 자바스크립트를 1초 늦게 줘서, 느린 기기처럼 브라우저가 목록까지 받아 되살린 뒤에 수화되게 한다(그래도 위치가 남아야 한다).
    */
   test("새로고침해도 보던 자리를 지킨다", async ({ page }) => {
     const { position } = await scrollArchive(page);
@@ -530,7 +563,7 @@ test.describe("화면 전환", () => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
     // 목록과 유물 상세는 페이지의 Suspense가 따로 미룬다("불러오는 중"). 셸에 있던 아카이브 제목과 소개만 본다.
-    // (같은 SSGOI 경계를 쓴 다른 프로젝트에서, 경계가 품은 Suspense 때문에 자바스크립트 없이 내용이 숨은 일이 있었다.)
+    // (다른 프로젝트에서 화면 전환 경계가 품은 Suspense 때문에 자바스크립트 없이 내용이 숨은 일이 있었다.)
     await page.goto("/artifacts?gallery=norse");
     await expect(page.getByRole("heading", { level: 1, name: "Archive" })).toBeVisible();
     await expect(page.getByText("세계 곳곳의 전설 속 유물을")).toBeVisible();

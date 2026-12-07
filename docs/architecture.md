@@ -75,13 +75,13 @@
 ## 언어판 (한국어·영어)
 
 - **주소:** 한국어는 그대로, 영어는 `/en/...`이다. `<html lang>`이 달라야 하므로 라우트 그룹 `src/app/(ko)`와 `src/app/en`이 각자 루트 레이아웃을 갖는다. 언어를 바꾸는 링크는 루트 레이아웃이 달라 전체 페이지로 이동한다(`<a>`).
-- **화면 전환:** SSGOI가 맡는다. 각 언어의 라우트 그룹 `(site)` 레이아웃(`_app/layouts/page-transitions.tsx`)이 `Ssgoi`와 라우트 경계(`RouteBoundary`: `usePathname`을 `key`와 `data-ssgoi-transition`으로 쓰는 요소)를 둔다. 유물 카드 사진(`data-zoom-exit-key`)과 상세 화면의 딥줌 뷰어 틀(`data-zoom-enter-key`)에 같은 slug를 달아, 아카이브와 관련 유물에서 카드가 뷰어로 커진다. SSGOI는 누른 요소가 아니라 같은 키의 첫 요소에서 커지므로, 같은 유물이 두 번 나오는 첫 화면(히어로 바로가기·컬렉션)은 fade로 둔다. 규칙은 `page-transitions.config.ts`에 있고, `/en` 접두어는 middleware로 떼고 비교한다.
-  - SSGOI의 Next.js용 경계(`SsgoiRouteBoundary`, 안에 Suspense를 둠)는 쓰지 않는다. 이 경계로는 Lighthouse CI(데스크톱 시뮬레이션)에서 유물 목록 LCP가 0.37초에서 1.26초로 늦어졌다(실제 브라우저 측정은 같아 원인은 확인하지 못함). `(site)`의 화면들은 바닥글처럼 `usePathname`을 Suspense 밖에서 읽어도 멈추지 않으므로 SSGOI 문서의 수동 경계처럼 직접 둔다.
-  - 없는 주소(`[...missing]`)는 `(site)` 바깥에 둔다. 경계가 페이지보다 먼저 `usePathname`을 읽으면, 페이지가 `notFound()`를 내기 전에 미리 그리기가 멈춘다(`CLIENT_HOOK_DYNAMIC`).
-  - 스크롤 위치도 규칙이 정한다. 쌍 규칙(`from`·`to`)은 새로 가는 화면을 맨 위에서 열고, 뒤로 가면 보던 자리로 돌려놓는다. `on` 규칙은 범위 안끼리 오갈 때 두 화면 모두 처음 위치로 돌아가므로 쓰지 않는다.
-  - SSGOI는 `prefers-reduced-motion`을 스스로 읽지 않는다. 움직임 설정(`selectReducedMotion`)이 꺼짐이면 같은 규칙·middleware에 전환만 한 프레임 안에 끝나는 설정(`reducedConfig`)으로 바꾼다. 규칙을 비우면 들어오는 화면이 늘 맨 위로 가서 뒤로 가도 보던 자리를 잃는다.
-  - `patches/@ssgoi__core@7.5.0.patch`: SSGOI 7.5.0은 문서의 첫 화면을 맨 위로 보내, 새로고침 때 브라우저가 되살린 위치를 지운다. 첫 화면에서는 위치를 옮기지 않고 기록만 하며, 화면이 열린 직후의 스크롤(늦게 오는 목록 뒤의 복원 등)도 바로 기록하게 고쳤다(`dist/internal.js`와 같은 내용을 `internal.cjs`에도). SSGOI를 올릴 때는 업스트림이 고쳤는지 확인해 패치를 지우거나, 새 버전에 맞게 `pnpm patch @ssgoi/core`로 다시 만든다. E2E '새로고침해도 보던 자리를 지킨다'가 이 동작을 검사한다.
-  - SSGOI는 화면이 열린 직후 10프레임 동안의 스크롤을 기록하지 않는다(스크롤 복원 중의 움직임을 사용자의 스크롤로 착각하지 않으려는 것). E2E에서 스크롤 위치를 검사할 때는 그 뒤에 스크롤한다(`waitForFrames`).
+- **화면 전환:** React 19.3의 `<ViewTransition>`과 브라우저 View Transitions API가 맡는다(1.7.0, 그 전에는 SSGOI). 각 언어의 라우트 그룹 `(site)` 레이아웃(`_app/layouts/page-transitions.tsx`)이 `usePathname`을 `key`로 단 `<ViewTransition enter="page" exit="page" default="none">`을 둔다. 주소가 바뀌면 옛 화면이 빠르게 흐려지고 새 화면이 나타난다(움직임은 전역 스타일의 `::view-transition-old(.page)`·`new(.page)`).
+  - 카드 사진 → 딥줌 뷰어: 아카이브·관련 유물의 카드 사진(`ArtifactCard`의 `morph`)과 상세 화면의 뷰어 틀이 같은 이름(`artifactMorphName(slug)`, `entities/artifact/model/morph.ts`)의 `<ViewTransition share="artifact-morph">`이라 브라우저가 자리와 크기를 잇는다. 짝은 떠나는 쪽의 `share`가 정하고 도착하는 쪽은 `share`가 `"none"`이면 이름을 받지 않으므로(React `commitExitViewTransitions`), 카드는 화면에 자리 잡은 다음 프레임부터, 뷰어는 사진이 열리기 전(막 들어온 때)에만 `share`를 켠다. 그러지 않으면 떠나는 뷰어나 카드가 새 화면 아래쪽 관련 유물의 같은 카드와 짝이 되어 화면 밖으로 날아간다. 첫 화면 컬렉션은 같은 유물을 가리키는 히어로 바로가기가 있어 끈다.
+  - 공유 요소 짝은 새 화면이 같은 커밋에 다 그려질 때만 생긴다. 유물 화면의 자바스크립트를 처음 받거나(세션의 첫 유물) 내용이 미리 받아지지 않은 부분 정적 화면(관리 화면 없이 만든 서버 모드 빌드)에서는 `Suspense`의 "불러오는 중"이 먼저 보이고, 내용은 `<ViewTransition enter="page">`(Suspense 드러내기)로 흐릿하게 나타난다.
+  - 뒤로·앞으로 가기는 React가 스크롤·폼 복원을 지키려고 전환을 건너뛰므로 움직이지 않고, 보던 자리는 브라우저가 되살린다(SSGOI 때의 스크롤 패치·`waitForFrames` 규칙은 필요 없어짐).
+  - 움직임을 줄이면(`html[data-motion="reduce"]`) 전역 스타일이 겹침 층(`::view-transition-*`)의 애니메이션을 없앤다. 전환 구조는 그대로라 화면이 다시 그려지지 않는다.
+  - 없는 주소(`[...missing]`)는 `(site)` 바깥에 둔다. 레이아웃이 페이지보다 먼저 `usePathname`을 읽으면, 페이지가 `notFound()`를 내기 전에 미리 그리기가 멈춘다(`CLIENT_HOOK_DYNAMIC`).
+  - 화면 전환 점검(정적 데모): `pnpm --filter @rizer/web build:static` 뒤 `out`을 띄워, 유물 화면을 한 번 연 다음 아카이브 카드를 누르면 `::view-transition-group(artifact-<slug>)`가 생긴다(E2E는 서버 모드라 이 짝을 재현하지 못하고, 짝이 엉뚱하게 생기지 않는지와 움직임 끄기만 본다).
 - **화면 문구:** `shared/i18n/messages.ts`의 사전과 `useMessages()`를 쓴다. 번역 도구를 넣지 않은 것은 Cache Components와 맞추려면 요청 정보를 읽지 않는 편이 단순하기 때문이다. 언어는 라우트가 정적으로 넘긴다.
 - **유물 내용:** 번역 원본은 `packages/domain/src/seed/en`이다. 공개 API는 `locale=en`일 때 **DB 값이 시드 한국어와 같은 필드만** 번역으로 바꾼다. 큐레이터가 고친 내용을 낡은 번역으로 덮지 않기 위해서이고, 제목이나 해설이 번역되지 않으면 `contentLang: "ko"`로 알려 화면에 `lang`을 표시한다.
 - **영어 검색:** DB에 영어가 없으므로 `searchEnglish()`가 시드 번역에서 찾은 slug를 저장소 질의의 `alsoSlugs`·`rankSlugs`로 넘긴다.

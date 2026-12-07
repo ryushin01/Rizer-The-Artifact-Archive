@@ -16,7 +16,7 @@
 - 대비(KWCAG 5.4.3): `text`·`muted`는 `bg` 대비 4.5:1 이상, `accentText`는 작은 글자용, `accent`는 큰 글자·도형용(3:1 이상)입니다
 - 초점 표시는 `focus`(차가운 파랑 `#8ab4ff`, 1.6.3에서 노랑을 뺌)의 3px 외곽선입니다. 밝은 바탕(FAQ)에서는 진한 파랑(`#1a4dd6`)으로 바꿉니다
 - 글꼴: 제목은 UnifrakturCook(영문 블랙레터)·Song Myung(한글), 본문은 Nanum Myeongjo(영어판은 Cormorant Garamond가 앞), 번호·라벨은 Nanum Gothic Coding. 파일은 저장소에 두고 함께 냅니다(`apps/web/src/_app/fonts`)
-- 움직임: 화면 전환(SSGOI의 fade·zoom), 히어로 사진 전환, 스크롤 문장, 커서 점, 안내 투어. 모두 메뉴의 움직임 버튼이나 운영체제의 "동작 줄이기"로 멈춥니다(`html[data-motion="reduce"]`, `selectReducedMotion`)
+- 움직임: 화면 전환(React `<ViewTransition>`: 화면 흐려지기, 카드 사진이 딥줌 뷰어로 커지기), 히어로 사진 전환, 스크롤 문장, 커서 점, 안내 투어. 모두 메뉴의 움직임 버튼이나 운영체제의 "동작 줄이기"로 멈춥니다(`html[data-motion="reduce"]`, `selectReducedMotion`)
 - 공용 부품은 `apps/web/src/shared/ui`(`Container`, `MonoLabel`, `Display`, `Button`, `LinkButton`, `IconButton`, `VisuallyHidden`, `SectionHeader`, `SnapshotNotice` 등)이며 스토리(`*.stories.tsx`)가 있습니다
 - 전역 스타일(`GlobalStyle`)은 초점 표시(`:focus-visible` 3px), `.sr-only`, 동작 줄이기(`html[data-motion="reduce"]`)를 맡습니다
 - 스타일 컴포넌트 파일은 `"use client"`이고 서버 컴포넌트는 데이터를 props로 넘깁니다

@@ -13,7 +13,7 @@
 
 ## 2. 기술 스택과 구조
 
-- pnpm + Turborepo 모노레포. `apps/web`(Next.js 16.4, styled-components, Redux Toolkit + redux-saga, OpenSeadragon, SSGOI), `apps/admin`(Next.js 16.4, shadcn/ui, Drizzle ORM, PGlite·Neon, NextAuth, Annotorious), `packages/{config,domain,storage,tiles,ui}`
+- pnpm + Turborepo 모노레포. `apps/web`(Next.js 16.4, styled-components, Redux Toolkit + redux-saga, OpenSeadragon, React `<ViewTransition>`), `apps/admin`(Next.js 16.4, shadcn/ui, Drizzle ORM, PGlite·Neon, NextAuth, Annotorious), `packages/{config,domain,storage,tiles,ui}`
 - Next.js 16.4는 학습 데이터와 다릅니다. 코드를 쓰기 전에 `apps/<앱>/node_modules/next/dist/docs/`의 해당 문서를 읽습니다(Cache Components, `revalidateTag(tag, profile)`, 오류 화면의 `retry` 등).
 - FSD: 층 순서 `_app` → `_pages` → `widgets` → `features` → `entities` → `shared`(Next.js라 계층 이름이 `_app`, `_pages`). `src/app`의 라우트 파일은 다시 내보내기만 합니다. 한 페이지에서만 쓰는 코드는 그 페이지 슬라이스에 두고, 두 곳 이상에서 쓰면 `features`·`widgets`로 올립니다. 관리 화면의 서버 코드는 FSD 밖 `src/server`, `src/db`에 둡니다.
 - 경계는 `pnpm lint`가 강제합니다: ESLint(`packages/config/eslint-fsd.mjs`)는 계층 간 import, Steiger(각 앱의 `steiger.config.mjs`)는 공개 API·세그먼트 이름·한 곳에서만 쓰는 슬라이스를 봅니다.
