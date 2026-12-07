@@ -52,6 +52,14 @@ describe("공개 목록 API", () => {
     expect(body.items).toHaveLength(5);
   });
 
+  it("시대 조건(era)으로 처음 기록된 해가 그 시대 안인 유물만 준다", async () => {
+    await openTestDb();
+    const body = await (await listHandler(request("/api/public/artifacts?era=medieval"))).json();
+    const expected = SEED_ARTIFACTS.filter((a) => a.recordYear >= 1001 && a.recordYear <= 1500).length;
+    expect(body.total).toBe(expected);
+    expect(body.items.every((a: { recordYear: number }) => a.recordYear >= 1001 && a.recordYear <= 1500)).toBe(true);
+  });
+
   it("비공개로 바꾼 유물은 목록에서 빠진다", async () => {
     await openTestDb();
     const repo = createArtifactRepository(await getDb());

@@ -6,7 +6,7 @@
 
 | 경로                                     | 메서드      | 인증                                   | 내용                                                                                                   |
 | ---------------------------------------- | ----------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `/api/public/artifacts`                  | GET·OPTIONS | 없음(IP마다 분당 120번, 429 + `Retry-After`) | 공개된 유물 목록(해설·출처를 뺀 요약). `limit`·`offset`으로 나눠 받음. 응답은 `cache-control: no-store` |
+| `/api/public/artifacts`                  | GET·OPTIONS | 없음(IP마다 분당 120번, 429 + `Retry-After`) | 공개된 유물 목록(해설·출처를 뺀 요약). 조건은 `q`(이름·해설·주석), `gallery`, `kind`, `era`(처음 기록된 시대: `ancient` 기원전, `classical` 1~1000년, `medieval` 1001~1500년, `modern` 1501년 이후, 1.9.0), `sort`, `locale`이고 잘못된 값은 그 조건만 버림. `limit`·`offset`으로 나눠 받음. 응답은 `cache-control: no-store` |
 | `/api/public/artifacts/[slug]`           | GET·OPTIONS | 없음(같은 제한)                        | 유물 하나(해설·주석). `locale`로 언어. `?preview=1`은 공개 사이트 서버(Bearer 비밀값)만, 비공개 유물도 돌려줌. 없으면 404 |
 | `/api/artifacts/[id]/image`              | POST        | 큐레이터 로그인(`getEditor()`, 없으면 403) | 유물 이미지 업로드. 80 MB까지(413), 형식 검사, 타일로 잘라 스토리지에 저장. 최대 실행 300초             |
 | `/api/artifacts/[id]/preview`            | GET         | 로그인한 사용자                        | 10분짜리 서명을 만들어 전시실 `/api/preview`로 307 이동(없는 유물 404, `REVALIDATE_SECRET`이 없으면 503) |

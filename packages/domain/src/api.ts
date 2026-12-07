@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { annotationSchema } from "./annotation";
 import { artifactSchema, artifactSummarySchema, galleryIdSchema, kindIdSchema, localeSchema } from "./artifact";
+import { ERA_IDS } from "./era";
 
 /**
  * 공개 API 계약. 어드민(apps/admin)이 내보내고 공개 사이트(apps/web)가 읽습니다.
@@ -25,6 +26,8 @@ export const artifactQuerySchema = z.object({
     .optional(),
   gallery: galleryIdSchema.optional(),
   kind: kindIdSchema.optional(),
+  /** 처음 기록된 시대(연표와 같은 구간, ./era의 ERA_RANGES) */
+  era: z.enum(ERA_IDS).optional(),
   sort: z.enum(["featured", "oldest", "newest", "title"]).default("featured"),
   /** 한 번에 받을 개수. 없으면 전부. */
   limit: z.coerce.number().int().min(1).max(100).optional(),

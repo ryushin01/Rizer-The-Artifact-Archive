@@ -2,7 +2,7 @@
 
 "use client";
 
-import { GALLERIES, galleryName, KINDS, kindName, parseArtifactQuery, SEARCH_MAX_LENGTH, type ArtifactQuery } from "@rizer/domain";
+import { ERA_IDS, GALLERIES, galleryName, KINDS, kindName, parseArtifactQuery, SEARCH_MAX_LENGTH, type ArtifactQuery } from "@rizer/domain";
 import { useId } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import styled from "styled-components";
@@ -30,6 +30,8 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
   const dispatch = useDispatch();
   const locale = useLocale();
   const t = useMessages().archive;
+  // 시대 이름은 첫 화면 연표의 시대 버튼과 같은 문구를 씁니다(예: "1001~1500년").
+  const eraNames = useMessages().timeline;
   const { query, total, status, error } = useSelector(selectArchive);
   // useId는 이 컴포넌트만의 고유한 id를 만들어 줍니다. 서버와 브라우저에서 같은 값이라 label의 htmlFor와 입력칸의 id를 잇는 데 씁니다.
   const id = useId();
@@ -73,6 +75,27 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
               {KINDS.map((k) => (
                 <option key={k.id} value={k.id}>
                   {kindName(k.id, locale)}
+                </option>
+              ))}
+            </select>
+            <IconChevronDown />
+          </SelectBox>
+        </SelectField>
+        <SelectField>
+          <label htmlFor={`${id}-era`}>
+            <MonoLabel>{t.era}</MonoLabel>
+          </label>
+          <SelectBox>
+            <select
+              id={`${id}-era`}
+              value={query.era ?? ""}
+              // 종류와 같은 방법으로 검증합니다. 연표의 "이 시대 유물 보기" 링크(?era=…)로 들어와도 같은 값이 골라져 있습니다.
+              onChange={(e) => dispatch(queryChanged({ era: parseArtifactQuery({ era: e.target.value }).era }))}
+            >
+              <option value="">{t.allEras}</option>
+              {ERA_IDS.map((era) => (
+                <option key={era} value={era}>
+                  {eraNames[era]}
                 </option>
               ))}
             </select>
@@ -144,17 +167,30 @@ const Wrap = styled.form`
   display: grid;
   gap: 20px;
 `;
+/**
+ * 검색 칸과 선택 칸 셋(종류·시대·정렬). 좁은 화면은 한 줄에 하나씩, 중간 폭은 검색 칸을 한 줄 전체에 두고 아래에 선택 칸 셋을,
+ * 넓은 화면은 한 줄에 모두 놓습니다. `1 / -1`은 "첫 칸부터 마지막 칸까지"라는 grid 문법입니다.
+ */
 const Row = styled.div`
   display: grid;
   gap: 16px;
+  align-items: end;
   ${media.md} {
-    grid-template-columns: 1fr 180px 180px;
-    align-items: end;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  ${media.lg} {
+    grid-template-columns: 1fr 180px 180px 180px;
   }
 `;
 const Search = styled.div`
   display: grid;
   gap: 8px;
+  ${media.md} {
+    grid-column: 1 / -1;
+  }
+  ${media.lg} {
+    grid-column: auto;
+  }
 `;
 const SearchBox = styled.div`
   display: flex;

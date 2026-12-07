@@ -166,6 +166,11 @@ describe("검색 조건 읽기", () => {
     expect(parseArtifactQuery({ gallery: "atlantis" })).toEqual({ sort: "featured" });
   });
 
+  it("시대 조건은 정해진 시대만 받는다", () => {
+    expect(parseArtifactQuery({ era: "medieval" }).era).toBe("medieval");
+    expect(parseArtifactQuery({ era: "jurassic" }).era).toBeUndefined();
+  });
+
   it("긴 검색어는 버리지 않고 앞의 60자만 쓴다", () => {
     const query = parseArtifactQuery({ q: `  ${"검".repeat(80)}  `, gallery: "greek" });
     expect(query.q).toHaveLength(SEARCH_MAX_LENGTH);
