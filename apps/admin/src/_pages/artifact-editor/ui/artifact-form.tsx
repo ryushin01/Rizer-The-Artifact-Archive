@@ -4,8 +4,9 @@
 
 import { type Artifact, GALLERIES, KINDS } from "@rizer/domain";
 import { Loader2, Save } from "lucide-react";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useEffectEvent, useId, useRef, useState } from "react";
 
+import { Alert, AlertDescription } from "@rizer/ui/components/alert";
 import { Button } from "@rizer/ui/components/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@rizer/ui/components/card";
 import { Checkbox } from "@rizer/ui/components/checkbox";
@@ -16,6 +17,8 @@ import { Textarea } from "@rizer/ui/components/textarea";
 
 import { FormErrorAlert } from "@/shared/ui/form-error-alert";
 import { fieldA11y } from "@/shared/lib/field-a11y";
+import { formDataToObject } from "@/shared/lib/form";
+import { type FormDraft, useFormDraft } from "@/shared/lib/use-form-draft";
 import { usePageForm } from "@/shared/lib/use-page-form";
 import { useUnsavedChangesWarning } from "@/shared/lib/use-unsaved-changes";
 
@@ -23,6 +26,9 @@ import { saveArtifactAction } from "../api/actions";
 
 // 폼에서 고치는 부분(이미지·주석 수·수정 시각은 폼에 없습니다)
 type Editable = Omit<Artifact, "image" | "annotationCount" | "updatedAt">;
+
+/** 임시 저장 시각을 "12월 8일 오후 3:04"처럼 보여 줍니다. */
+const SAVED_AT = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
 
 // 셀렉트의 선택지
 const GALLERY_ITEMS = GALLERIES.map((g) => ({ value: g.id, label: g.label }));
@@ -59,7 +65,11 @@ export function ArtifactForm({
   disabledReason?: string;
 }) {
   const reasonId = useId();
-  const form = usePageForm(saveArtifactAction, toDefaults(artifact));
+  // 게스트(읽기 전용)는 고칠 수 없으니 임시 저장도 하지 않습니다. 새 유물은 "new" 한 칸을 씁니다.
+  const draft = useFormDraft(readOnly ? null : `artifact:${artifact?.id ?? "new"}`);
+  // 복원한 임시 저장본의 값. 있으면 칸의 처음 값으로 씁니다.
+  const [restored, setRestored] = useState<FormDraft["values"] | null>(null);
+  const form = usePageForm(saveArtifactAction, restored ?? toDefaults(artifact));
   useUnsavedChangesWarning(form.dirty && !readOnly);
   // 낙관적 잠금 기준: 폼이 그린 내용의 버전. 고친 것이 없으면 화면을 다시 읽을 때(공개 전환·이미지 교체 뒤) 새 버전을 따르고
   // 폼도 새 내용으로 다시 그립니다. 고치기 시작했거나 저장에 실패해 보낸 값을 다시 그리고 있으면 붙잡아 둡니다.
@@ -73,7 +83,31 @@ export function ArtifactForm({
   const locked = readOnly || form.pending;
   const formRef = useRef<HTMLFormElement>(null);
 
+  /** 지금 폼의 값(제출할 때와 같은 모양) */
+  const currentValues = () => (formRef.current ? formDataToObject(new FormData(formRef.current)) : null);
+  /** 고칠 때마다: 저장하지 않은 변경으로 기록하고, 잠시 뒤 임시 저장합니다. */
+  const onChange = () => {
+    form.onChange();
+    // Base UI Select는 값을 바꾼 뒤에 숨은 입력칸을 고치므로, 바로 읽지 않고 잠시 뒤(save 안의 지연)에 읽습니다.
+    draft.save(currentValues, base);
+  };
+  /** 찾은 임시 저장본을 칸에 채웁니다. 버전은 지금 화면의 것을 그대로 써(아래 안내 참고) 저장할 수 있게 합니다. */
+  const restoreDraft = () => {
+    const found = draft.restore();
+    if (!found) return;
+    setRestored(found.values);
+    // 복원한 내용은 아직 저장하지 않은 변경이라, 떠나기 전에 묻게 합니다.
+    form.onChange();
+  };
+
   const { formKey, errorCount } = form;
+  // 저장을 보낸 뒤: 실패했으면 다시 그린 값(보낸 값)을 곧바로 임시 저장하고, 성공했으면 제출할 때 지운 그대로 둡니다.
+  const onSubmitted = useEffectEvent(() => {
+    if (form.failed) draft.save(currentValues, base, 0);
+  });
+  useEffect(() => {
+    if (formKey > 0) onSubmitted();
+  }, [formKey]);
   // 서버 검증에 실패하면 폼이 다시 마운트됩니다. 그 뒤 첫 오류 칸으로 초점을 옮겨 레이블과 오류 문구를 읽힙니다.
   useEffect(() => {
     if (errorCount) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
@@ -137,7 +171,7 @@ export function ArtifactForm({
       <Field data-invalid={form.invalid(name)}>
         <FieldLabel htmlFor={id(name)}>{label}</FieldLabel>
         {/* Base UI Select는 값을 바꿔도 폼에 change 이벤트를 내보내지 않으므로, 고쳤다는 기록을 직접 남깁니다. */}
-        <Select name={name} items={items} defaultValue={form.text(name)} readOnly={locked} onValueChange={form.onChange}>
+        <Select name={name} items={items} defaultValue={form.text(name)} readOnly={locked} onValueChange={onChange}>
           <SelectTrigger id={id(name)} className="w-full" {...control}>
             <SelectValue />
           </SelectTrigger>
@@ -157,16 +191,42 @@ export function ArtifactForm({
   // 폼 맨 위의 안내: 서버의 안내가 있으면 그것, 없으면 틀린 칸의 수
   const summary = form.formError ?? (form.errorCount > 0 ? `입력값 ${form.errorCount}곳을 확인해 주세요.` : undefined);
 
+  // 찾은 임시 저장본이 이 화면의 버전보다 오래되었으면(그사이 다른 곳에서 저장) 덮어쓸 수 있다고 알립니다.
+  const staleDraft = draft.found && draft.found.version !== undefined && version !== undefined && draft.found.version !== version;
+
   return (
     <div className="flex flex-col gap-6">
+      {draft.found && (
+        <Alert>
+          <AlertDescription className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <span>
+              저장하지 않고 떠난 임시 저장본이 있습니다({SAVED_AT.format(draft.found.savedAt)}). 복원하거나 버리기 전에는 새로 고친 내용을
+              임시 저장하지 않습니다.
+              {staleDraft && " 그 뒤에 이 유물이 저장되었으므로, 복원해 저장하면 그 내용을 덮어쓸 수 있습니다."}
+            </span>
+            <span className="flex gap-2">
+              <Button type="button" size="sm" onClick={restoreDraft}>
+                임시 저장본 복원
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={draft.discard}>
+                임시 저장본 버리기
+              </Button>
+            </span>
+          </AlertDescription>
+        </Alert>
+      )}
       <FormErrorAlert message={summary} />
       <form
         ref={formRef}
-        // key가 바뀌면 폼을 새로 만들어 칸의 처음 값(defaultValue)을 다시 넣습니다(제출할 때마다, 그리고 새 버전을 따를 때).
-        key={`${form.formKey}:${base ?? "new"}`}
+        // key가 바뀌면 폼을 새로 만들어 칸의 처음 값(defaultValue)을 다시 넣습니다(제출할 때마다, 새 버전을 따를 때, 임시 저장본을 복원할 때).
+        key={`${form.formKey}:${base ?? "new"}:${restored ? "draft" : ""}`}
         action={form.formAction}
-        onSubmit={form.onSubmit}
-        onChange={form.onChange}
+        onSubmit={(e) => {
+          form.onSubmit(e);
+          // 보내는 값은 서버가 받으므로 임시 저장본을 지웁니다. 실패하면 위의 effect가 다시 저장합니다.
+          if (!e.defaultPrevented) draft.clear();
+        }}
+        onChange={onChange}
         noValidate
         className="flex flex-col gap-6"
       >

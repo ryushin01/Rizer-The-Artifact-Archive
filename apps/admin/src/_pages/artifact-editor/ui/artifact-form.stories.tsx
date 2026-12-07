@@ -65,3 +65,22 @@ export const Offline: StoryObj<typeof meta> = {
     await expect(save).toHaveAccessibleDescription(/데이터베이스에 연결할 수 없어/);
   },
 };
+
+/** 저장하지 않고 떠난 임시 저장본이 있으면 복원·버리기를 묻는다. 그사이 유물이 저장되었으면(버전이 다름) 덮어쓸 수 있다고 알린다. */
+export const Draft: StoryObj<typeof meta> = {
+  args: { artifact: makeArtifactFixture(1), version: 4 },
+  beforeEach: () => {
+    const key = `rizer-admin:draft:artifact:${makeArtifactFixture(1).id}`;
+    localStorage.setItem(
+      key,
+      JSON.stringify({ owner: "story", savedAt: Date.UTC(2026, 11, 8, 6, 4), version: 3, values: { title: "임시의 검" } }),
+    );
+    // 다른 스토리로 넘어가면 지운다.
+    return () => localStorage.removeItem(key);
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: "임시 저장본 복원" }));
+    await expect(canvas.getByLabelText("이름")).toHaveValue("임시의 검");
+  },
+};
