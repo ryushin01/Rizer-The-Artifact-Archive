@@ -1,3 +1,5 @@
+// 유물 화면 오른쪽의 해설 패널입니다.
+
 "use client";
 
 import { galleryName, galleryOf, kindName, storyParagraphs, type Annotation, type Artifact, type ArtifactSummary } from "@rizer/domain";
@@ -9,11 +11,13 @@ import styled from "styled-components";
 import { ArtifactCard } from "@/entities/artifact";
 import { CopyNoteLink, selected, selectTour } from "@/features/annotation-tour";
 import { useLocale, useLocalePath, useMessages, yearLabel } from "@/shared/i18n";
+import { media } from "@/shared/config";
+import { pad2 } from "@/shared/lib/format";
 import { IconArrowLeft, MonoLabel, RedDot } from "@/shared/ui";
 
 /**
- * 유물 해설 패널: 이름·권능·기록, 해설, 주석 목록, 사진 속 실제 소장품(출처는 README), 같은 전시실의 유물.
- * 주석을 고르면 뷰어가 그 부분으로 확대하고, 고른 주석의 설명을 화면 낭독기에 알린다.
+ * 유물 해설 패널: 이름·권능·기록, 주석 목록, 해설, 사진 속 실제 소장품(출처는 README), 같은 전시실의 유물.
+ * 주석을 고르면 뷰어가 그 부분으로 확대하고, 고른 주석의 설명을 화면 낭독기에 알립니다.
  */
 export function ArtifactDossier({
   artifact,
@@ -24,10 +28,11 @@ export function ArtifactDossier({
   artifact: Artifact;
   annotations: Annotation[];
   related: ArtifactSummary[];
-  /** 맨 위에 둘 안내(초안 미리보기) */
+  /** 맨 위에 둘 안내(초안 미리보기, 사본 안내) */
   banner?: ReactNode;
 }) {
   const dispatch = useDispatch();
+  // 지금 고른 주석(뷰어·투어와 같은 스토어 값을 봅니다)
   const { activeId } = useSelector(selectTour);
   const active = annotations.find((a) => a.id === activeId);
   const gallery = galleryOf(artifact.gallery);
@@ -36,6 +41,7 @@ export function ArtifactDossier({
   const { artifact: t } = useMessages();
   const path = useLocalePath();
   const galleryLabel = galleryName(artifact.gallery, locale);
+  // 영어판인데 이 유물의 내용이 아직 한국어인지. 그러면 해당 글에 lang="ko"를 답니다.
   const untranslated = locale === "en" && artifact.contentLang === "ko";
 
   return (
@@ -50,6 +56,7 @@ export function ArtifactDossier({
           {gallery.labelEn} · {kindName(artifact.kind, locale)}
         </MonoLabel>
         <Title lang={untranslated ? "ko" : undefined}>{artifact.title}</Title>
+        {/* 원어 이름은 여러 언어가 섞여 있어 언어를 "모름"(빈 lang)으로 둡니다. */}
         <Original lang="">{artifact.titleOriginal}</Original>
       </header>
       {untranslated && <p>{t.untranslated}</p>}
@@ -59,9 +66,11 @@ export function ArtifactDossier({
         <p lang={untranslated ? "ko" : undefined}>{artifact.power}</p>
       </Power>
 
+      {/* dl·dt·dd: "이름 - 값" 쌍을 나타내는 목록 태그입니다. */}
       <Meta>
         <div>
           <dt>{t.owner}</dt>
+          {/* 값이 비어 있으면 줄표를 보입니다. */}
           <dd>{artifact.owner || "—"}</dd>
         </div>
         <div>
@@ -83,6 +92,7 @@ export function ArtifactDossier({
         </div>
       </Meta>
 
+      {/* 주석이 있을 때만 주석 목록을 그립니다. */}
       {annotations.length > 0 && (
         <Section aria-labelledby="notes-title">
           <h2 id="notes-title">
@@ -93,12 +103,14 @@ export function ArtifactDossier({
               <li key={a.id}>
                 <NoteButton
                   type="button"
+                  // 고른 주석의 버튼은 눌린 상태로 알립니다. 다시 누르면 풉니다.
                   aria-pressed={a.id === activeId}
                   onClick={() => dispatch(selected(a.id === activeId ? null : a.id))}
                 >
-                  <span className="n">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="n">{pad2(i + 1)}</span>
                   <span className="t">{a.title}</span>
                 </NoteButton>
+                {/* 고른 주석의 설명과 "링크 복사"를 버튼 아래에 펼칩니다. */}
                 {a.id === activeId && (
                   <NoteBody>
                     <p>{a.body}</p>
@@ -108,6 +120,7 @@ export function ArtifactDossier({
               </li>
             ))}
           </Notes>
+          {/* 고른 주석의 제목과 설명을 화면 낭독기에 알리는 영역(눈에는 보이지 않습니다). 처음부터 두어야 바뀐 내용이 읽힙니다. */}
           <p className="sr-only" role="status">
             {active ? `${active.title}. ${active.body}` : ""}
           </p>
@@ -117,6 +130,7 @@ export function ArtifactDossier({
       <Section aria-labelledby="story-title">
         <h2 id="story-title">{t.story}</h2>
         <Story lang={untranslated ? "ko" : undefined}>
+          {/* 해설 본문을 빈 줄 기준으로 문단으로 나눠 그립니다. 문단은 순서가 바뀌지 않아 key로 번호를 써도 됩니다. */}
           {storyParagraphs(artifact.story).map((p, i) => (
             <p key={i}>{p}</p>
           ))}
@@ -125,6 +139,7 @@ export function ArtifactDossier({
 
       <Credit aria-labelledby="credit-title">
         <h2 id="credit-title">{t.credit}</h2>
+        {/* 사진이 여러 소장품을 이어 붙인 합성이면 구성 소장품을 나열하고, 아니면 한 줄로 밝힙니다. */}
         {source.parts.length > 0 ? (
           <>
             <p>{t.composite(source.parts.length)}</p>
@@ -132,7 +147,7 @@ export function ArtifactDossier({
               {source.parts.map((part) => (
                 <li key={part.objectId}>
                   <span>{part.objectTitle}</span>
-                  <span>{[part.objectCulture, part.objectDate].filter(Boolean).join(", ")}</span>
+                  <span>{provenance(part)}</span>
                 </li>
               ))}
             </ul>
@@ -140,11 +155,12 @@ export function ArtifactDossier({
         ) : (
           <p>
             {t.photoBefore}
-            {source.objectTitle}({[source.objectCulture, source.objectDate].filter(Boolean).join(", ")}){t.photoAfter}
+            {source.objectTitle}({provenance(source)}){t.photoAfter}
           </p>
         )}
       </Credit>
 
+      {/* 같은 전시실의 다른 유물 */}
       {related.length > 0 && (
         <Section aria-labelledby="related-title">
           <h2 id="related-title">{t.related(galleryLabel)}</h2>
@@ -161,6 +177,10 @@ export function ArtifactDossier({
   );
 }
 
+/** 실제 소장품의 문화권과 제작 시기를 "문화권, 시기"로 잇습니다. 비어 있는 쪽은 뺍니다(filter(Boolean)은 빈 글자열을 걸러 냅니다). */
+const provenance = ({ objectCulture, objectDate }: { objectCulture: string; objectDate: string }) =>
+  [objectCulture, objectDate].filter(Boolean).join(", ");
+
 const Wrap = styled.div`
   display: grid;
   gap: 40px;
@@ -174,7 +194,7 @@ const Wrap = styled.div`
     font-weight: 700;
     margin-bottom: 16px;
   }
-  @media (min-width: 900px) {
+  ${media.md} {
     padding: 40px 40px 160px 8px;
   }
 `;
@@ -193,7 +213,7 @@ const Back = styled(Link)`
     color: ${({ theme }) => theme.color.text};
   }
 `;
-/* 유물 이름은 명판처럼 붓맛이 있는 송명(굵기 하나)으로 쓴다. */
+// 유물 이름은 명판처럼 붓맛이 있는 송명(굵기 하나)으로 씁니다.
 const Title = styled.h1`
   margin-top: 12px;
   font-family: ${({ theme }) => theme.font.display};

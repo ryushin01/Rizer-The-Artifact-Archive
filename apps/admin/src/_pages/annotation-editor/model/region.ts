@@ -1,14 +1,18 @@
+// 주석 영역의 좌표를 바꾸는 순수 함수들입니다. 저장은 백분율로, 편집기(Annotorious)는 이미지 픽셀로 다룹니다.
+
 import type { Region } from "@rizer/domain";
 
+// 이미지의 원본 크기(px)
 export type ImageSize = { width: number; height: number };
 
 /** Annotorious 사각형(이미지 픽셀 좌표) */
 export type PixelRect = { x: number; y: number; w: number; h: number };
 
+// 소수점 둘째 자리까지 반올림, 그리고 값을 최소·최대 사이로 자르기
 const round = (n: number) => Math.round(n * 100) / 100;
 const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
 
-/** 픽셀 사각형 → 백분율 영역. 이미지 밖으로 나간 부분은 자른다. */
+/** 픽셀 사각형 → 백분율 영역. 이미지 밖으로 나간 부분은 자릅니다. 너비·높이는 0이 되지 않게 최소 0.01을 둡니다. */
 export function pixelsToRegion(rect: PixelRect, size: ImageSize): Region {
   const x0 = clamp(rect.x, 0, size.width);
   const y0 = clamp(rect.y, 0, size.height);
@@ -48,7 +52,7 @@ export function toAnnotoriousShape(id: string, region: Region, size: ImageSize) 
   };
 }
 
-/** 화면에 보이는 영역(이미지 좌표)을 가운데 60%로 줄여 새 주석 영역으로 쓴다. 끌기 없이 주석을 만드는 방법이다. */
+/** 화면에 보이는 영역(이미지 좌표)을 가운데 60%로 줄여 새 주석 영역으로 씁니다. 끌기 없이 주석을 만드는 방법입니다. */
 export function regionFromViewport(view: PixelRect, size: ImageSize): Region {
   const shrink = 0.6;
   return pixelsToRegion(

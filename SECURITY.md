@@ -23,7 +23,7 @@
 ## 공개 API와 입력
 
 - 공개 API(`/api/public/*`)는 IP마다 분당 120번으로 제한하고(429 + `Retry-After`), 공개 사이트의 서버는 비밀값으로 제한을 받지 않습니다. 공개 사이트의 검색 API도 같은 한도로 따로 셉니다(`@rizer/domain/rate-limit`)
-- 이미지 업로드는 형식(`ACCEPTED_TYPES`)과 크기(80 MB)를 검사하고 타일로 자릅니다. 저장 키는 `safeKey`로 스토리지 밖으로 나가는 경로를 막습니다(`@rizer/domain`·`@rizer/storage`)
+- 이미지 업로드는 형식(`ACCEPTED_TYPES`)과 크기(80 MB)를 검사하고 타일로 자릅니다. 저장 키는 `safeKey`로 스토리지 밖으로 나가는 경로를 막고(`@rizer/storage`), 밖에서 받은 이동 주소는 `safeLocalPath`로 같은 사이트 안의 경로만 받습니다(`@rizer/domain`)
 - 캐시 갱신(`POST /api/revalidate`)은 비밀값이 맞을 때만 받습니다
 
 ## 보안 헤더

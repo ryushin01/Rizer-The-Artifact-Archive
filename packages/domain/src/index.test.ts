@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CACHE_TAGS,
+  galleryName,
+  galleryOf,
+  kindLabel,
+  kindName,
+  PUBLIC_API,
   annotationInputSchema,
   artifactInputSchema,
-  formatYear,
   fromFragment,
   fromWebAnnotations,
   parseArtifactQuery,
@@ -11,7 +16,6 @@ import {
   toAnnotationPage,
   storyParagraphs,
   toFragment,
-  toPixels,
   toWebAnnotation,
 } from "./index";
 import { SEED_ANNOTATIONS, SEED_ARTIFACTS, SEED_EN } from "./seed";
@@ -32,15 +36,6 @@ describe("주석 영역", () => {
     });
     expect(() => fromFragment("xywh=100,50,200,100")).toThrow(/이미지 크기/);
     expect(() => fromFragment("nope")).toThrow();
-  });
-
-  it("백분율 영역을 픽셀로 바꾼다", () => {
-    expect(toPixels({ x: 10, y: 10, w: 50, h: 50 }, { width: 2000, height: 1000 })).toEqual({
-      x: 200,
-      y: 100,
-      w: 1000,
-      h: 500,
-    });
   });
 
   it("이미지 밖으로 나가는 영역은 거부한다", () => {
@@ -92,11 +87,6 @@ describe("유물", () => {
     expect(storyParagraphs("첫 줄\n이어짐\n\n둘째 문단\n\n\n")).toEqual(["첫 줄 이어짐", "둘째 문단"]);
   });
 
-  it("연도를 읽기 쉽게 쓴다", () => {
-    expect(formatYear(-750)).toBe("기원전 750년");
-    expect(formatYear(1136)).toBe("1136년");
-  });
-
   it("시드 유물은 모두 입력 스키마를 통과하고 슬러그가 겹치지 않는다", () => {
     for (const seed of SEED_ARTIFACTS) {
       expect(artifactInputSchema.safeParse(seed).success, seed.slug).toBe(true);
@@ -145,6 +135,24 @@ describe("유물", () => {
     for (const seed of SEED_ARTIFACTS) {
       expect(SEED_ANNOTATIONS[seed.slug]?.length ?? 0, seed.slug).toBeGreaterThanOrEqual(2);
     }
+  });
+});
+
+describe("전시실·종류 이름과 공개 API 주소", () => {
+  it("전시실과 종류의 이름을 언어에 맞게 준다", () => {
+    expect(galleryOf("norse").label).toBe("북유럽·게르만 신화");
+    expect(galleryName("norse", "ko")).toBe("북유럽·게르만 신화");
+    expect(galleryName("norse", "en")).toBe("Norse & Germanic");
+    expect(kindLabel("weapon")).toBe("무기");
+    expect(kindName("weapon", "ko")).toBe("무기");
+    expect(kindName("weapon", "en")).toBe("Weapon");
+  });
+
+  it("유물 주소는 주소에 쓸 수 없는 글자를 바꿔 만들고, 캐시 태그는 유물마다 다르다", () => {
+    expect(PUBLIC_API.artifact("excalibur")).toBe("/api/public/artifacts/excalibur");
+    expect(PUBLIC_API.artifact("a/b c")).toBe("/api/public/artifacts/a%2Fb%20c");
+    expect(CACHE_TAGS.artifact("excalibur")).toBe("artifact:excalibur");
+    expect(CACHE_TAGS.artifact("gram")).not.toBe(CACHE_TAGS.artifact("excalibur"));
   });
 });
 

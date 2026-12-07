@@ -65,7 +65,7 @@ Vercel 팀이 다시 열리면(2027-01-05 이후) 서버 모드로 되돌릴 수
 
 ## 시드 타일을 Blob에 두지 않는 이유
 
-Vercel Blob Hobby는 업로드·목록 같은 **고급 작업이 월 2,000회**이고, 넘으면 30일 동안 Blob을 쓸 수 없습니다. 시드 타일은 1만 4천여 개라 한 번 올리는 것만으로 한도를 넘습니다. 그래서 시드 타일은 저장소에 넣어 공개 사이트가 정적 파일로 내보내고, Blob은 새로 올리는 이미지에만 씁니다.
+Vercel Blob Hobby는 업로드·목록 같은 **고급 작업이 월 2,000회**이고, 넘으면 30일 동안 Blob을 쓸 수 없습니다. 시드 타일은 1만 9천여 개라 한 번 올리는 것만으로 한도를 넘습니다. 그래서 시드 타일은 저장소에 넣어 공개 사이트가 정적 파일로 내보내고, Blob은 새로 올리는 이미지에만 씁니다.
 
 - 4000px 이미지 한 장을 올리면 타일이 300개 안팎이라 고급 작업 300회쯤을 씁니다. 한 달에 몇 장 정도로 쓴다.
 - 시드 이미지를 바꾸면 `pnpm seed:images` → `pnpm --filter @rizer/admin export:seed-tiles`로 `apps/web/public/tiles`와 `apps/admin/src/db/seed-images.json`을 다시 만들어 커밋한다.
@@ -130,4 +130,4 @@ vercel api "/v10/projects/<프로젝트>/env?upsert=true" -X POST --input -   # 
 
 ## PR 미리보기 배포
 
-미리보기 배포는 하지 않습니다. PR에서는 CI 검사만 돌고, `main`에 병합한 뒤 위 배포 명령으로 운영에 올립니다. 서버 모드(Vercel)에서는 하루 배포 한도를 아끼려고 `vercel.json`의 `git.deploymentEnabled`로 `main`만 배포했습니다.
+미리보기 배포는 하지 않습니다. PR에서는 CI 검사만 돌고, `main`에 병합되면 `.github/workflows/deploy.yml`이 운영에 올립니다(위 [배포 명령](#배포-명령)). 서버 모드(Vercel)에서는 하루 배포 한도를 아끼려고 `vercel.json`의 `git.deploymentEnabled`로 `main`만 배포했습니다.

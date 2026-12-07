@@ -1,3 +1,5 @@
+// 아카이브 화면의 머리(제목과 소개)입니다.
+
 "use client";
 
 import styled from "styled-components";
@@ -5,6 +7,7 @@ import styled from "styled-components";
 import { useMessages } from "@/shared/i18n";
 import { Display, GlowBackdrop, MonoLabel } from "@/shared/ui";
 
+/** 아카이브 제목. 이 화면의 h1입니다. */
 export function ArchiveHeader() {
   const lead = useMessages().archive.lead;
   return (

@@ -1,3 +1,5 @@
+// 유물 정보 편집 폼입니다.
+
 "use client";
 
 import { type Artifact, GALLERIES, KINDS } from "@rizer/domain";
@@ -19,11 +21,14 @@ import { useUnsavedChangesWarning } from "@/shared/lib/use-unsaved-changes";
 
 import { saveArtifactAction } from "../api/actions";
 
+// 폼에서 고치는 부분(이미지·주석 수·수정 시각은 폼에 없습니다)
 type Editable = Omit<Artifact, "image" | "annotationCount" | "updatedAt">;
 
+// 셀렉트의 선택지
 const GALLERY_ITEMS = GALLERIES.map((g) => ({ value: g.id, label: g.label }));
 const KIND_ITEMS = KINDS.map((k) => ({ value: k.id, label: k.label }));
 
+/** 유물 → 폼 칸의 처음 값(모두 글자). 출처는 칸 이름 앞에 source_를 붙입니다. 새 유물이면 몇 칸만 채워 둡니다. */
 function toDefaults(artifact?: Editable): Record<string, string> {
   if (!artifact) return { gallery: "arthurian", kind: "weapon", recordYear: "", source_institution: "The Metropolitan Museum of Art" };
   const { source, recordYear, featured, ...rest } = artifact;
@@ -36,10 +41,10 @@ function toDefaults(artifact?: Editable): Record<string, string> {
 }
 
 /**
- * 유물 정보 편집. 검증은 서버에서 zod 스키마 하나로 하고(noValidate), 오류는 칸 아래에 보여 준다.
- * 게스트는 읽기 전용으로 본다(readOnly). 저장 버튼은 보이지만 서버가 안내 문구로 거절한다.
- * 오류 문구·설명은 칸에 잇고(fieldA11y), 실패하면 첫 오류 칸으로 초점을 옮긴다(KWCAG 7.3.1).
- * 폼 전체 안내는 다시 마운트되는 폼 바깥의 알림 영역 하나로 알린다(칸마다 알리지 않는다).
+ * 유물 정보 편집. 검증은 서버에서 zod 스키마 하나로 하고(noValidate), 오류는 칸 아래에 보여 줍니다.
+ * 게스트는 읽기 전용으로 봅니다(readOnly). 저장 버튼은 보이지만 서버가 안내 문구로 거절합니다.
+ * 오류 문구·설명은 칸에 잇고(fieldA11y), 실패하면 첫 오류 칸으로 초점을 옮깁니다(KWCAG 7.3.1).
+ * 폼 전체 안내는 다시 마운트되는 폼 바깥의 알림 영역 하나로 알립니다(칸마다 알리지 않습니다).
  */
 export function ArtifactForm({
   artifact,
@@ -50,25 +55,26 @@ export function ArtifactForm({
   artifact?: Editable;
   version?: number;
   readOnly: boolean;
-  /** 저장을 끈 이유(운영 DB가 끊긴 데모 모드). 있으면 저장 단추를 끄고 단추 옆에 이 문구를 보여 준다. */
+  /** 저장을 끈 이유(운영 DB가 끊긴 데모 모드). 있으면 저장 단추를 끄고 단추 옆에 이 문구를 보여 줍니다. */
   disabledReason?: string;
 }) {
   const reasonId = useId();
   const form = usePageForm(saveArtifactAction, toDefaults(artifact));
   useUnsavedChangesWarning(form.dirty && !readOnly);
   // 낙관적 잠금 기준: 폼이 그린 내용의 버전. 고친 것이 없으면 화면을 다시 읽을 때(공개 전환·이미지 교체 뒤) 새 버전을 따르고
-  // 폼도 새 내용으로 다시 그린다. 고치기 시작했거나 저장에 실패해 보낸 값을 다시 그리고 있으면 붙잡아 둔다.
-  // 그 값은 그 버전을 바탕으로 한 것이라, 그사이 다른 곳이 저장했으면 저장이 충돌로 막혀야 한다
-  // (새 버전을 보내면 남이 저장한 칸을 말없이 덮어쓴다).
+  // 폼도 새 내용으로 다시 그립니다. 고치기 시작했거나 저장에 실패해 보낸 값을 다시 그리고 있으면 붙잡아 둡니다.
+  // 그 값은 그 버전을 바탕으로 한 것이라, 그사이 다른 곳이 저장했으면 저장이 충돌로 막혀야 합니다
+  // (새 버전을 보내면 남이 저장한 칸을 말없이 덮어씁니다).
   const [base, setBase] = useState(version);
+  // 렌더 중에 상태를 맞추는 패턴입니다(effect에서 맞추면 한 번 더 그려야 합니다). React가 바로 다시 그립니다.
   if (!form.dirty && !form.failed && version !== base) setBase(version);
   const id = (name: string) => `artifact-${name}`;
-  // 저장하는 동안에는 고칠 수 없게 한다. 저장이 실패하면 보낸 값으로 폼을 다시 그리므로, 그사이 고친 내용이 사라진다.
+  // 저장하는 동안에는 고칠 수 없게 합니다. 저장이 실패하면 보낸 값으로 폼을 다시 그리므로, 그사이 고친 내용이 사라집니다.
   const locked = readOnly || form.pending;
   const formRef = useRef<HTMLFormElement>(null);
 
-  // 서버 검증에 실패하면 폼이 다시 마운트된다. 그 뒤 첫 오류 칸으로 초점을 옮겨 레이블과 오류 문구를 읽힌다.
   const { formKey, errorCount } = form;
+  // 서버 검증에 실패하면 폼이 다시 마운트됩니다. 그 뒤 첫 오류 칸으로 초점을 옮겨 레이블과 오류 문구를 읽힙니다.
   useEffect(() => {
     if (errorCount) formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
   }, [formKey, errorCount]);
@@ -81,13 +87,14 @@ export function ArtifactForm({
       after: (
         <>
           {description && <FieldDescription id={a11y.descriptionId}>{description}</FieldDescription>}
-          {/* 칸마다 알리지 않는다(role 없음). 초점이 옮겨 오면 aria-describedby로 읽힌다. */}
+          {/* 칸마다 알리지 않습니다(role 없음). 초점이 옮겨 오면 aria-describedby로 읽힙니다. */}
           <FieldError id={a11y.errorId} role={undefined} errors={form.errors(name)} />
         </>
       ),
     };
   };
 
+  // 글자 입력 칸 하나를 그리는 함수. 같은 모양의 칸이 많아 컴포넌트 안의 작은 함수로 묶었습니다.
   const text = (
     name: string,
     label: string,
@@ -111,6 +118,7 @@ export function ArtifactForm({
     );
   };
 
+  // 여러 줄 입력 칸
   const area = (name: string, label: string, rows: number, description?: ReactNode) => {
     const { control, after } = parts(name, description);
     return (
@@ -122,12 +130,13 @@ export function ArtifactForm({
     );
   };
 
+  // 셀렉트 칸
   const select = (name: string, label: string, items: { value: string; label: string }[]) => {
     const { control, after } = parts(name);
     return (
       <Field data-invalid={form.invalid(name)}>
         <FieldLabel htmlFor={id(name)}>{label}</FieldLabel>
-        {/* Base UI Select는 값을 바꿔도 폼에 change 이벤트를 내보내지 않으므로, 고쳤다는 기록을 직접 남긴다. */}
+        {/* Base UI Select는 값을 바꿔도 폼에 change 이벤트를 내보내지 않으므로, 고쳤다는 기록을 직접 남깁니다. */}
         <Select name={name} items={items} defaultValue={form.text(name)} readOnly={locked} onValueChange={form.onChange}>
           <SelectTrigger id={id(name)} className="w-full" {...control}>
             <SelectValue />
@@ -145,6 +154,7 @@ export function ArtifactForm({
     );
   };
 
+  // 폼 맨 위의 안내: 서버의 안내가 있으면 그것, 없으면 틀린 칸의 수
   const summary = form.formError ?? (form.errorCount > 0 ? `입력값 ${form.errorCount}곳을 확인해 주세요.` : undefined);
 
   return (
@@ -152,6 +162,7 @@ export function ArtifactForm({
       <FormErrorAlert message={summary} />
       <form
         ref={formRef}
+        // key가 바뀌면 폼을 새로 만들어 칸의 처음 값(defaultValue)을 다시 넣습니다(제출할 때마다, 그리고 새 버전을 따를 때).
         key={`${form.formKey}:${base ?? "new"}`}
         action={form.formAction}
         onSubmit={form.onSubmit}
@@ -243,9 +254,9 @@ export function ArtifactForm({
           </CardContent>
         </Card>
 
-        {/* 공개 상태는 따로 바꾼다(PublishToggle). 저장할 때는 지금 상태를 그대로 보낸다. */}
+        {/* 공개 상태는 따로 바꿉니다(PublishToggle). 저장할 때는 지금 상태를 그대로 보냅니다. */}
         <input type="hidden" name="status" value={artifact?.status ?? "draft"} />
-        {/* 저장 단추는 Dock 바로 위에 떠 있는 유리 막대에 둔다. */}
+        {/* 저장 단추는 Dock 바로 위에 떠 있는 유리 막대에 둡니다. */}
         <div className="glass sticky bottom-24 z-30 ml-auto flex w-fit items-center justify-end gap-2 p-2">
           {disabledReason && (
             <p id={reasonId} className="max-w-xs px-2 text-sm text-black/70">

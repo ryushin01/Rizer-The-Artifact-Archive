@@ -1,3 +1,5 @@
+// Dock 오른쪽 끝의 계정 메뉴입니다.
+
 "use client";
 
 import { Contact, LogOut } from "lucide-react";
@@ -19,16 +21,18 @@ import { ROLE_LABEL, type User } from "@/entities/user";
 
 import { DockLabel, dockTile } from "./dock-tile";
 
-/** Dock 맨 오른쪽의 계정 타일. 누르면 위로 계정 메뉴가 열린다. */
+/** Dock 맨 오른쪽의 계정 타일. 누르면 위로 계정 메뉴가 열립니다. */
 export function UserMenu({ user }: { user: User }) {
   const [pending, startTransition] = useTransition();
+  // 로그아웃하는 동안 버튼을 끕니다(pending).
   const logout = () => startTransition(() => signOut({ callbackUrl: "/login" }));
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        // 이름은 보이는 이름표(이름·역할)에서 오고 "계정 메뉴"를 화면 낭독기에만 더한다. aria-label로 덮으면 보이는 글자와
-        // 이름이 어긋나 음성 입력으로 고르기 어렵다(KWCAG 6.5.3).
+        // 이름은 보이는 이름표(이름·역할)에서 오고 "계정 메뉴"를 화면 낭독기에만 더합니다. aria-label로 덮으면 보이는 글자와
+        // 이름이 어긋나 음성 입력으로 고르기 어렵습니다(KWCAG 6.5.3).
+        // render prop: Base UI(shadcn의 바탕)에서 "이 요소로 그려 달라"고 넘기는 방법입니다. 동작은 Trigger가, 모양은 우리 button이 맡습니다.
         render={<button type="button" disabled={pending} className={dockTile("green")} />}
       >
         <Contact aria-hidden />

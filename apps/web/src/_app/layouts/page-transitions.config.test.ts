@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { motionConfig, reducedConfig, selectConfig, stripLocale } from "./page-transitions.config";
+import { stripLocale } from "@/shared/i18n";
+
+import { motionConfig, reducedConfig, selectConfig } from "./page-transitions.config";
 
 type Rule = { on?: unknown; from?: unknown; to?: unknown; priority?: number };
 const shape = (rules: unknown) => (rules as Rule[]).map(({ on, from, to, priority }) => ({ on, from, to, priority }));

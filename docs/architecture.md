@@ -32,7 +32,7 @@
 | `widgets` | 메뉴·진행선, 입장 화면, 커서, 바닥글 | 메뉴 막대·Dock, 유물 표·검색 |
 | `features` | 아카이브 검색, 안내 투어, 움직임 설정 (슬라이스 + 사가 + UI) | — |
 | `entities` | 유물 카드 | 유물 상태 배지, 사용자 역할 |
-| `shared` | 디자인 토큰, API 클라이언트, 기본 UI | 폼 도우미, 오류 화면 |
+| `shared` | 디자인 토큰, API 클라이언트, 기본 UI, 공용 훅(`lib/hooks`: `useScrollFrame`·`useClientValue`) | 폼 도우미, 오류 화면 |
 
 관리 화면의 서버 코드(DB, 인증, 스토리지, 공개 API)는 FSD 밖 `src/server`, `src/db`에 둡니다.
 
@@ -47,6 +47,14 @@
 공개 API 요청은 RTK Query(`shared/api/archive.ts`의 `archiveApi`, `fetchBaseQuery`)가 보냅니다. 브라우저의 사가는 사가 컨텍스트의 앱 스토어 dispatch로 `requestArtifacts`를 부르고, 서버(`getArtifacts`·`getArtifact`의 `'use cache'`)는 요청마다 작은 스토어(`makeArchiveStore`)를 만들어 `archiveApi.endpoints.*.initiate()`를 보냅니다. 캐시는 RTK Query가 아니라 호출하는 쪽(Next.js 캐시 태그, 슬라이스)이 맡으므로 늘 원본을 읽습니다(`forceRefetch`, `cache: "no-store"`, `keepUnusedDataFor: 0`). 8초 시간 초과(`timeout`)와 오프라인 사본 대체는 그대로입니다.
 
 스토어는 요청마다 만들고(`makeStore`), 서버에서 읽은 데이터는 `ArchiveHydrator`·`TourSync`가 처음 마운트할 때 바로 넣어 서버 렌더링 결과와 맞춘다.
+
+## 서버에서 브라우저로 넘기는 값
+
+서버 컴포넌트가 클라이언트 컴포넌트에 넘긴 props는 HTML에 글자로 실려 브라우저로 갑니다. 그래서 화면이 쓰는 만큼만 줄여 넘깁니다.
+
+- 첫 화면은 유물 전체(300점)를 읽지만, 연표에는 여섯 필드만(`toTimelineItem`), 전시실 목록과 지도에는 서버에서 센 전시실별 요약 10건(`toRealmSummaries`: 유물 수와 앞의 네 점 이름)만 넘깁니다. 1.6.6 전에는 유물 300점의 목록을 전시실 목록과 지도에 각각 넘겼습니다(약 44 kB → 약 1 kB)
+- 컬렉션은 앞의 16점, 아카이브는 24점씩만 읽습니다
+- 딥줌 뷰어(OpenSeadragon), 주석 편집기(Annotorious), Sentry·web-vitals, 사본(정적 데모의 검색)은 그 화면·그 순간에만 따로 받습니다(동적 `import()`)
 
 ## 딥줌과 주석
 
@@ -85,7 +93,7 @@
 - **키보드:** 딥줌 사진은 화살표·+/−·0으로 조작하고, 주석 번호는 Tab으로 지나가는 버튼이다. 관리 화면의 주석은 끌기 없이 '보이는 영역으로 추가'와 숫자 입력으로도 만든다(6.5.1 단일 포인터).
 - **정지:** 스크롤 연출, 히어로 자동 전환, 안내 투어, 커서 효과는 메뉴의 움직임 버튼이나 운영체제 설정으로 멈춘다(6.2.2).
 - **대체 텍스트:** 유물마다 사진 속 실제 물건을 설명하는 `imageAlt`가 있다. 뷰어는 초점을 받는 요소를 품고 있어 `role="img"` 대신 설명 글을 둔다.
-- **대비:** 본문 4.5:1 이상. 붉은 강조색(`accent`)은 큰 글자·도형에만, 작은 글자는 `accentText`. 밝은 FAQ 섹션은 초점 표시를 파랑으로 바꾼다.
+- **대비:** 본문 4.5:1 이상. 붉은 강조색(`accent`)은 큰 글자·도형에만, 작은 글자는 `accentText`. 초점 표시는 차가운 파랑(`focus`, 1.6.3)이고, 밝은 FAQ 섹션에서는 진한 파랑으로 바꾼다.
 - **검증:** 스토리 테스트와 E2E가 axe로 검사한다. axe 통과가 KWCAG 준수를 보장하지는 않으므로 33개 항목을 직접 점검해 [점검 기록](accessibility.md)에 남긴다.
 
 ## 보안

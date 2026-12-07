@@ -1,3 +1,5 @@
+// "이 주석 링크 복사" 버튼입니다.
+
 "use client";
 
 import { useState } from "react";
@@ -6,12 +8,14 @@ import styled from "styled-components";
 import { useMessages } from "@/shared/i18n";
 
 /**
- * 지금 연 주석으로 바로 오는 주소를 복사한다. 주소는 TourSync가 이미 `?note=N`으로 맞춰 둔다.
- * 결과는 화면 낭독기에도 알린다. 클립보드를 쓸 수 없으면 주소를 직접 복사하라고 안내한다.
+ * 지금 연 주석으로 바로 오는 주소를 복사합니다. 주소는 TourSync가 이미 `?note=N`으로 맞춰 둡니다.
+ * 결과는 화면 낭독기에도 알립니다. 클립보드를 쓸 수 없으면 주소를 직접 복사하라고 안내합니다.
  */
 export function CopyNoteLink() {
   const t = useMessages().tour;
+  // 복사 결과 안내 문구. 처음에는 비어 있습니다.
   const [message, setMessage] = useState("");
+  // 클립보드 쓰기는 비동기이고, 권한이 없거나 안전하지 않은 연결(http)에서는 실패할 수 있어 try/catch로 감쌉니다.
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -25,6 +29,7 @@ export function CopyNoteLink() {
       <button type="button" onClick={copy}>
         {t.copy}
       </button>
+      {/* 처음부터 있는 알림 영역입니다. 안의 글자가 바뀌면 화면 낭독기가 읽어 줍니다. */}
       <span role="status">{message}</span>
     </Wrap>
   );

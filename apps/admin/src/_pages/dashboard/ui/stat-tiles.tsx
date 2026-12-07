@@ -1,3 +1,6 @@
+// 대시보드 왼쪽의 숫자 위젯입니다.
+
+// 리포지토리의 stats()가 돌려주는 모양
 type Stats = { total: number; published: number; draft: number; withImage: number; annotations: number };
 
 /** 숫자 하나씩 보여 주는 바탕 화면 위젯(유리 질감 정사각형) */
@@ -18,7 +21,7 @@ export function StatTiles({ stats }: { stats: Stats }) {
               {t.value.toLocaleString("ko-KR")}
               <span className="ml-1 text-sm font-medium text-black/60">{t.unit}</span>
             </p>
-            {/* 설명이 없는 칸도 같은 높이를 비워 두어 숫자 줄이 나란히 선다. */}
+            {/* 설명이 없는 칸도 같은 높이를 비워 두어 숫자 줄이 나란히 섭니다. */}
             <p className="mt-1.5 min-h-4 text-[11px] font-medium text-black/60">{t.note}</p>
           </div>
         </li>

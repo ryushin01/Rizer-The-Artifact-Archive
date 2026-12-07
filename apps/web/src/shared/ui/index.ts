@@ -1,3 +1,5 @@
+// shared/ui(공용 UI 부품)의 공개 API입니다.
+
 export { Button, Container, Display, GlowBackdrop, IconButton, LinkButton, MonoLabel, RedDot, VisuallyHidden } from "./primitives";
 export {
   IconArrowLeft,

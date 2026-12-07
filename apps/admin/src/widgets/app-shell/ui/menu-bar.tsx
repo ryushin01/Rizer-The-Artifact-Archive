@@ -1,3 +1,5 @@
+// 화면 위쪽의 메뉴 막대입니다.
+
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -6,6 +8,7 @@ import { Suspense } from "react";
 import { useNow } from "../lib/use-now";
 import { findNavItem } from "../model/navigation";
 
+// "12월 8일 (월) 오전 2:30" 모양의 시각 포매터
 const CLOCK = new Intl.DateTimeFormat("ko-KR", {
   month: "long",
   day: "numeric",
@@ -14,14 +17,15 @@ const CLOCK = new Intl.DateTimeFormat("ko-KR", {
   minute: "2-digit",
 });
 
+// 지금 화면의 메뉴 이름
 function CurrentSection() {
   const current = findNavItem(usePathname());
   return current ? <span className="hidden sm:inline">{current.title}</span> : null;
 }
 
+// 시각은 브라우저에서만 그립니다. 자리는 미리 잡아 두어 막대가 흔들리지 않게 합니다.
 function Clock() {
   const now = useNow();
-  // 시각은 브라우저에서만 그린다. 자리는 미리 잡아 두어 막대가 흔들리지 않게 한다.
   return (
     <time className="min-w-[124px] text-right tabular-nums" dateTime={now?.toISOString()}>
       {now ? CLOCK.format(now) : ""}

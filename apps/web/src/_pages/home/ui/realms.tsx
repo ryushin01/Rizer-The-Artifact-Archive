@@ -1,6 +1,8 @@
+// 첫 화면의 전시실 목록입니다.
+
 "use client";
 
-import { GALLERIES, galleryName } from "@rizer/domain";
+import { galleryName, galleryOf } from "@rizer/domain";
 import Link from "next/link";
 import styled, { keyframes } from "styled-components";
 
@@ -9,15 +11,17 @@ import { useLocale, useLocalePath, useMessages, type Messages } from "@/shared/i
 import { Container, MonoLabel, SectionHeader } from "@/shared/ui";
 import { pad2 } from "@/shared/lib/format";
 
-import type { RealmItem } from "../model";
+import { REALM_NAMES_SHOWN, type RealmSummary } from "../model";
 
-/** 전시실 목록. 궤도 선화가 천천히 돈다(움직임을 끄면 멈춘다). */
-export function Realms({ artifacts }: { artifacts: RealmItem[] }) {
+/** 전시실 목록. 궤도 선화가 천천히 돕니다(움직임을 끄면 멈춥니다). 전시실별 요약은 서버가 계산해 넘깁니다. */
+export function Realms({ realms }: { realms: RealmSummary[] }) {
   const locale = useLocale();
+  // 문구 가운데 이 섹션 것(t)과 "N점" 표기 함수(count)를 꺼냅니다.
   const { realms: t, count } = useMessages();
   const path = useLocalePath();
   return (
     <Section id="realms" aria-labelledby="realms-title">
+      {/* 꾸밈 그림: 같은 타원을 30도씩 돌려 여섯 번 그려 궤도처럼 보이게 합니다. */}
       <Orbit aria-hidden viewBox="0 0 600 600">
         <g>
           {[0, 30, 60, 90, 120, 150].map((r) => (
@@ -29,36 +33,32 @@ export function Realms({ artifacts }: { artifacts: RealmItem[] }) {
       <Container>
         <SectionHeader index="02" label="Ten Realms" titleId="realms-title" title={t.title} description={t.description} />
         <List>
-          {GALLERIES.map((g, i) => {
-            const items = artifacts.filter((a) => a.gallery === g.id);
-            return (
-              <li key={g.id}>
-                <RealmLink href={path(`/artifacts?gallery=${g.id}`)}>
-                  <MonoLabel $tone="accent">{pad2(i + 1)}</MonoLabel>
-                  <strong>{galleryName(g.id, locale)}</strong>
-                  <MonoLabel>{g.labelEn}</MonoLabel>
-                  <span className="names">{namesOf(items, t)}</span>
-                  <span className="count">{count(items.length)}</span>
-                </RealmLink>
-              </li>
-            );
-          })}
+          {/* 전시실마다 그 전시실만 거른 아카이브로 가는 링크 하나 */}
+          {realms.map((realm, i) => (
+            <li key={realm.id}>
+              <RealmLink href={path(`/artifacts?gallery=${realm.id}`)}>
+                <MonoLabel $tone="accent">{pad2(i + 1)}</MonoLabel>
+                <strong>{galleryName(realm.id, locale)}</strong>
+                <MonoLabel>{galleryOf(realm.id).labelEn}</MonoLabel>
+                <span className="names">{namesOf(realm, t)}</span>
+                <span className="count">{count(realm.count)}</span>
+              </RealmLink>
+            </li>
+          ))}
         </List>
       </Container>
     </Section>
   );
 }
 
-/** 전시실마다 앞의 몇 점만 이름을 보이고 나머지는 개수로 줄인다. */
-function namesOf(items: RealmItem[], t: Messages["realms"], shown = 4) {
-  if (!items.length) return t.soon;
-  const names = items
-    .slice(0, shown)
-    .map((a) => a.title)
-    .join(" · ");
-  return items.length > shown ? t.more(names, items.length - shown) : names;
+/** 전시실마다 앞의 몇 점만 이름을 보이고 나머지는 개수로 줄입니다. 유물이 없으면 "준비 중" 문구 */
+function namesOf({ count, names }: RealmSummary, t: Messages["realms"]) {
+  if (!count) return t.soon;
+  const shown = names.join(" · ");
+  return count > REALM_NAMES_SHOWN ? t.more(shown, count - REALM_NAMES_SHOWN) : shown;
 }
 
+// 한 바퀴 도는 움직임(120초에 한 바퀴)
 const spin = keyframes`
   to { transform: rotate(360deg); }
 `;

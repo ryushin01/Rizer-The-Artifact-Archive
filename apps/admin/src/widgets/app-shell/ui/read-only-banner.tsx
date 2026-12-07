@@ -1,3 +1,5 @@
+// 읽기 전용 안내입니다.
+
 import { DatabaseZap, Eye } from "lucide-react";
 
 import { Alert, AlertDescription, AlertTitle } from "@rizer/ui/components/alert";
@@ -6,7 +8,7 @@ import { OFFLINE_NOTICE } from "@/entities/user";
 
 /**
  * 읽기 전용 안내.
- * - 기본: 게스트 계정에게 둘러보기만 된다고 알린다.
+ * - 기본: 게스트 계정에게 둘러보기만 된다고 알립니다.
  * - offline: 운영 DB에 닿지 못해 저장해 둔 사본(시드)을 읽기 전용 데모 모드로 보여 줄 때. 화면 전환 없이 알리는 안내라 role="status".
  */
 export function ReadOnlyBanner({ offline = false }: { offline?: boolean }) {
