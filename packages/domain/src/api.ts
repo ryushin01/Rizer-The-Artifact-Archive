@@ -1,21 +1,23 @@
+// 두 앱 사이의 약속(공개 API의 주소, 조건, 응답 모양)입니다. 한쪽만 고치면 타입 검사에서 바로 드러납니다.
+
 import { z } from "zod";
 
 import { annotationSchema } from "./annotation";
 import { artifactSchema, artifactSummarySchema, galleryIdSchema, kindIdSchema, localeSchema } from "./artifact";
 
 /**
- * 공개 API 계약. 어드민(apps/admin)이 내보내고 공개 사이트(apps/web)가 읽는다.
- * 경로는 어드민 기준 상대 경로다.
+ * 공개 API 계약. 어드민(apps/admin)이 내보내고 공개 사이트(apps/web)가 읽습니다.
+ * 경로는 어드민 기준 상대 경로입니다. encodeURIComponent는 주소에 쓸 수 없는 글자를 안전한 표기로 바꿉니다.
  */
 export const PUBLIC_API = {
   artifacts: "/api/public/artifacts",
   artifact: (slug: string) => `/api/public/artifacts/${encodeURIComponent(slug)}`,
 } as const;
 
-/** 검색어 최대 길이. 더 길면 앞부분만 쓴다(검색 칸의 maxLength도 같다). */
+/** 검색어 최대 길이. 더 길면 앞부분만 씁니다(검색 칸의 maxLength도 같습니다). */
 export const SEARCH_MAX_LENGTH = 60;
 
-/** 목록 검색 조건. 공개 사이트의 주소 쿼리와 같은 이름을 쓴다. */
+/** 목록 검색 조건. 공개 사이트의 주소 쿼리와 같은 이름을 씁니다. */
 export const artifactQuerySchema = z.object({
   q: z
     .string()
@@ -34,22 +36,25 @@ export const artifactQuerySchema = z.object({
 export type ArtifactQuery = z.infer<typeof artifactQuerySchema>;
 
 /**
- * 주소 쿼리 같은 바깥 값을 검색 조건으로 읽는다. 조건마다 따로 검증해 **잘못된 값만 버린다.**
+ * 주소 쿼리 같은 바깥 값을 검색 조건으로 읽습니다. 조건마다 따로 검증해 **잘못된 값만 버립니다.**
  * 한꺼번에 검증하면 하나만 틀려도(limit=500, 없는 전시실 등) 다른 조건까지 모두 기본값으로 돌아가,
- * 거른 결과 대신 유물 전체가 나온다.
+ * 거른 결과 대신 유물 전체가 나옵니다.
  */
 export function parseArtifactQuery(raw: Record<string, unknown>): ArtifactQuery {
   const shape = artifactQuerySchema.shape;
   const picked: Record<string, unknown> = {};
+  // 스키마의 키마다: 값이 비어 있으면 건너뛰고, 그 키의 스키마로만 검증해 통과한 것만 모읍니다.
   for (const key of Object.keys(shape) as (keyof typeof shape)[]) {
     const value = raw[key];
     if (value === undefined || value === null || value === "") continue;
     const parsed = shape[key].safeParse(value);
     if (parsed.success && parsed.data !== undefined && parsed.data !== "") picked[key] = parsed.data;
   }
+  // 모은 값으로 전체 스키마를 거쳐 기본값(정렬 featured)을 채웁니다.
   return artifactQuerySchema.parse(picked);
 }
 
+// 목록 응답
 export const artifactListResponseSchema = z.object({
   items: z.array(artifactSummarySchema),
   /** 조건에 맞는 전체 개수(limit과 상관없이) */
@@ -57,6 +62,7 @@ export const artifactListResponseSchema = z.object({
 });
 export type ArtifactListResponse = z.infer<typeof artifactListResponseSchema>;
 
+// 상세 응답
 export const artifactDetailResponseSchema = z.object({
   artifact: artifactSchema,
   annotations: z.array(annotationSchema),
@@ -71,7 +77,7 @@ export const revalidateRequestSchema = z.object({
 });
 export type RevalidateRequest = z.infer<typeof revalidateRequestSchema>;
 
-/** 캐시 태그. 공개 사이트가 fetch에 붙이고, 어드민의 알림을 받으면 비운다. */
+/** 캐시 태그. 공개 사이트가 캐시에 붙이고, 어드민의 알림을 받으면 비웁니다. */
 export const CACHE_TAGS = {
   artifacts: "artifacts",
   artifact: (slug: string) => `artifact:${slug}`,
