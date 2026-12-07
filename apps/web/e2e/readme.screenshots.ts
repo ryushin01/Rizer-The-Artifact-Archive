@@ -58,6 +58,8 @@ test.describe("공개 사이트", () => {
     await shoot(page, "web-realms");
     await scrollToHeading(page, "전해진 곳");
     await shoot(page, "web-map");
+    await scrollToHeading(page, "처음 글로 남은 순간");
+    await shoot(page, "web-timeline");
   });
 
   test("유물 화면", async ({ page }) => {
@@ -81,6 +83,18 @@ test.describe("공개 사이트", () => {
     await expect(page.getByRole("search").getByRole("status")).toHaveText(/^유물 \d+점$/);
     await shoot(page, "web-archive");
   });
+
+  test("주석까지 찾는 검색", async ({ page }) => {
+    await skipGate(page);
+    await page.goto("/artifacts");
+    // 이름이 아니라 주석 본문에 "무지개"가 들어 있는 유물까지 찾는다
+    await page.getByRole("search").getByRole("searchbox", { name: "검색" }).fill("무지개");
+    await page.getByRole("searchbox", { name: "검색" }).blur();
+    await expect(page.getByRole("search").getByRole("status")).toHaveText(/^유물 \d+점$/);
+    // 검색 칸과 결과 카드가 한 화면에 들어오게 조금 내린다
+    await page.evaluate(() => window.scrollTo({ top: 340, behavior: "instant" }));
+    await shoot(page, "web-search", 2500);
+  });
 });
 
 test.describe("모바일", () => {
@@ -96,12 +110,14 @@ test.describe("모바일", () => {
 test.describe("어드민", () => {
   test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
 
-  test("로그인·대시보드·편집·주석", async ({ page }) => {
+  test("로그인·대시보드·목록·편집·주석", async ({ page }) => {
     test.setTimeout(120_000);
     await page.goto(`${ADMIN_URL}/login`);
     await shoot(page, "admin-login");
     await loginAsCurator(page);
     await shoot(page, "admin-dashboard");
+    await page.goto(`${ADMIN_URL}/artifacts`);
+    await shoot(page, "admin-artifacts");
     await page.goto(`${ADMIN_URL}/artifacts/art_excalibur`);
     await shoot(page, "admin-edit");
     await page.goto(`${ADMIN_URL}/artifacts/art_shield_of_achilles/annotations`);

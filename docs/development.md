@@ -63,10 +63,10 @@
 - **스토리(Storybook + Vitest 브라우저 모드):** 두 앱 컴포넌트 옆의 `*.stories.tsx`. `play` 함수와 axe 검사가 실패하면 테스트가 실패합니다. 공개 사이트에서 스토어가 필요한 스토리는 `parameters.store`로 처음 상태를 넘깁니다. 관리 화면의 서버 액션은 스토리에서 돌 수 없으므로 `.storybook/preview.tsx`의 `sb.mock()`이 같은 폴더의 `__mocks__`로 바꾸고, 스토리는 `mocked(액션).mockResolvedValue(…)`로 결과를 정합니다.
 - **커버리지(`@vitest/coverage-v8`):** `pnpm test:coverage`(또는 `pnpm check unit`). 각 앱·패키지의 `vitest.config`에 기준(`thresholds`)이 있어 내려가면 실패합니다.
   - 로직 계층 `src/{shared/lib,**/model,**/api}/**`(공용 도구·상태·사가·API·서버 액션): 줄·문·분기·함수 80% 이상
-  - 전체: 1.5.3 때의 값(내림)이 하한입니다. 테스트를 늘려 올라가면 하한도 올립니다. 화면 컴포넌트는 스토리 테스트·E2E가 맡아 단위 커버리지 전체 값은 낮습니다.
+  - 전체: 기준을 정한 때의 값(내림)이 하한입니다(두 앱과 `storage`·`tiles`는 1.5.3, `domain`은 1.6.6에서 함수 100%로 올림). 테스트를 늘려 올라가면 하한도 올립니다. 화면 컴포넌트는 스토리 테스트·E2E가 맡아 단위 커버리지 전체 값은 낮습니다.
   - 스토리·테스트용 고정 데이터(`model/fixtures.ts`)는 셈에서 뺍니다. CI는 표를 작업 요약(`$GITHUB_STEP_SUMMARY`)에 씁니다(`scripts/coverage-summary.mts`).
 - **E2E(Playwright):** `apps/web/e2e`. 관리 화면에서 만들고 공개하면 공개 사이트에 보이는 흐름까지 확인합니다. 데이터를 바꾸는 테스트는 겹치지 않게 고유한 주소(`Date.now()`)나 다른 유물(뒤랑달)을 씁니다.
-- **오프라인 E2E:** `apps/web/e2e/offline.spec.ts`가 세 상태에서 화면마다 내용, 외부 요청 0건, 깨진 사진 0장(`expectNoBrokenImages`), axe 위반 0건을 확인합니다.
+- **오프라인 E2E:** `apps/web/e2e/offline.spec.ts`가 아래 상태에서(운영 DB가 끊긴 관리 화면은 [오프라인·로컬 실행](#오프라인로컬-실행)의 3183) 화면마다 내용, 외부 요청 0건, 깨진 사진 0장(`expectNoBrokenImages`), axe 위반 0건을 확인합니다.
   - 외부 요청을 모두 막은 상태(3181): 전시실 모든 화면(첫 화면·전승 지도, 목록, 이름·주석 검색, 전시실 거르기, 유물 상세 딥줌, 주석 바로가기, 안내 투어, 검색창 입력, 404, 영어판, RSS), Storybook, 관리 화면 게스트(로그인·대시보드·목록·편집·주석 편집기)
   - 관리 화면(공개 API·DB)이 꺼진 상태(3182, `ARCHIVE_API_URL`을 아무도 듣지 않는 주소로 둔 같은 빌드): 같은 전시실 화면 목록을 사본으로 그리는지, 요청 때 그리는 목록에 상태 안내가 뜨는지, 검색 API가 사본으로 답하는지(`x-archive-snapshot: 1`), 사본에도 없는 유물이 제목·안내·아카이브 링크를 보이는지
   - 이미지 저장소가 끊긴 상태(`/tiles/…`·`/files/…`를 끊음): 딥줌 타일만 끊기면 미리보기로 열고 주석·투어가 되는지, 미리보기까지 끊기면 LQIP로 그려 첫 화면·목록·상세에 깨진 사진이 없는지, 관리 화면 목록 사진과 주석 편집기의 안내
@@ -116,8 +116,28 @@
   - 읽기(로그인·목록·상세·주석)만 데모 DB를 씁니다. 공개 API는 지금처럼 운영 DB만 읽어 실패하고, 전시실이 자기 사본으로 대신합니다(데모 데이터를 전시실 캐시에 남기지 않음).
   - E2E: 같은 관리 화면 빌드를 아무도 듣지 않는 로컬 PostgreSQL 주소(`DEAD_DATABASE_URL`)로 3183에 띄워 `offline.spec.ts`가 봅니다.
 - 관리 화면의 주석 편집기는 타일을 받지 못하면 저해상도로 바꿔 열지 않고(영역 좌표가 어긋날 수 있음) 안내(`role="alert"`)를 띄우고 영역 그리기를 막습니다.
-- 관리 화면 자체는 DB가 있어야 열립니다. 로컬·E2E는 PGlite라 끊길 일이 없고, 운영 DB(Neon)가 끊기면 관리 화면은 오류 화면을 보이며 공개 사이트만 사본으로 이어 갑니다.
+- 로컬·E2E의 관리 화면은 PGlite(같은 프로세스 안의 DB)라 끊길 일이 없습니다. 운영 DB(Neon)가 끊기면 위의 읽기 전용 데모 모드로 열리고, 공개 API는 실패해 공개 사이트가 자기 사본으로 이어 갑니다.
 - 딥줌 뷰어에서 확대·이동하다 도구 막대·이동 버튼·미니맵 밑으로 들어간 주석 번호는 숨깁니다(가려진 채 초점을 받거나 누를 자리가 모자라지 않게, KWCAG 2.4.11·2.5.8). 그 주석은 투어 버튼과 해설의 주석 목록으로 고릅니다.
+
+## 코드 주석
+
+실행 소스(두 앱의 `src`, `packages/{domain,storage,tiles}/src`)에는 처음 읽는 사람도 따라올 수 있게 설명 주석을 답니다(1.6.6에서 269개 파일).
+
+- 파일 맨 위: 이 파일이 무엇이고 왜 있는지. 함수·타입 위: 무엇을, 왜(`/** */`로 써서 편집기의 말풍선에 보이게). 줄 위: 그 문법이 무엇이고 왜 이렇게 썼는지
+- 까닭이 있는 코드(겪었던 문제, 숫자의 근거, KWCAG 항목)는 주석에 그 까닭을 남깁니다. 코드를 고치면 주석도 함께 고칩니다
+- JSX의 자식 자리에는 `{/* */}`로 씁니다(`//`로 쓰면 글자가 화면에 그려집니다). `eslint-disable-next-line`과 그 대상 줄 사이에는 주석을 끼우지 않습니다(규칙 끄기가 듣지 않습니다)
+- 번들러가 읽는 주석(`/*turbopackIgnore: true*/`)과 린트 지시 주석은 지우지 않습니다. 빈 `catch` 블록에는 왜 비워 두는지 주석을 둡니다(없으면 ESLint `no-empty`)
+- 주석만 고친 변경은 주석을 뺀 컴파일 결과가 전과 같아야 합니다
+- 생성 파일(글꼴 CSS, 마이그레이션, 사본 JSON), 시드 자료(`packages/domain/src/seed`), `packages/ui`의 shadcn 컴포넌트, 테스트·스토리, 설정·스크립트는 기존 주석을 그대로 둡니다
+
+## React 문법 규칙
+
+- **effect가 값을 "읽기만" 할 때는 `useEffectEvent`:** 리스너 안에서 최신 props·상태를 읽되 그 값이 바뀔 때 effect를 다시 돌릴 필요가 없으면 Effect Event로 뺍니다(딥줌 뷰어의 주석 번호 얹기, 주석 편집기의 단축키, `useScrollFrame`). `eslint-disable react-hooks/exhaustive-deps`로 의존성을 숨기지 않습니다
+- **의존성 배열에는 객체 대신 값:** 서버가 다시 보낸 props 객체는 내용이 같아도 새 객체입니다. `const { dziUrl, width } = image`처럼 꺼낸 값을 넣습니다
+- **요소가 붙을 때 할 일은 ref 콜백의 정리 함수:** 요소 하나에 리스너를 달고 떼는 일은 `useRef` + `useEffect` 대신 ref 콜백이 돌려주는 정리 함수로 씁니다(커서 점). 함수는 컴포넌트 밖에 둡니다
+- **브라우저에서만 아는 값은 `useSyncExternalStore`:** 주소의 쿼리, html에 붙인 표시는 `useClientValue`(전시실 `shared/lib/hooks`)로 읽어 서버 HTML과 어긋나지 않게 합니다
+- **스크롤에 맞춰 고치는 화면은 `useScrollFrame`:** 한 프레임에 한 번만 계산합니다(메뉴 진행선, 스크롤 문장)
+- React Compiler가 켜져 있어(`reactCompiler: true`) `useMemo`·`useCallback`은 거의 쓰지 않습니다. 정렬은 `toSorted`, 타입은 단언(`as`) 대신 `instanceof`·`in`·검증 함수로 좁힙니다
 
 ## 성능 측정
 
@@ -166,6 +186,8 @@
 | 스토리에서 서버 액션 모듈을 불러오다 실패 | `"use server"` 모듈이 서버 전용 코드(`server-only`, DB)를 불러온다 | `sb.mock(import("…/actions.ts"))`와 같은 폴더의 `__mocks__/actions.ts` |
 | 셀렉트만 바꾸면 폼의 `onChange`가 불리지 않음 | Base UI Select는 값을 바꿔도 숨은 input에 change 이벤트를 내보내지 않는다(체크박스는 내보냄) | 폼 전체의 변경을 셀 때는 Select에 `onValueChange`도 단다 |
 | E2E에서 요청 제한을 다 쓰면 다른 테스트의 검색까지 429 | 제한은 IP마다 세고, 테스트는 모두 같은 IP다 | 한도를 다 쓰는 테스트는 `x-forwarded-for`로 다른 IP를 보낸다(로컬 `next start`는 받은 값을 그대로 쓴다) |
+| effect 안에서 읽는 값이 옛 값 | 의존성 배열에서 뺀 값은 effect를 만든 때의 값으로 굳는다 | 읽기만 하는 값은 `useEffectEvent`로 뺀다(위 [React 문법 규칙](#react-문법-규칙)) |
+| 첫 화면 HTML이 유물 수만큼 커짐 | 서버 컴포넌트가 클라이언트 컴포넌트에 넘긴 props는 HTML에 글자로 실린다 | 필요한 만큼만 줄여 넘긴다(`_pages/home/model.ts`의 `toRealmSummaries`·`toTimelineItem`) |
 | 주석 개수가 0으로 나옴 | 서브쿼리 안의 `artifacts.id`가 따옴표 없는 `"id"`로 그려져 `annotations.id`로 읽힘 | 테이블 이름을 직접 씀(`repository.ts`) |
 
 ## 품질 예산

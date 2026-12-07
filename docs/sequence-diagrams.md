@@ -2,6 +2,16 @@
 
 Rizer의 주요 흐름입니다. 구성 설명은 [아키텍처](architecture.md)에 있고, 여기서는 시간 순서로 그립니다.
 
+| # | 흐름 | 주로 보는 코드 |
+|---|---|---|
+| 1 | 공개 사이트 조회와 저장 후 갱신 | `apps/web/src/shared/api/server.ts`, `apps/admin/src/server/revalidate.ts` |
+| 2 | 아카이브 검색(redux-saga) | `apps/web/src/features/filter-archive/model/saga.ts` |
+| 3 | 원본 업로드와 딥줌 타일 생성 | `apps/admin/src/_pages/artifact-editor/api/upload-actions.ts` |
+| 4 | 초안 미리보기와 편집 충돌 막기 | `packages/domain/src/preview.ts`, `apps/admin/src/server/artifacts/repository.ts` |
+| 5 | 오프라인 대체(전시실 사본, 관리 화면 읽기 전용 데모 모드) | `apps/web/src/shared/api/server.ts`, `apps/admin/src/db/server.ts` |
+| 6 | 딥줌 뷰어와 안내 투어 | `apps/web/src/_pages/artifact/ui/deep-zoom-viewer.tsx`, `features/annotation-tour` |
+| 7 | 정적 데모 빌드와 배포 | `apps/*/scripts/build-static.mts`, `.github/workflows/deploy.yml` |
+
 ## 1. 공개 사이트 조회와 저장 후 갱신
 
 관리 화면(`apps/admin`)이 데이터의 주인이고, 공개 사이트(`apps/web`)는 공개 API를 캐시해 읽습니다.
@@ -49,7 +59,7 @@ sequenceDiagram
     화면->>스토어: queryChanged({ q })
     스토어->>사가: takeLatest
     사가->>사가: 300ms 기다림 (그사이 새 입력이 오면 이전 작업 취소)
-    사가->>검색API: fetchArtifacts(조건, limit 24)
+    사가->>검색API: requestArtifacts(조건, limit 24) (RTK Query)
     alt 같은 조건을 캐시에 둔 적이 있음
         검색API-->>사가: 캐시의 결과 (DB까지 가지 않음)
     else 처음이거나 저장으로 태그가 비워짐
@@ -125,3 +135,109 @@ sequenceDiagram
 ```
 
 저장은 화면이 읽은 버전을 함께 보냅니다(낙관적 잠금). 유물 폼은 `content_version`, 주석 편집기는 `annotations_version`을 쓰고, 저장하면 1씩 올립니다. 다른 탭이나 다른 큐레이터가 먼저 저장했으면 `UPDATE … WHERE content_version = 읽은 버전`이 아무 줄도 바꾸지 못해, 덮어쓰지 않고 "먼저 저장했습니다"로 안내합니다. 버전이 없거나 잘못된 요청은 저장하지 않습니다. 주석 편집기는 저장에 성공했을 때만 서버가 돌려준 새 버전을 다음 저장의 기준으로 쓰고, 유물 폼은 고치기 시작한 때의 버전을 붙잡아 둡니다(그 뒤 공개 전환으로 화면을 다시 읽어도 새 버전을 보내지 않음).
+
+## 5. 오프라인 대체: 전시실 사본과 관리 화면의 읽기 전용 데모 모드
+
+바깥(관리 화면, 운영 DB)이 끊겨도 화면이 비지 않게 하는 두 갈래입니다. 전시실은 공개 API를 8초 기다리다 저장해 둔 사본으로 답하고, 관리 화면은 운영 DB를 3초 기다리다 시드를 넣은 메모리 DB로 엽니다.
+
+```mermaid
+sequenceDiagram
+    actor 방문자
+    participant 웹 as 공개 사이트<br/>getArtifacts ('use cache')
+    participant 공개API as admin /api/public/artifacts
+    participant 사본 as archive-snapshot.json<br/>(시드 300점, 한국어·영어)
+    actor 게스트
+    participant 관리 as 관리 화면<br/>getConsoleDb
+    participant Neon as 운영 DB (Neon)
+    participant 데모DB as 메모리 PGlite<br/>(시드 + 게스트 계정)
+
+    방문자->>웹: /artifacts?q=검
+    웹->>공개API: GET (Bearer 비밀값, 8초 제한)
+    alt 8초 안에 답함
+        공개API-->>웹: 목록
+        웹->>웹: cacheLife("days") + 캐시 태그
+    else 꺼짐·DB 끊김·시간 초과
+        웹->>사본: 처음 쓸 때만 읽어 검증
+        사본-->>웹: 같은 규칙으로 거르고 정렬한 목록
+        웹->>웹: offline 표시, cacheLife("seconds")
+        웹-->>방문자: 화면 + "저장해 둔 사본" 안내 (role="status")
+    end
+    Note over 웹: 몇 초 뒤 다음 요청에서 다시 시도해, 관리 화면이 돌아오면 원래 데이터로
+
+    게스트->>관리: /login
+    관리->>Neon: select 1 (3초 제한, 결과를 15초 기억)
+    alt 닿음
+        Neon-->>관리: live → 평소대로 운영 DB
+    else 닿지 못함
+        관리->>데모DB: 한 번만 열어 시드 넣기
+        관리-->>게스트: 읽기 전용 데모 모드 안내, 큐레이터 로그인·저장·삭제 꺼짐
+        Note over 관리: 공개 API는 데모 DB를 읽지 않고 실패 → 전시실이 사본으로 대신
+    end
+```
+
+## 6. 딥줌 뷰어와 안내 투어
+
+유물 화면은 OpenSeadragon(DOM을 직접 다루는 라이브러리)과 Redux 스토어를 `useEffectEvent`로 잇습니다. 뷰어는 이미지가 바뀔 때만 다시 만들고, 고른 주석(`activeId`)이 바뀌면 그 영역으로 확대합니다. 안내 투어의 시간 흐름은 사가가 맡습니다.
+
+```mermaid
+sequenceDiagram
+    actor 방문자
+    participant 화면 as 유물 화면<br/>(TourSync, 해설 패널)
+    participant 스토어 as Redux 스토어<br/>(tour 슬라이스)
+    participant 사가 as tourSaga
+    participant 뷰어 as DeepZoomViewer<br/>(OpenSeadragon)
+    participant 타일 as 타일 저장소<br/>(/tiles, 스토리지)
+
+    화면->>스토어: loaded(주석 id들), 주소에 ?note=N이 있으면 selected
+    뷰어->>뷰어: import("openseadragon") (이 화면에서만 받음)
+    뷰어->>타일: image.dzi와 보이는 타일만
+    alt 타일을 받음
+        타일-->>뷰어: open → 주석 번호 버튼 얹기 (placeMarkers)
+    else 설명 파일이나 타일을 받지 못함
+        뷰어->>뷰어: 미리보기 → LQIP 순으로 한 장짜리 이미지로 다시 열기
+        뷰어-->>방문자: "대체 이미지" 안내 (role="status"), 주석·확대는 그대로
+    end
+    방문자->>화면: 투어 재생
+    화면->>스토어: played (첫 주석을 고름)
+    스토어->>사가: takeLatest → tourLoop
+    loop 주석마다
+        스토어-->>뷰어: activeId 바뀜 → focusAnnotation이 그 영역으로 확대
+        스토어-->>화면: 해설 패널이 주석 설명을 알림, 주소를 ?note=N으로 (replaceState)
+        사가->>사가: race(8초 기다림, 멈춤·직접 선택)
+        alt 8초가 먼저
+            사가->>스토어: next (마지막이면 paused)
+        else 방문자가 멈추거나 다른 주석을 고름
+            사가->>스토어: paused (사용자 선택이 우선)
+        end
+    end
+```
+
+## 7. 정적 데모 빌드와 배포
+
+2026-12-06부터 공개 운영은 서버 없는 정적 사이트입니다. `main`에 병합되면 GitHub Actions가 두 앱을 정적으로 내보내 Cloudflare Pages에 올립니다.
+
+```mermaid
+sequenceDiagram
+    actor 개발자
+    participant GH as GitHub (main)
+    participant 배포 as deploy.yml
+    participant 빌드 as build-static.mts<br/>(NEXT_PUBLIC_DEMO=1)
+    participant Pages as Cloudflare Pages<br/>(web · admin · tiles)
+    actor 방문자
+
+    개발자->>GH: PR 병합 (필수 검사 check 통과)
+    GH->>배포: push
+    배포->>빌드: pnpm --filter @rizer/web deploy:static
+    빌드->>빌드: *.demo.ts(x)를 먼저 고름, route.server.ts는 라우트에서 빠짐
+    빌드->>빌드: 사본으로 모든 화면·사이트맵·피드·공유 이미지를 파일로, out/_headers에 보안 헤더
+    빌드->>Pages: wrangler pages deploy out (rizer-web-ryushin01)
+    배포->>빌드: pnpm --filter @rizer/admin deploy:static
+    빌드->>빌드: 메모리 PGlite의 시드로 게스트 화면을 미리 그림
+    빌드->>Pages: wrangler pages deploy out (rizer-admin-ryushin01)
+    Note over Pages: 타일 사이트(rizer-tiles-ryushin01)는 시드 타일이 바뀔 때만 이 Mac에서 deploy:tiles
+    방문자->>Pages: 전시실 /artifacts?q=검
+    Pages-->>방문자: 미리 그린 HTML (기본 조건)
+    방문자->>방문자: 브라우저가 사본을 그때 받아 검색 (search.demo.ts)
+    방문자->>Pages: 관리 화면 /login → 게스트로 둘러보기
+    Pages-->>방문자: 브라우저 안의 게스트 세션 (localStorage), 저장은 거절 안내
+```

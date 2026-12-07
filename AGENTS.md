@@ -9,7 +9,7 @@
 - 화면 축: 전시실(공개 웹) · 큐레이터 어드민
 - RSS: 전시실 `/feed.xml`(RSS 2.0, 한국어, 유물 소식 30건 + 변경 기록, 최대 50건). `<head>`에 자동 발견 링크(`alternates.types`). 변경 기록은 서버리스에 `CHANGELOG.md`가 없어 `apps/web/src/shared/feed/changelog-entries.json` 사본을 쓰므로, **CHANGELOG.md를 고치는 PR(버전 올림)은 `pnpm --filter @rizer/web changelog`를 돌려 사본도 함께 커밋**합니다(안 하면 단위 테스트가 실패).
 - 운영(Cloudflare Pages 정적 데모): 전시실 https://rizer-web-ryushin01.pages.dev · 관리 화면 https://rizer-admin-ryushin01.pages.dev/login (**게스트로 둘러보기**, 브라우저 안 세션·읽기 전용) · Storybook https://rizer-web-ryushin01.pages.dev/storybook/ · 시드 타일 https://rizer-tiles-ryushin01.pages.dev
-- 먼저 `README.md`, `docs/development.md`(명령·환경 변수·알려진 함정), `docs/architecture.md`(데이터 흐름·FSD·상태 관리·접근성)를 읽습니다. 그 밖에 `docs/deployment.md`, `docs/API.md`, `docs/INTEGRATION.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`가 있습니다.
+- 먼저 `README.md`, `docs/development.md`(명령·환경 변수·알려진 함정), `docs/architecture.md`(데이터 흐름·FSD·상태 관리·접근성)를 읽습니다. 그 밖에 `docs/sequence-diagrams.md`(흐름 7개), `docs/deployment.md`, `docs/API.md`, `docs/INTEGRATION.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/accessibility.md`, `docs/credits.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`가 있습니다.
 
 ## 2. 기술 스택과 구조
 
@@ -51,7 +51,7 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 | 단계 | 내용 |
 |---|---|
 | `static` | `pnpm audit --prod --audit-level high`, 서식(Prettier), 스타일 린트(Stylelint), 타입 검사(`next typegen` + tsc7), 린트(ESLint + Steiger) |
-| `unit` | Vitest 단위 + 커버리지(로직 계층 `shared/lib`·`*/model`·`*/api`·사가 80%, 전체는 1.5.3 값 아래로 못 내려감. 각 `vitest.config`의 `thresholds`) |
+| `unit` | Vitest 단위 + 커버리지(로직 계층 `shared/lib`·`*/model`·`*/api`·사가 80%, 전체는 기준을 정한 때의 값 아래로 못 내려감. 각 `vitest.config`의 `thresholds`) |
 | `storybook` | 두 앱의 모든 스토리 + axe(위반이면 실패) |
 | `seed` · `offline` · `build` | 합성 딥줌 이미지(`seed:images --synthetic --missing`), 바깥 연결을 막은 채 두 앱 빌드(`scripts/offline-build.mts`, 인터넷 없이 빌드되는지), 두 앱 빌드(E2E 값) |
 | `e2e` | Playwright(관리 3180, 공개 3181, 관리 화면 끈 공개 3182, 운영 DB가 끊긴 관리 3183, 메모리 DB). `E2E_SHARD=1/2`로 나눔 |
@@ -72,6 +72,8 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 - **서식:** Prettier(`.prettierrc.json`, `printWidth: 140`, 큰따옴표·세미콜론은 기본값)를 따르고 `pnpm format`이 고칩니다. 마크다운·생성 파일·시드 자료는 `.prettierignore`로 뺍니다. Biome은 쓰지 않습니다. CSS는 Stylelint(`stylelint.config.mjs`)를 따릅니다.
 - 위 FSD·스타일 체계 규칙을 지킵니다. `apps/admin`은 CommonJS 패키지라 tsx 스크립트는 `.mts`로 씁니다.
 - 유물 데이터의 원본은 `packages/domain/src/seed`(카탈로그·주석)입니다. 바꾸면 `docs/credits.md`와 영어 번역(`seed/en`)도 맞춥니다. 사진은 CC0 소장품만 쓰고 출처(`source`)를 밝힙니다.
+- **주석:** 실행 소스(두 앱의 `src`, `packages/{domain,storage,tiles}`)에는 줄별 설명 주석이 있습니다(파일 맨 위 무엇·왜, 함수 위 `/** */`, 줄 위 문법과 까닭). 코드를 고치면 주석도 함께 고치고, 새 파일도 같은 방식으로 씁니다. JSX 자식 자리는 `{/* */}`, `eslint-disable-next-line`과 대상 줄 사이에는 주석을 끼우지 않습니다. 자세히: `docs/development.md`의 `코드 주석`.
+- **React:** effect가 값을 읽기만 하면 `useEffectEvent`(의존성 검사를 끄지 않음), 의존성에는 객체 대신 값, 요소에 리스너를 달 때는 ref 콜백의 정리 함수, 브라우저 값은 `useClientValue`, 스크롤 연출은 `useScrollFrame`(전시실 `shared/lib/hooks`). 서버 컴포넌트가 클라이언트 컴포넌트에 넘기는 값은 쓰는 만큼만 줄입니다(`_pages/home/model.ts`).
 - 데이터를 읽는 서버 컴포넌트는 Suspense 안에 둡니다(CI 빌드 프리렌더 오류). 그 밖의 함정은 `docs/development.md`의 `알려진 함정` 표를 먼저 봅니다.
 - 접근성(WCAG 2.2·KWCAG 2.2, 기본은 공통 규칙): 새 UI는 KWCAG 2.2 항목을 직접 점검하고(`docs/accessibility.md`), 보이는 글자를 접근 이름에 낱말로 넣습니다(6.5.3). 자동 검사는 eslint-plugin-jsx-a11y recommended(`packages/config/eslint-next.mjs`), Storybook·Playwright의 axe, Lighthouse 접근성 100점 하한입니다.
 
