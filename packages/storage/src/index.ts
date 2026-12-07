@@ -38,6 +38,9 @@ export function safeKey(key: string): string {
   return normalized;
 }
 
+/** 공개 주소: 기준 주소 뒤에 키를 붙인다. 기준 주소 끝의 /는 떼고, 키는 경로 조작이 없는지 확인한다. */
+const urlOf = (base: string, key: string) => `${base.replace(/\/$/, "")}/${safeKey(key)}`;
+
 async function mapLimit<T>(items: T[], limit: number, fn: (item: T) => Promise<void>) {
   let next = 0;
   const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
@@ -92,7 +95,7 @@ export class LocalStorage implements Storage {
   }
 
   publicUrl(key: string) {
-    return `${this.baseUrl.replace(/\/$/, "")}/${safeKey(key)}`;
+    return urlOf(this.baseUrl, key);
   }
 
   async presignUpload() {
@@ -161,7 +164,7 @@ export class S3Storage implements Storage {
   }
 
   publicUrl(key: string) {
-    return `${this.config.publicUrl.replace(/\/$/, "")}/${safeKey(key)}`;
+    return urlOf(this.config.publicUrl, key);
   }
 
   async presignUpload(key: string, contentType: string) {
@@ -229,7 +232,7 @@ export class BlobStorage implements Storage {
   }
 
   publicUrl(key: string) {
-    return `${this.config.publicUrl.replace(/\/$/, "")}/${safeKey(key)}`;
+    return urlOf(this.config.publicUrl, key);
   }
 
   async presignUpload(key: string, contentType: string) {

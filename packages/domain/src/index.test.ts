@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   annotationInputSchema,
   artifactInputSchema,
-  formatYear,
   fromFragment,
   fromWebAnnotations,
   parseArtifactQuery,
@@ -11,7 +10,6 @@ import {
   toAnnotationPage,
   storyParagraphs,
   toFragment,
-  toPixels,
   toWebAnnotation,
 } from "./index";
 import { SEED_ANNOTATIONS, SEED_ARTIFACTS, SEED_EN } from "./seed";
@@ -32,15 +30,6 @@ describe("주석 영역", () => {
     });
     expect(() => fromFragment("xywh=100,50,200,100")).toThrow(/이미지 크기/);
     expect(() => fromFragment("nope")).toThrow();
-  });
-
-  it("백분율 영역을 픽셀로 바꾼다", () => {
-    expect(toPixels({ x: 10, y: 10, w: 50, h: 50 }, { width: 2000, height: 1000 })).toEqual({
-      x: 200,
-      y: 100,
-      w: 1000,
-      h: 500,
-    });
   });
 
   it("이미지 밖으로 나가는 영역은 거부한다", () => {
@@ -90,11 +79,6 @@ describe("주석 가져오기·내보내기", () => {
 describe("유물", () => {
   it("문단을 빈 줄로 나누고 줄바꿈은 공백으로 합친다", () => {
     expect(storyParagraphs("첫 줄\n이어짐\n\n둘째 문단\n\n\n")).toEqual(["첫 줄 이어짐", "둘째 문단"]);
-  });
-
-  it("연도를 읽기 쉽게 쓴다", () => {
-    expect(formatYear(-750)).toBe("기원전 750년");
-    expect(formatYear(1136)).toBe("1136년");
   });
 
   it("시드 유물은 모두 입력 스키마를 통과하고 슬러그가 겹치지 않는다", () => {

@@ -177,8 +177,3 @@ export function storyParagraphs(story: string): string[] {
     .map((p) => p.replace(/\s*\n\s*/g, " ").trim())
     .filter(Boolean);
 }
-
-/** 연도를 "기원전 750년경", "1136년"처럼 읽기 쉽게 쓴다. */
-export function formatYear(year: number): string {
-  return year < 0 ? `기원전 ${Math.abs(year)}년` : `${year}년`;
-}

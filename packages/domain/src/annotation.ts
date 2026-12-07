@@ -55,16 +55,6 @@ export function fromFragment(value: string, size?: { width: number; height: numb
   };
 }
 
-/** 백분율 영역을 이미지 픽셀 좌표로 */
-export function toPixels(r: Region, size: { width: number; height: number }) {
-  return {
-    x: (r.x / 100) * size.width,
-    y: (r.y / 100) * size.height,
-    w: (r.w / 100) * size.width,
-    h: (r.h / 100) * size.height,
-  };
-}
-
 /** W3C Web Annotation(JSON-LD) 형식으로 내보낸다. 외부 뷰어·IIIF 도구와 주고받을 때 쓴다. */
 export function toWebAnnotation(a: Annotation, sourceUrl: string) {
   return {
