@@ -1,3 +1,5 @@
+// 첫 화면의 지도("전설이 전해진 곳")입니다.
+
 "use client";
 
 import { galleryName, type GalleryId } from "@rizer/domain";
@@ -11,14 +13,16 @@ import { Container, SectionHeader } from "@/shared/ui";
 
 import type { RealmSummary } from "../model";
 
-/** 지도(public/map/eurasia-dots.svg)의 범위. 등장방형 투영이라 경도·위도를 그대로 비율로 바꾼다. */
+/** 지도(public/map/eurasia-dots.svg)의 범위. 등장방형 투영이라 경도·위도를 그대로 비율로 바꿉니다. */
 const BOUNDS = { west: -25, east: 150, north: 72, south: 5 };
+// 경도 → 왼쪽에서의 위치(%), 위도 → 위에서의 위치(%). 위도는 북쪽이 위라 뒤집어 계산합니다.
 const toX = (lon: number) => ((lon - BOUNDS.west) / (BOUNDS.east - BOUNDS.west)) * 100;
 const toY = (lat: number) => ((BOUNDS.north - lat) / (BOUNDS.north - BOUNDS.south)) * 100;
 
+// 이름표를 점의 어느 쪽에 둘지
 type Side = "left" | "right" | "above" | "below";
 
-/** 전승의 중심지(대략의 위치)와, 이름표가 겹치지 않도록 정한 방향 */
+/** 전승의 중심지(대략의 위치)와, 이름표가 겹치지 않도록 정한 방향. Record<GalleryId, …>라 전시실을 하나라도 빠뜨리면 타입 오류가 납니다. */
 const PLACES: Record<GalleryId, { lat: number; lon: number; side: Side }> = {
   arthurian: { lat: 51.5, lon: -1, side: "right" },
   celtic: { lat: 53.3, lon: -8, side: "left" },
@@ -33,8 +37,8 @@ const PLACES: Record<GalleryId, { lat: number; lon: number; side: Side }> = {
 };
 
 /**
- * 전설이 전해진 곳. 지도 위의 이름표가 곧 전시실로 가는 링크이고, 작은 화면에서는 지도 아래 목록이 된다.
- * 링크는 전시실 순서의 목록 하나뿐이라 키보드와 화면 낭독기로도 그대로 읽힌다. 지도 그림 자체는 장식이다.
+ * 전설이 전해진 곳. 지도 위의 이름표가 곧 전시실로 가는 링크이고, 작은 화면에서는 지도 아래 목록이 됩니다.
+ * 링크는 전시실 순서의 목록 하나뿐이라 키보드와 화면 낭독기로도 그대로 읽힙니다. 지도 그림 자체는 장식입니다.
  */
 export function LegendMap({ realms }: { realms: RealmSummary[] }) {
   const locale = useLocale();
@@ -45,8 +49,10 @@ export function LegendMap({ realms }: { realms: RealmSummary[] }) {
       <Container>
         <SectionHeader index="03" label="Where They Were Told" titleId="map-title" title={t.title} description={t.description} />
         <MapArea>
+          {/* 장식 그림이라 alt를 비웁니다. 화면 아래쪽이라 보일 때쯤 받습니다(lazy). */}
           {/* eslint-disable-next-line @next/next/no-img-element -- 크기가 정해진 장식용 정적 SVG */}
           <img src="/map/eurasia-dots.svg" alt="" loading="lazy" width={1000} height={500} />
+          {/* 좁은 화면에서만 보이는 번호 동그라미(아래 목록의 번호와 짝). viewBox가 1000×500이라 백분율에 10·5를 곱합니다. */}
           <Numbers aria-hidden viewBox="0 0 1000 500">
             {realms.map(({ id }, i) => (
               <g key={id} transform={`translate(${toX(PLACES[id].lon) * 10} ${toY(PLACES[id].lat) * 5})`}>
@@ -57,6 +63,7 @@ export function LegendMap({ realms }: { realms: RealmSummary[] }) {
               </g>
             ))}
           </Numbers>
+          {/* 전시실 링크 목록. 넓은 화면에서는 각 항목을 지도 위의 좌표(left·top)에 놓습니다. */}
           <Places>
             {realms.map(({ id, count }, i) => {
               const place = PLACES[id];
@@ -120,6 +127,7 @@ const Places = styled.ol`
     margin: 0;
   }
 `;
+// 좁은 화면: 보통의 목록. 넓은 화면: 크기 0인 점을 좌표에 놓고, 이름표(a)를 data-side 방향으로 붙입니다.
 const Place = styled.li`
   /* 작은 화면에서는 일반 목록이다. 위치 지정(style의 left·top)은 넓은 화면에서만 쓴다. */
   position: static;

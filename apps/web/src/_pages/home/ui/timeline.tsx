@@ -1,3 +1,5 @@
+// 첫 화면의 연표입니다.
+
 "use client";
 
 import { galleryOf } from "@rizer/domain";
@@ -11,7 +13,7 @@ import { Container, MonoLabel, RedDot, SectionHeader } from "@/shared/ui";
 
 import type { TimelineItem } from "../model";
 
-/** 연표를 나누는 시대. 고른 시대의 유물만 보여 줘 300점에 이르는 유물을 한 줄로 넘기지 않아도 되게 한다. */
+/** 연표를 나누는 시대. 고른 시대의 유물만 보여 줘 300점에 이르는 유물을 한 줄로 넘기지 않아도 되게 합니다. test는 연도가 그 시대인지 판단합니다. */
 const ERAS = [
   { id: "all", test: () => true },
   { id: "ancient", test: (y: number) => y < 0 },
@@ -19,19 +21,22 @@ const ERAS = [
   { id: "medieval", test: (y: number) => y > 1000 && y <= 1500 },
   { id: "modern", test: (y: number) => y > 1500 },
 ] as const;
+// ERAS의 id들만 모은 타입("all" | "ancient" | …). 배열에서 타입을 뽑아 쓰면 목록을 고칠 때 타입도 함께 바뀝니다.
 type EraId = (typeof ERAS)[number]["id"];
 
 /**
- * 첫 기록 연표. 『리그베다』부터 근대 소설까지, 유물이 처음 글로 남은 순서다.
- * 순서 있는 목록이라 화면 낭독기도 연대순으로 읽는다. 가로로 넘겨 보고, 시대 버튼으로 거른다.
- * 시대 버튼은 눌림 상태(aria-pressed)를 가진 네이티브 버튼이다.
+ * 첫 기록 연표. 『리그베다』부터 근대 소설까지, 유물이 처음 글로 남은 순서입니다.
+ * 순서 있는 목록이라 화면 낭독기도 연대순으로 읽습니다. 가로로 넘겨 보고, 시대 버튼으로 거릅니다.
+ * 시대 버튼은 눌림 상태(aria-pressed)를 가진 네이티브 버튼입니다.
  */
 export function Timeline({ artifacts }: { artifacts: TimelineItem[] }) {
   const locale = useLocale();
   const t = useMessages().timeline;
   const path = useLocalePath();
   const [era, setEra] = useState<EraId>("all");
+  // 연도순, 같은 해면 이름순. toSorted는 props로 받은 배열을 건드리지 않고 새 배열을 줍니다.
   const sorted = artifacts.toSorted((a, b) => a.recordYear - b.recordYear || a.title.localeCompare(b.title));
+  // 고른 시대의 판단 함수로 거릅니다.
   const test = ERAS.find((e) => e.id === era)!.test;
   const shown = sorted.filter((a) => test(a.recordYear));
   return (
@@ -41,20 +46,21 @@ export function Timeline({ artifacts }: { artifacts: TimelineItem[] }) {
         <Eras role="group" aria-label={t.eras}>
           {ERAS.map((e) => (
             <EraButton key={e.id} type="button" aria-pressed={era === e.id} onClick={() => setEra(e.id)}>
+              {/* 시대 이름 옆에 그 시대의 유물 수를 보입니다. */}
               {t[e.id]} <span>{sorted.filter((a) => e.test(a.recordYear)).length}</span>
             </EraButton>
           ))}
         </Eras>
       </Container>
-      {/*
-        키보드로도 가로로 넘기도록 초점을 받는 영역. 이름을 붙이려면 역할이 있어야 해서 region으로 두고,
-        섹션(같은 제목의 region)과 구별되는 짧은 이름을 준다(같은 이름의 영역이 둘이면 axe landmark-unique).
-      */}
+      {/* 키보드로도 가로로 넘기도록 초점을 받는 영역. 이름을 붙이려면 역할이 있어야 해서 region으로 두고, */}
+      {/* 섹션(같은 제목의 region)과 구별되는 짧은 이름을 줍니다(같은 이름의 영역이 둘이면 axe landmark-unique). */}
       <Scroller role="region" tabIndex={0} aria-label={t.scroller}>
+        {/* 시대를 바꾸면 목록을 새로 만들어 가로 스크롤 위치가 처음으로 돌아갑니다. */}
         <List key={era}>
           {shown.map((a) => (
             <Item key={a.id}>
               <Year>{yearLabel(a.recordYear, locale)}</Year>
+              {/* 연표 선 위의 붉은 점(꾸밈) */}
               <Marker aria-hidden>
                 <RedDot />
               </Marker>

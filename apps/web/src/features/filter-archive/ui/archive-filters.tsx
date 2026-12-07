@@ -1,3 +1,5 @@
+// 아카이브의 검색 영역(검색칸, 종류·정렬 셀렉트, 전시실 고르기, 결과 수)입니다.
+
 "use client";
 
 import { GALLERIES, galleryName, KINDS, kindName, parseArtifactQuery, SEARCH_MAX_LENGTH, type ArtifactQuery } from "@rizer/domain";
@@ -11,6 +13,7 @@ import { IconChevronDown, IconSearch, MonoLabel } from "@/shared/ui";
 
 import { cleared, hasActiveFilters, queryChanged, selectArchive } from "../model/slice";
 
+// 정렬 선택지. label은 문구 객체의 키 이름이라, 없는 키를 적으면 타입 오류가 납니다.
 const SORTS: { value: ArtifactQuery["sort"]; label: "sortFeatured" | "sortOldest" | "sortNewest" | "sortTitle" }[] = [
   { value: "featured", label: "sortFeatured" },
   { value: "oldest", label: "sortOldest" },
@@ -19,8 +22,8 @@ const SORTS: { value: ArtifactQuery["sort"]; label: "sortFeatured" | "sortOldest
 ];
 
 /**
- * 아카이브 검색·필터. 바꿀 때마다 사가가 목록을 다시 불러온다(검색어는 잠시 기다림).
- * 전시실은 라디오 버튼이라 화살표 키로 고를 수 있다.
+ * 아카이브 검색·필터. 바꿀 때마다 사가가 목록을 다시 불러옵니다(검색어는 잠시 기다림).
+ * 전시실은 라디오 버튼이라 화살표 키로 고를 수 있습니다.
  * initialQ: 검색칸의 처음 값을 스토어 대신 정할 때(정적 데모가 주소의 검색어를 넣을 때).
  */
 export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
@@ -28,12 +31,15 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
   const locale = useLocale();
   const t = useMessages().archive;
   const { query, total, status, error } = useSelector(selectArchive);
+  // useId는 이 컴포넌트만의 고유한 id를 만들어 줍니다. 서버와 브라우저에서 같은 값이라 label의 htmlFor와 입력칸의 id를 잇는 데 씁니다.
   const id = useId();
 
   return (
+    // role="search"로 "여기가 검색 영역"임을 알립니다. Enter를 눌러도 페이지가 넘어가지 않게 제출을 막습니다(입력하는 대로 찾기 때문).
     <Wrap role="search" aria-label={t.searchLabel} onSubmit={(e) => e.preventDefault()}>
       <Row>
         <Search>
+          {/* 입력칸마다 레이블을 답니다. placeholder는 레이블을 대신할 수 없습니다(입력하면 사라집니다). */}
           <label htmlFor={`${id}-q`}>
             <MonoLabel>{t.search}</MonoLabel>
           </label>
@@ -43,8 +49,10 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
               id={`${id}-q`}
               type="search"
               placeholder={t.placeholder}
+              // value가 아니라 defaultValue: 입력값은 브라우저가 들고 있고(비제어), 바뀔 때만 스토어에 알립니다.
               defaultValue={initialQ ?? query.q ?? ""}
               maxLength={SEARCH_MAX_LENGTH}
+              // 앞뒤 공백을 떼고, 비면 undefined로 넘겨 조건을 지웁니다.
               onChange={(e) => dispatch(queryChanged({ q: e.target.value.trim() || undefined }))}
               autoComplete="off"
             />
@@ -58,6 +66,7 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
             <select
               id={`${id}-kind`}
               value={query.kind ?? ""}
+              // 셀렉트의 값은 그냥 글자열이라, 도메인의 검증 함수를 거쳐 "있는 종류"일 때만 받습니다(빈 값이면 undefined가 되어 조건이 지워집니다).
               onChange={(e) => dispatch(queryChanged({ kind: parseArtifactQuery({ kind: e.target.value }).kind }))}
             >
               <option value="">{t.allKinds}</option>
@@ -77,7 +86,9 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
           <SelectBox>
             <select
               id={`${id}-sort`}
+              // 여기는 value: 스토어의 값이 곧 셀렉트의 값입니다(제어).
               value={query.sort}
+              // 정렬도 같은 방법으로 검증합니다. 모르는 값이면 기본값(추천순)이 됩니다.
               onChange={(e) => dispatch(queryChanged({ sort: parseArtifactQuery({ sort: e.target.value }).sort }))}
             >
               {SORTS.map((s) => (
@@ -91,18 +102,22 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
         </SelectField>
       </Row>
 
+      {/* fieldset + legend: 라디오 묶음에 이름을 붙이는 네이티브 방법입니다. */}
       <Chips>
         <legend>
           <MonoLabel>{t.gallery}</MonoLabel>
         </legend>
         <ChipList>
+          {/* 맨 앞에 "전체"(빈 id)를 끼워 넣어 같은 모양으로 그립니다. */}
           {[{ id: "" as const }, ...GALLERIES].map((g) => (
             <Chip key={g.id || "all"}>
               <input
                 type="radio"
+                // 같은 name의 라디오는 한 묶음입니다. 하나만 고를 수 있고, 화살표 키로 옮겨 다닙니다.
                 name={`${id}-gallery`}
                 value={g.id}
                 checked={(query.gallery ?? "") === g.id}
+                // "전체"를 고르면 조건을 지웁니다.
                 onChange={() => dispatch(queryChanged({ gallery: g.id === "" ? undefined : g.id }))}
               />
               <span>{g.id ? galleryName(g.id, locale) : t.allGalleries}</span>
@@ -111,9 +126,10 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
         </ChipList>
       </Chips>
 
+      {/* 처음부터 있는 알림 영역. 찾는 중·결과 수·불러오기 실패를 여기서 알립니다(role="status"가 polite를 뜻합니다). */}
       <Summary>
-        {/* 처음부터 있는 알림 영역. 찾는 중·결과 수·불러오기 실패를 여기서 알린다(role="status"가 polite를 뜻한다). */}
         <p role="status">{status === "loading" ? t.searching : status === "error" ? error : t.total(total)}</p>
+        {/* 조건이 하나라도 있을 때만 "조건 지우기"를 보입니다. */}
         {hasActiveFilters(query) && (
           <ResetButton type="button" onClick={() => dispatch(cleared())}>
             {t.clear}
@@ -175,13 +191,13 @@ const SelectField = styled.div`
   display: grid;
   gap: 8px;
 `;
-/** 셀렉트 안쪽 여백(테두리 안쪽). 화살표도 오른쪽 끝에서 같은 거리에 둔다. */
+/** 셀렉트 안쪽 여백(테두리 안쪽). 화살표도 오른쪽 끝에서 같은 거리에 둡니다. */
 const SELECT_INSET = 14;
-/** 화살표 그림의 너비(IconChevronDown은 상자 끝이 곧 그림 끝이다) */
+/** 화살표 그림의 너비(IconChevronDown은 상자 끝이 곧 그림 끝입니다) */
 const SELECT_ICON = 14;
 /**
  * 셀렉트와 직접 그린 화살표. 브라우저 기본 화살표는 위치를 맞출 수 없어 appearance: none으로 지우고,
- * 화살표를 칸 오른쪽 끝에서 왼쪽 글자와 같은 거리(테두리 + 안쪽 여백)에 둔다. 화살표는 꾸밈이라 누르기·낭독에서 뺀다.
+ * 화살표를 칸 오른쪽 끝에서 왼쪽 글자와 같은 거리(테두리 + 안쪽 여백)에 둡니다. 화살표는 꾸밈이라 누르기·낭독에서 뺍니다.
  */
 const SelectBox = styled.div`
   position: relative;
@@ -224,6 +240,8 @@ const ChipList = styled.div`
   flex-wrap: wrap;
   gap: 8px;
 `;
+// 실제 라디오 입력은 투명하게 칩 전체에 겹쳐 두고(opacity: 0), 옆의 span을 칩 모양으로 그립니다.
+// 입력이 살아 있으므로 키보드·화면 낭독기가 그대로 동작하고, `input:checked + span`으로 고른 칩의 색을 바꿉니다.
 const Chip = styled.label`
   position: relative;
   input {

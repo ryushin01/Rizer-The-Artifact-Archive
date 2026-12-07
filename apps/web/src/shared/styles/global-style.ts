@@ -1,3 +1,6 @@
+// 모든 화면에 적용되는 전역 스타일입니다(브라우저 기본 스타일 정리, 본문 글꼴, 초점 표시, 움직임 줄이기).
+// createGlobalStyle은 클래스 없이 문서 전체에 CSS를 넣는 styled-components 함수입니다. 이 CSS 안의 주석은 CSS 문법(/* */)으로 씁니다.
+
 "use client";
 
 import { createGlobalStyle } from "styled-components";

@@ -1,3 +1,5 @@
+// 첫 화면 맨 아래의 "아카이브로" 영역입니다.
+
 "use client";
 
 import { GALLERIES } from "@rizer/domain";
@@ -7,7 +9,7 @@ import { media } from "@/shared/config";
 import { useLocalePath, useMessages } from "@/shared/i18n";
 import { Container, Display, GlowBackdrop, IconArrowRight, LinkButton, MonoLabel } from "@/shared/ui";
 
-/** 마지막 행동 유도: 아카이브로 */
+/** 마지막 행동 유도: 아카이브로. count는 서버가 센 유물 수입니다. */
 export function FinalCta({ count }: { count: number }) {
   const t = useMessages().cta;
   const path = useLocalePath();
@@ -48,6 +50,7 @@ const Inner = styled.div`
     color: ${({ theme }) => theme.color.muted};
   }
 `;
+// styled(컴포넌트)는 이미 있는 컴포넌트의 스타일을 이어받아 덧붙입니다.
 const Bar = styled(LinkButton)`
   width: 100%;
   min-height: 64px;

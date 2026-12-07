@@ -1,6 +1,9 @@
+// 공개 사이트의 화면 문구(한국어·영어)입니다. 화면 코드에 글자를 직접 적지 않고 여기서 꺼내 씁니다.
+// 숫자나 이름이 들어가는 문구는 함수로 둡니다. 예: total(3) → "유물 3점"
+
 import type { Locale } from "@rizer/domain";
 
-/** 공개 사이트의 화면 문구. 유물 내용은 공개 API가 언어에 맞춰 준다. */
+/** 한국어 문구. 유물 내용(이름·해설)은 여기 없고 공개 API가 언어에 맞춰 줍니다. */
 const ko = {
   meta: {
     title: "Rizer — 전설 유물 아카이브",
@@ -70,7 +73,7 @@ const ko = {
     title: "처음 글로 남은 순간",
     description: "전설은 입에서 입으로 먼저 전해졌습니다. 이 연표는 각 유물이 문헌에 처음 기록된 때를 따라갑니다.",
     eras: "시대",
-    /** 가로로 넘기는 연표 영역의 이름. 섹션 제목과 같으면 같은 이름의 영역이 둘이 된다. */
+    /** 가로로 넘기는 연표 영역의 이름. 섹션 제목과 같으면 같은 이름의 영역이 둘이 됩니다. */
     scroller: "연표 목록",
     all: "전체",
     ancient: "기원전",
@@ -212,8 +215,10 @@ const ko = {
   },
 };
 
+// 한국어 문구 객체에서 타입을 뽑습니다. 영어 문구가 이 타입을 따르므로, 한쪽에만 있는 키가 생기면 타입 오류가 납니다.
 export type Messages = typeof ko;
 
+/** 영어 문구. 한국어와 같은 키를 모두 가져야 합니다. 복수형(-s)은 개수에 따라 붙입니다. */
 const en: Messages = {
   meta: {
     title: "Rizer — The Artifact Archive",
@@ -426,4 +431,5 @@ const en: Messages = {
   },
 };
 
+/** 언어 → 문구. `Record<Locale, Messages>`는 "Locale의 모든 값을 키로 갖는 객체"라는 타입입니다. */
 export const MESSAGES: Record<Locale, Messages> = { ko, en };
