@@ -72,7 +72,7 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 - **서식:** Prettier(`.prettierrc.json`, `printWidth: 140`, 큰따옴표·세미콜론은 기본값)를 따르고 `pnpm format`이 고칩니다. 마크다운·생성 파일·시드 자료는 `.prettierignore`로 뺍니다. Biome은 쓰지 않습니다. CSS는 Stylelint(`stylelint.config.mjs`)를 따릅니다.
 - 위 FSD·스타일 체계 규칙을 지킵니다. `apps/admin`은 CommonJS 패키지라 tsx 스크립트는 `.mts`로 씁니다.
 - 유물 데이터의 원본은 `packages/domain/src/seed`(카탈로그·주석)입니다. 바꾸면 `docs/credits.md`와 영어 번역(`seed/en`)도 맞춥니다. 사진은 CC0 소장품만 쓰고 출처(`source`)를 밝힙니다.
-- **주석:** 실행 소스(두 앱의 `src`, `packages/{domain,storage,tiles}`)에는 줄별 설명 주석이 있습니다(파일 맨 위 무엇·왜, 함수 위 `/** */`, 줄 위 문법과 까닭). 코드를 고치면 주석도 함께 고치고, 새 파일도 같은 방식으로 씁니다. JSX 자식 자리는 `{/* */}`, `eslint-disable-next-line`과 대상 줄 사이에는 주석을 끼우지 않습니다. 자세히: `docs/development.md`의 `코드 주석`.
+- **주석:** 실행 소스(두 앱의 `src`, `packages/{domain,storage,tiles}`)에는 설명 주석이 있습니다(파일 맨 위 무엇·왜, 함수 위 `/** */`, 줄 위 문법과 까닭). 새로 쓰는 줄 위 주석은 의미 있는 줄에만 달고(뻔한 줄 생략), 데이터·생성 파일은 맨 위 설명만 둡니다. 기존 주석은 그대로 두고, 코드를 고치면 그 줄의 주석도 함께 고칩니다. JSX 자식 자리는 `{/* */}`, `eslint-disable-next-line`과 대상 줄 사이에는 주석을 끼우지 않습니다. 자세히: `docs/development.md`의 `코드 주석`.
 - **React:** effect가 값을 읽기만 하면 `useEffectEvent`(의존성 검사를 끄지 않음), 의존성에는 객체 대신 값, 요소에 리스너를 달 때는 ref 콜백의 정리 함수, 브라우저 값은 `useClientValue`, 스크롤 연출은 `useScrollFrame`(전시실 `shared/lib/hooks`). 서버 컴포넌트가 클라이언트 컴포넌트에 넘기는 값은 쓰는 만큼만 줄입니다(`_pages/home/model.ts`).
 - 데이터를 읽는 서버 컴포넌트는 Suspense 안에 둡니다(CI 빌드 프리렌더 오류). 그 밖의 함정은 `docs/development.md`의 `알려진 함정` 표를 먼저 봅니다.
 - 접근성(WCAG 2.2·KWCAG 2.2, 기본은 공통 규칙): 새 UI는 KWCAG 2.2 항목을 직접 점검하고(`docs/accessibility.md`), 보이는 글자를 접근 이름에 낱말로 넣습니다(6.5.3). 자동 검사는 eslint-plugin-jsx-a11y recommended(`packages/config/eslint-next.mjs`), Storybook·Playwright의 axe, Lighthouse 접근성 100점 하한입니다.
