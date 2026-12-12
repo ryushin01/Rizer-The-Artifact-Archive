@@ -70,7 +70,7 @@ const stages = asked.length ? ORDER.filter((stage) => asked.includes(stage)) : O
 
 // 시각 회귀 기준 이미지는 Linux(CI Docker)에서 만든 것이라 다른 운영체제에서는 건너뛴다(visual.spec.ts도 건너뜀).
 if (stages.includes("visual") && process.platform !== "linux") {
-  console.log("· 시각 회귀는 Linux(CI)에서만 비교합니다. 로컬에서는 docs/development.md의 Docker 명령으로 돌립니다.");
+  console.log("· 시각 회귀는 Linux(CI)에서만 비교합니다. 로컬에서는 docs/DEVELOPMENT.md의 Docker 명령으로 돌립니다.");
 }
 
 const ROOT = path.join(import.meta.dirname, "..");

@@ -1,6 +1,6 @@
 # 외부 연동
 
-없거나 닿지 않아도 화면이 떠야 합니다(`docs/development.md`의 오프라인·로컬 실행). 비밀값은 이름만 적습니다.
+없거나 닿지 않아도 화면이 떠야 합니다(`docs/DEVELOPMENT.md`의 오프라인·로컬 실행). 비밀값은 이름만 적습니다.
 
 | 연동                    | 용도                                                         | 설정                                                                 | 없을 때                                                                  |
 | ----------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------- | ------------------------------------------------------------------------ |
@@ -11,9 +11,9 @@
 | 관리 화면 공개 API      | 전시실이 유물을 읽음                                          | `ARCHIVE_API_URL`, `NEXT_PUBLIC_ARCHIVE_API_URL`, `REVALIDATE_SECRET` | 8초 안에 닿지 못하면 `archive-snapshot.json` 사본으로 답하고 `role="status"` 안내 |
 | 캐시 갱신               | 관리 화면 저장 → 전시실 캐시 비우기                           | `WEB_URL`, `WEB_REVALIDATE_URL`, `REVALIDATE_SECRET`(두 앱 같은 값)  | 알림이 닿지 않으면 다음 저장 알림이 오거나 캐시 수명(`cacheLife("days")`)이 지날 때까지 옛 내용 |
 | Google Fonts(빌드)      | 글꼴 자료를 `scripts/fonts.mts --download`로 받아 저장소에 둠 | 없음                                                                 | 실행 중에는 쓰지 않음(글꼴은 저장소에 포함, OFL)                         |
-| Cloudflare Pages        | 정적 데모 배포(`rizer-web-ryushin01`, `rizer-admin-ryushin01`, `rizer-tiles-ryushin01`) | 각 앱 `scripts/build-static.mts`, `NEXT_PUBLIC_DEMO=1`, `SITE_URL`·`WEB_URL`·`STATIC_TILES_URL` | 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`(`deploy.yml`, `docs/deployment.md`)              |
-| Vercel(서버 모드)       | 2026-12-05까지 두 앱 배포(`rizer-web`, `rizer-admin`). 팀 일시 중지로 쉬는 중 | 프로젝트 환경 변수, `v1.5.8`의 `vercel.json`                        | 되돌리는 방법은 `docs/deployment.md`                                     |
-| Sentry·Web Vitals       | 오류·성능 수집(`docs/development.md`의 모니터링)              | 해당 문서                                                            | 설정이 없으면 보내지 않음                                                |
+| Cloudflare Pages        | 정적 데모 배포(`rizer-web-ryushin01`, `rizer-admin-ryushin01`, `rizer-tiles-ryushin01`) | 각 앱 `scripts/build-static.mts`, `NEXT_PUBLIC_DEMO=1`, `SITE_URL`·`WEB_URL`·`STATIC_TILES_URL` | 저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`(`deploy.yml`, `docs/DEPLOYMENT.md`)              |
+| Vercel(서버 모드)       | 2026-12-05까지 두 앱 배포(`rizer-web`, `rizer-admin`). 팀 일시 중지로 쉬는 중 | 프로젝트 환경 변수, `v1.5.8`의 `vercel.json`                        | 되돌리는 방법은 `docs/DEPLOYMENT.md`                                     |
+| Sentry·Web Vitals       | 오류·성능 수집(`docs/DEVELOPMENT.md`의 모니터링)              | 해당 문서                                                            | 설정이 없으면 보내지 않음                                                |
 
 ## 이미지·딥줌
 

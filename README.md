@@ -8,7 +8,7 @@
 
 **[전시실 보기](https://rizer-web-ryushin01.pages.dev/)** · **[관리 화면 보기](https://rizer-admin-ryushin01.pages.dev/login)**: 로그인 화면에서 **게스트로 둘러보기**를 누르면 읽기 전용으로 들어갑니다. · **[디자인 시스템(Storybook)](https://rizer-web-ryushin01.pages.dev/storybook/)**
 
-> **공개 데모(Cloudflare Pages):** 2026-12-06부터 서버 없는 정적 데모로 운영합니다. 전시실은 시드 유물 300점(한국어·영어) 사본으로 모든 화면·검색·딥줌·주석 투어가 되고, 관리 화면은 이 브라우저 안의 게스트 세션으로 대시보드·목록(검색·필터·쪽)·편집·주석 화면을 둘러봅니다. 저장·삭제·업로드·공개 전환은 게스트처럼 거절되고, 큐레이터 로그인·캐시 비우기·초안 미리보기는 서버 모드(`NEXT_PUBLIC_DEMO` 없이 빌드)에서만 됩니다. 로그아웃하면 데모 세션이 지워집니다. 자세히: [배포](docs/deployment.md).
+> **공개 데모(Cloudflare Pages):** 2026-12-06부터 서버 없는 정적 데모로 운영합니다. 전시실은 시드 유물 300점(한국어·영어) 사본으로 모든 화면·검색·딥줌·주석 투어가 되고, 관리 화면은 이 브라우저 안의 게스트 세션으로 대시보드·목록(검색·필터·쪽)·편집·주석 화면을 둘러봅니다. 저장·삭제·업로드·공개 전환은 게스트처럼 거절되고, 큐레이터 로그인·캐시 비우기·초안 미리보기는 서버 모드(`NEXT_PUBLIC_DEMO` 없이 빌드)에서만 됩니다. 로그아웃하면 데모 세션이 지워집니다. 자세히: [배포](docs/DEPLOYMENT.md).
 
 > **RSS 피드:** 유물 추가·수정 소식과 변경 기록(릴리스)을 [`/feed.xml`](https://rizer-web-ryushin01.pages.dev/feed.xml)(RSS 2.0, 한국어, 최근 50건)로 냅니다. 사이트 `<head>`에 자동 발견 링크가 있어 피드 리더에 사이트 주소만 넣어도 찾습니다.
 
@@ -139,7 +139,7 @@ pnpm dev           # 관리 화면 http://localhost:3000, 공개 사이트 http:
 | `perf` | size-limit, Web Vitals(무거운 화면), Lighthouse CI | JS 480 kB·CSS 96 kB, LCP 2.5초·CLS 0.1, 성능 90·접근성 100·권장 95·SEO 90 |
 | `visual` | 시각 회귀(주요 화면 데스크톱·모바일, Storybook 스토리) | 기준 이미지(Linux, Playwright Docker)와 같음 |
 
-CI는 작업을 나눠 함께 돌리고 pnpm·Turborepo·Next·Playwright·합성 시드 이미지를 캐시해, 15분 남짓 걸리던 검사를 캐시가 찬 실행 기준 약 6분으로 줄였습니다. 자세한 구성과 기준 이미지 갱신 방법은 [개발 가이드](docs/development.md#ci)에 있습니다.
+CI는 작업을 나눠 함께 돌리고 pnpm·Turborepo·Next·Playwright·합성 시드 이미지를 캐시해, 15분 남짓 걸리던 검사를 캐시가 찬 실행 기준 약 6분으로 줄였습니다. 자세한 구성과 기준 이미지 갱신 방법은 [개발 가이드](docs/DEVELOPMENT.md#ci)에 있습니다.
 
 ## 프로젝트 구조
 
@@ -159,13 +159,13 @@ packages/
 
 | 문서                                           | 내용                                                                                     |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [개발 가이드](docs/development.md)             | 명령, 환경 변수, 시드 이미지, 테스트, CI, 코드 주석·React 문법 규칙, 알려진 함정         |
+| [개발 가이드](docs/DEVELOPMENT.md)             | 명령, 환경 변수, 시드 이미지, 테스트, CI, 코드 주석·React 문법 규칙, 알려진 함정         |
 | [아키텍처](docs/architecture.md)               | 앱 구성, 데이터 흐름, 딥줌·주석, 상태 관리, 접근성                                       |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md) | 조회와 저장 후 갱신, 아카이브 검색, 업로드와 타일 생성, 초안 미리보기, 오프라인 대체, 딥줌 뷰어와 안내 투어, 정적 데모 빌드와 배포 |
 | [API](docs/API.md)                             | 공개 API·검색·캐시 비우기·초안 미리보기 라우트와 관리 화면의 서버 액션                   |
 | [외부 연동](docs/INTEGRATION.md)               | DB·스토리지·로그인·배포처 같은 바깥 서비스와, 없을 때의 동작                             |
 | [디자인 시스템](docs/DESIGN_SYSTEM.md)         | 전시실의 토큰·공용 부품, 관리 화면의 shadcn/ui 컴포넌트와 데스크톱 모양 테마             |
-| [배포](docs/deployment.md)                     | Cloudflare Pages 정적 데모(전시실·관리 화면·타일), Vercel 서버 모드로 되돌리는 방법       |
+| [배포](docs/DEPLOYMENT.md)                     | Cloudflare Pages 정적 데모(전시실·관리 화면·타일), Vercel 서버 모드로 되돌리는 방법       |
 | [운영 런북](docs/RUNBOOK.md)                   | 확인할 곳, 심각도, 롤백, 자주 겪는 상황                                                  |
 | [기술 결정(ADR-001)](docs/adr/001-admin-owns-data-web-reads-api.md) | 관리 화면이 데이터를 갖고 전시실은 공개 API만 읽는 구성을 고른 까닭 |
 | [접근성 점검](docs/accessibility.md)           | KWCAG 2.2 33개 항목별 점검 기록과 한계                                                   |
