@@ -9,7 +9,7 @@
 - 화면 축: 전시실(공개 웹) · 큐레이터 어드민
 - RSS: 전시실 `/feed.xml`(RSS 2.0, 한국어, 유물 소식 30건 + 변경 기록, 최대 50건). `<head>`에 자동 발견 링크(`alternates.types`). 변경 기록은 서버리스에 `CHANGELOG.md`가 없어 `apps/web/src/shared/feed/changelog-entries.json` 사본을 쓰므로, **CHANGELOG.md를 고치는 PR(버전 올림)은 `pnpm --filter @rizer/web changelog`를 돌려 사본도 함께 커밋**합니다(안 하면 단위 테스트가 실패).
 - 운영(Cloudflare Pages 정적 데모): 전시실 https://rizer-web-ryushin01.pages.dev · 관리 화면 https://rizer-admin-ryushin01.pages.dev/login (**게스트로 둘러보기**, 브라우저 안 세션·읽기 전용) · Storybook https://rizer-web-ryushin01.pages.dev/storybook/ · 시드 타일 https://rizer-tiles-ryushin01.pages.dev
-- 먼저 `README.md`, `docs/development.md`(명령·환경 변수·알려진 함정), `docs/architecture.md`(데이터 흐름·FSD·상태 관리·접근성)를 읽습니다. 그 밖에 `docs/sequence-diagrams.md`(흐름 7개), `docs/deployment.md`, `docs/API.md`, `docs/INTEGRATION.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/accessibility.md`, `docs/credits.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`가 있습니다.
+- 먼저 `README.md`, `docs/DEVELOPMENT.md`(명령·환경 변수·알려진 함정), `docs/architecture.md`(데이터 흐름·FSD·상태 관리·접근성)를 읽습니다. 그 밖에 `docs/sequence-diagrams.md`(흐름 7개), `docs/DEPLOYMENT.md`, `docs/API.md`, `docs/INTEGRATION.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/accessibility.md`, `docs/credits.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`가 있습니다.
 
 ## 2. 기술 스택과 구조
 
@@ -38,7 +38,7 @@ pnpm --filter @rizer/web snapshot         # 공개 사이트용 사본 다시 �
 pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피드용 사본(changelog-entries.json) 다시 만들기
 ```
 
-- 오프라인 대체: 공개 사이트가 관리 화면 공개 API(`ARCHIVE_API_URL`)에 8초 안에 닿지 못하면 `apps/web/src/shared/api/snapshot/archive-snapshot.json`(서버에서만 읽음)으로 목록·상세·검색(`/api/search`, `x-archive-snapshot: 1`)을 답하고 `role="status"` 안내를 띄웁니다. 유물·해설 시드를 바꾸면 사본도 다시 만듭니다. 자세히: `docs/development.md`.
+- 오프라인 대체: 공개 사이트가 관리 화면 공개 API(`ARCHIVE_API_URL`)에 8초 안에 닿지 못하면 `apps/web/src/shared/api/snapshot/archive-snapshot.json`(서버에서만 읽음)으로 목록·상세·검색(`/api/search`, `x-archive-snapshot: 1`)을 답하고 `role="status"` 안내를 띄웁니다. 유물·해설 시드를 바꾸면 사본도 다시 만듭니다. 자세히: `docs/DEVELOPMENT.md`.
 
 - 개발 값은 각 앱의 `.env.development`, 운영 변수 목록은 `.env.example`에 있습니다. 이름만: admin `DATABASE_URL`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `SEED_DEMO`, `CURATOR_PASSWORD`, `STORAGE_DRIVER`, `S3_*`, `BLOB_READ_WRITE_TOKEN`, `STORAGE_PUBLIC_URL`, `STATIC_TILES_URL`, `WEB_URL`, `WEB_REVALIDATE_URL`, `REVALIDATE_SECRET` / web `ARCHIVE_API_URL`, `NEXT_PUBLIC_ARCHIVE_API_URL`, `REVALIDATE_SECRET`, `SITE_URL`, `STORAGE_PUBLIC_URL`
 - 빌드 때 읽는 변수(`next.config.ts`의 CSP 등)는 `turbo.json`의 `build.env`에 적어야 Turborepo 빌드(서버 모드의 Vercel 빌드 포함)에 넘어갑니다.
@@ -72,9 +72,9 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 - **서식:** Prettier(`.prettierrc.json`, `printWidth: 140`, 큰따옴표·세미콜론은 기본값)를 따르고 `pnpm format`이 고칩니다. 마크다운·생성 파일·시드 자료는 `.prettierignore`로 뺍니다. Biome은 쓰지 않습니다. CSS는 Stylelint(`stylelint.config.mjs`)를 따릅니다.
 - 위 FSD·스타일 체계 규칙을 지킵니다. `apps/admin`은 CommonJS 패키지라 tsx 스크립트는 `.mts`로 씁니다.
 - 유물 데이터의 원본은 `packages/domain/src/seed`(카탈로그·주석)입니다. 바꾸면 `docs/credits.md`와 영어 번역(`seed/en`)도 맞춥니다. 사진은 CC0 소장품만 쓰고 출처(`source`)를 밝힙니다.
-- **주석:** 실행 소스(두 앱의 `src`, `packages/{domain,storage,tiles}`)에는 설명 주석이 있습니다(파일 맨 위 무엇·왜, 함수 위 `/** */`, 줄 위 문법과 까닭). 새로 쓰는 줄 위 주석은 의미 있는 줄에만 달고(뻔한 줄 생략), 데이터·생성 파일은 맨 위 설명만 둡니다. 기존 주석은 그대로 두고, 코드를 고치면 그 줄의 주석도 함께 고칩니다. JSX 자식 자리는 `{/* */}`, `eslint-disable-next-line`과 대상 줄 사이에는 주석을 끼우지 않습니다. 자세히: `docs/development.md`의 `코드 주석`.
+- **주석:** 실행 소스(두 앱의 `src`, `packages/{domain,storage,tiles}`)에는 설명 주석이 있습니다(파일 맨 위 무엇·왜, 함수 위 `/** */`, 줄 위 문법과 까닭). 새로 쓰는 줄 위 주석은 의미 있는 줄에만 달고(뻔한 줄 생략), 데이터·생성 파일은 맨 위 설명만 둡니다. 기존 주석은 그대로 두고, 코드를 고치면 그 줄의 주석도 함께 고칩니다. JSX 자식 자리는 `{/* */}`, `eslint-disable-next-line`과 대상 줄 사이에는 주석을 끼우지 않습니다. 자세히: `docs/DEVELOPMENT.md`의 `코드 주석`.
 - **React:** effect가 값을 읽기만 하면 `useEffectEvent`(의존성 검사를 끄지 않음), 의존성에는 객체 대신 값, 요소에 리스너를 달 때는 ref 콜백의 정리 함수, 브라우저 값은 `useClientValue`, 스크롤 연출은 `useScrollFrame`(전시실 `shared/lib/hooks`). 서버 컴포넌트가 클라이언트 컴포넌트에 넘기는 값은 쓰는 만큼만 줄입니다(`_pages/home/model.ts`).
-- 데이터를 읽는 서버 컴포넌트는 Suspense 안에 둡니다(CI 빌드 프리렌더 오류). 그 밖의 함정은 `docs/development.md`의 `알려진 함정` 표를 먼저 봅니다.
+- 데이터를 읽는 서버 컴포넌트는 Suspense 안에 둡니다(CI 빌드 프리렌더 오류). 그 밖의 함정은 `docs/DEVELOPMENT.md`의 `알려진 함정` 표를 먼저 봅니다.
 - 접근성(WCAG 2.2·KWCAG 2.2, 기본은 공통 규칙): 새 UI는 KWCAG 2.2 항목을 직접 점검하고(`docs/accessibility.md`), 보이는 글자를 접근 이름에 낱말로 넣습니다(6.5.3). 자동 검사는 eslint-plugin-jsx-a11y recommended(`packages/config/eslint-next.mjs`), Storybook·Playwright의 axe, Lighthouse 접근성 100점 하한입니다.
 
 ## 6. Git·PR
@@ -92,7 +92,7 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 ## 7. 배포·릴리스
 
 - 2026-12-06부터 Cloudflare Pages 정적 데모 셋: `rizer-web-ryushin01`(전시실), `rizer-admin-ryushin01`(관리 화면), `rizer-tiles-ryushin01`(시드 타일 1만 9천 개, 사이트당 파일 2만 개 한도 때문에 분리). Workers 무료(요청당 CPU 10ms)로는 서버 PGlite·서버 렌더링이 안 되어 정적으로 냅니다. `main`에 병합되면 `.github/workflows/deploy.yml`이 `pnpm --filter @rizer/web deploy:static`, `pnpm --filter @rizer/admin deploy:static`으로 올립니다(저장소 시크릿 `CLOUDFLARE_API_TOKEN`·`CLOUDFLARE_ACCOUNT_ID`, 없으면 건너뜀). 타일이 바뀌면 이 Mac에서 `pnpm --filter @rizer/web deploy:tiles`로 따로 올립니다.
-- 서버 모드(Vercel `rizer-web`·`rizer-admin`, Neon `rizer-db`, Vercel Blob `rizer-archive`)는 코드·환경 변수를 그대로 두었습니다. 되돌리는 방법(마지막 Vercel 판 `v1.5.8`)과 순서는 `docs/deployment.md`.
+- 서버 모드(Vercel `rizer-web`·`rizer-admin`, Neon `rizer-db`, Vercel Blob `rizer-archive`)는 코드·환경 변수를 그대로 두었습니다. 되돌리는 방법(마지막 Vercel 판 `v1.5.8`)과 순서는 `docs/DEPLOYMENT.md`.
 - 공개 데모: 관리 화면의 게스트 계정(`guest@rizer.dev`)은 저장·삭제·업로드가 거절되는 읽기 전용입니다. 운영 DB(Neon)에 3초 안에 닿지 못하면 관리 화면은 시드 데이터(전시실 사본과 같음)를 읽기 전용 데모 모드로 보여 줍니다(`src/db/server.ts`의 `getConsoleDb`, 공개 API는 쓰지 않음).
 - 릴리스: 병합 뒤 `v1.2.0` 태그, 제목 `v1.2.0 — <요약>` 형식의 GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절)를 만들고 `bash ~/Documents/Archive/Backup/backup.sh`로 백업합니다.
 - 진행 기록: Obsidian 보관함 `Rizer-The-Artifact-Archive v1.0.0 고도화 계획.md`. 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.
@@ -102,7 +102,7 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 - 비밀값과 운영 `.env`는 커밋하지 않습니다. 공개 데모에 운영 DB 접속 정보나 유료 키를 넣지 않습니다.
 - DB 스키마(`apps/admin/src/db/schema.ts`)를 바꾸면 `pnpm --filter @rizer/admin db:generate`로 마이그레이션을 만들어 커밋합니다. 마이그레이션은 관리 화면이 DB를 열 때 자동 적용되므로(`src/db/index.ts`), 운영 Neon에도 배포 뒤 바로 적용됩니다. 되돌리기 어려운 변경은 조심합니다.
 - 시드 타일은 Vercel Blob에 두지 않습니다(Hobby 고급 작업 월 2,000회 한도). 유물을 더 늘리기 전에 R2(`STORAGE_DRIVER=s3`, `STATIC_TILES_URL`)로 옮기기를 권합니다. Git LFS는 쓰지 않습니다.
-- 공개 사이트 주소를 바꿀 때는 `docs/deployment.md`의 순서를 지킵니다(환경 변수만 먼저 바꾸지 않기).
+- 공개 사이트 주소를 바꿀 때는 `docs/DEPLOYMENT.md`의 순서를 지킵니다(환경 변수만 먼저 바꾸지 않기).
 - 관리 화면 CSP의 `allowEval`(Annotorious의 PixiJS)과 `apps/web/public/favicon.png`(Storybook 로고 대신 아이콘으로 잡히도록)는 이유가 있어 둔 것입니다.
 
 - CI·배포·릴리스 상태는 명령 결과(`gh run`, `gh release`, `curl`, Cloudflare·Vercel API)로 확인한 것만 말합니다.

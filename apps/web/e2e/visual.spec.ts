@@ -6,7 +6,7 @@ import { skipGate } from "./helpers";
 /**
  * 시각 회귀: 주요 화면(데스크톱·모바일)과 Storybook 스토리를 기준 이미지와 비교한다.
  * - 기준 이미지는 Linux(CI의 Playwright 공식 Docker 이미지)에서 만든 것만 쓴다. 글꼴 렌더링이 운영체제마다 달라 macOS 등에서는 건너뛴다.
- *   기준을 다시 만들 때는 CI의 visual 작업 결과물(실패 때 올라가는 visual-actual)이나 docs/development.md의 Docker 명령을 쓴다.
+ *   기준을 다시 만들 때는 CI의 visual 작업 결과물(실패 때 올라가는 visual-actual)이나 docs/DEVELOPMENT.md의 Docker 명령을 쓴다.
  * - 움직임: 사이트의 움직임 끄기(localStorage)와 prefers-reduced-motion으로 화면 전환(View Transitions)·첫 화면 슬라이드·스크롤 연출을 멈추고,
  *   남은 CSS 애니메이션은 toHaveScreenshot의 animations: "disabled"가 끝 상태로 보낸다. 딥줌 타일은 visual.css로 가린다.
  * - 시각: 관리 화면의 시계·요일이 바뀌지 않게 브라우저 시계를 고정한다.

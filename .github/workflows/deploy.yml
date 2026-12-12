@@ -2,7 +2,7 @@ name: Deploy
 
 # main에 병합되면 공개 사이트(Storybook 포함)와 관리 화면의 정적 데모를 빌드해 Cloudflare Pages에 올립니다.
 # 전시실 https://rizer-web-ryushin01.pages.dev/ · 관리 화면 https://rizer-admin-ryushin01.pages.dev/
-# 시드 타일 사이트(rizer-tiles-ryushin01, 파일 약 1만 9천 개)는 타일이 바뀔 때만 손으로 올립니다(docs/deployment.md).
+# 시드 타일 사이트(rizer-tiles-ryushin01, 파일 약 1만 9천 개)는 타일이 바뀔 때만 손으로 올립니다(docs/DEPLOYMENT.md).
 # 저장소 시크릿 CLOUDFLARE_API_TOKEN(Pages 편집 권한)·CLOUDFLARE_ACCOUNT_ID가 없으면 배포를 건너뜁니다.
 on:
   push:

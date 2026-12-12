@@ -144,7 +144,7 @@
 
 ### 문서
 
-- 코드와 대조해 고쳤습니다: `docs/API.md`(미리보기 끄기 `POST`, 재검증 요청 본문, 서버 액션 표, 정적 데모 안내), `docs/INTEGRATION.md`(캐시 수명), `docs/DESIGN_SYSTEM.md`(초점 색, 실제 컴포넌트 목록), `docs/deployment.md`(자동 배포), `docs/development.md`(코드 주석·React 문법 규칙), `docs/architecture.md`(공용 훅, 서버에서 브라우저로 넘기는 값), `SECURITY.md`, `ROADMAP.md`, ADR 001, `AGENTS.md`
+- 코드와 대조해 고쳤습니다: `docs/API.md`(미리보기 끄기 `POST`, 재검증 요청 본문, 서버 액션 표, 정적 데모 안내), `docs/INTEGRATION.md`(캐시 수명), `docs/DESIGN_SYSTEM.md`(초점 색, 실제 컴포넌트 목록), `docs/DEPLOYMENT.md`(자동 배포), `docs/DEVELOPMENT.md`(코드 주석·React 문법 규칙), `docs/architecture.md`(공용 훅, 서버에서 브라우저로 넘기는 값), `SECURITY.md`, `ROADMAP.md`, ADR 001, `AGENTS.md`
 - `docs/sequence-diagrams.md`: 오프라인 대체, 딥줌 뷰어와 안내 투어, 정적 데모 빌드와 배포 흐름 3개를 더했습니다(모두 7개)
 - README "핵심 화면": 화면을 다시 찍고 연표, 주석까지 찾는 검색, 전시실 목록, 관리 화면의 로그인·유물 목록·유물 편집을 더했습니다
 
@@ -207,7 +207,7 @@ Vercel 팀이 무료 사용량(Fluid Active CPU 4시간) 초과로 2027-01-05까
 ### 배포
 
 - 각 앱의 `build:static`(정적 빌드)·`deploy:static`(Pages 배포), 공개 사이트의 `deploy:tiles`(타일 사이트). 저장소에 Cloudflare 시크릿이 없어 병합 뒤 로컬에서 올립니다
-- `apps/web/vercel.json`, `apps/admin/vercel.json`을 지웠습니다. Vercel(서버 모드)로 되돌리는 방법은 `docs/deployment.md`(마지막 Vercel 판 `v1.5.8`)
+- `apps/web/vercel.json`, `apps/admin/vercel.json`을 지웠습니다. Vercel(서버 모드)로 되돌리는 방법은 `docs/DEPLOYMENT.md`(마지막 Vercel 판 `v1.5.8`)
 
 ### 바뀐 점
 
@@ -237,7 +237,7 @@ Vercel 팀이 무료 사용량(Fluid Active CPU 4시간) 초과로 2027-01-05까
 
 ### 문서
 
-- `SECURITY.md`, `ROADMAP.md`, `docs/API.md`, `docs/INTEGRATION.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/001-admin-owns-data-web-reads-api.md`, `.github/PULL_REQUEST_TEMPLATE.md`. 아키텍처·배포·개발 가이드는 `docs/architecture.md`·`docs/deployment.md`·`docs/development.md`가 이미 있어 그대로 두었습니다. 접근성 린트(jsx-a11y)도 이미 있습니다
+- `SECURITY.md`, `ROADMAP.md`, `docs/API.md`, `docs/INTEGRATION.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/adr/001-admin-owns-data-web-reads-api.md`, `.github/PULL_REQUEST_TEMPLATE.md`. 아키텍처·배포·개발 가이드는 `docs/architecture.md`·`docs/DEPLOYMENT.md`·`docs/DEVELOPMENT.md`가 이미 있어 그대로 두었습니다. 접근성 린트(jsx-a11y)도 이미 있습니다
 
 ## 1.5.6 — 2026-12-05
 
@@ -419,7 +419,7 @@ Vercel 팀이 무료 사용량(Fluid Active CPU 4시간) 초과로 2027-01-05까
 
 - 오프라인 E2E(`apps/web/e2e/offline.spec.ts`): localhost 밖 요청을 모두 막고 전시실·관리 화면(게스트)이 내용과 함께 뜨는지, axe 위반과 외부 요청이 없는지 확인. 관리 화면이 꺼진 공개 사이트(포트 3182)에서 사본 대체·상태 안내·검색을 확인
 - 사본 단위 테스트, 안내 스토리(axe)
-- README·`docs/development.md`에 `.env` 없이 로컬·오프라인으로 도는 방법. README 버전 배지를 1.3.0으로 맞춤
+- README·`docs/DEVELOPMENT.md`에 `.env` 없이 로컬·오프라인으로 도는 방법. README 버전 배지를 1.3.0으로 맞춤
 
 ## 1.2.0 — 2026-11-20
 
@@ -443,7 +443,7 @@ Vercel 팀이 무료 사용량(Fluid Active CPU 4시간) 초과로 2027-01-05까
 - 새 유물의 사진은 지금처럼 The Met(38점)과 클리블랜드 미술관(62점) Open Access의 CC0 소장품입니다. 전설 속 유물은 실물이 없으므로 모습이 닮은 소장품이나 그 이야기를 그린 그림을 빌려 쓰고, 대체 텍스트와 '사진 속 실제 소장품'에 사진 속 실제 물건을 밝힙니다. 흑백 기록 사진뿐이거나 원본이 작은 소장품은 고르지 않았습니다. 출처는 `docs/credits.md`에 더했습니다.
 - 1.1.0에서 사진이 작았던 4점(가시 면류관, 샤르우르, 시무르그의 깃털, 봉래산의 구슬 가지)을 긴 변 3000px 원본이 있는 CC0 소장품으로 바꿨습니다(예전 695~900px, 두 점은 흑백). 대체 텍스트·주석·영어 번역·출처도 함께 고쳤습니다.
 - 1.1.0에서 미룬 일본의 셋쇼세키는 1503년의 상연 기록이 남은 노 「셋쇼세키」를 첫 기록으로 삼아 넣었습니다. 제주 「이공본풀이」의 환생꽃은 채록 시기를 확인하지 못해 이번에도 넣지 않았습니다.
-- 새 시드 타일 5,166개(114MB)는 지금처럼 510px 타일·긴 변 최대 3000px로 만들었고, 유물 카드용 썸네일도 함께 만들었습니다. 저장소의 시드 타일은 모두 19,423개, 286MB입니다. 유물을 더 늘리기 전에 타일을 Cloudflare R2로 옮기기를 권합니다(`docs/deployment.md`).
+- 새 시드 타일 5,166개(114MB)는 지금처럼 510px 타일·긴 변 최대 3000px로 만들었고, 유물 카드용 썸네일도 함께 만들었습니다. 저장소의 시드 타일은 모두 19,423개, 286MB입니다. 유물을 더 늘리기 전에 타일을 Cloudflare R2로 옮기기를 권합니다(`docs/DEPLOYMENT.md`).
 
 ### 표기
 
@@ -474,7 +474,7 @@ Vercel 팀이 무료 사용량(Fluid Active CPU 4시간) 초과로 2027-01-05까
 
 - 사진은 지금처럼 The Met(40점)과 클리블랜드 미술관(60점) Open Access의 CC0 소장품입니다. 전설 속 유물은 실물이 없으므로 모습이 닮은 소장품이나 그 이야기를 그린 그림을 빌려 쓰고, 대체 텍스트와 '사진 속 실제 소장품'에 사진 속 실제 물건을 밝힙니다. 출처는 `docs/credits.md`에 더했습니다.
 - 첫 기록 문헌과 연도는 확인되는 것만 적었습니다. 채록 시기를 확인하지 못한 제주 「이공본풀이」의 환생꽃, 일본의 셋쇼세키 같은 이야기는 이번에 넣지 않았습니다.
-- 새 시드 타일 5,165개(86MB)는 지금처럼 510px 타일·긴 변 최대 3000px로 만들었고, 유물 카드용 썸네일도 함께 만들었습니다. 저장소의 시드 타일은 모두 14,144개, 160MB입니다(`docs/deployment.md`).
+- 새 시드 타일 5,165개(86MB)는 지금처럼 510px 타일·긴 변 최대 3000px로 만들었고, 유물 카드용 썸네일도 함께 만들었습니다. 저장소의 시드 타일은 모두 14,144개, 160MB입니다(`docs/DEPLOYMENT.md`).
 
 ### 운영
 

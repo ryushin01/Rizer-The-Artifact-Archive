@@ -19,7 +19,7 @@
 
 ## 다음 후보
 
-- [ ] 시드 타일을 R2(`STORAGE_DRIVER=s3`, `STATIC_TILES_URL`)로 옮기기(유물을 더 늘리기 전에, `docs/deployment.md`)
+- [ ] 시드 타일을 R2(`STORAGE_DRIVER=s3`, `STATIC_TILES_URL`)로 옮기기(유물을 더 늘리기 전에, `docs/DEPLOYMENT.md`)
 - [ ] 유물·해설 추가 큐레이션(원본은 `packages/domain/src/seed`, CC0 소장품만)
 - [x] 유물 비교 보기: 두 유물의 딥줌 뷰어를 나란히 놓고 함께 확대·이동(1.10.0)
 - [x] 아카이브 검색 결과에서 맞은 글자 강조와, 최근 본 유물(이 브라우저에만 저장)(1.8.0)
