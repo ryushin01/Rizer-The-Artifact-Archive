@@ -8,10 +8,6 @@
 
 **[전시실 보기](https://rizer-web-ryushin01.pages.dev/)** · **[관리 화면 보기](https://rizer-admin-ryushin01.pages.dev/login)**: 로그인 화면에서 **게스트로 둘러보기**를 누르면 읽기 전용으로 들어갑니다. · **[디자인 시스템(Storybook)](https://rizer-web-ryushin01.pages.dev/storybook/)**
 
-> **공개 데모(Cloudflare Pages):** 2026-12-06부터 서버 없는 정적 데모로 운영합니다. 전시실은 시드 유물 300점(한국어·영어) 사본으로 모든 화면·검색·딥줌·주석 투어가 되고, 관리 화면은 이 브라우저 안의 게스트 세션으로 대시보드·목록(검색·필터·쪽)·편집·주석 화면을 둘러봅니다. 저장·삭제·업로드·공개 전환은 게스트처럼 거절되고, 큐레이터 로그인·캐시 비우기·초안 미리보기는 서버 모드(`NEXT_PUBLIC_DEMO` 없이 빌드)에서만 됩니다. 로그아웃하면 데모 세션이 지워집니다. 자세히: [배포](docs/DEPLOYMENT.md).
-
-> **RSS 피드:** 유물 추가·수정 소식과 변경 기록(릴리스)을 [`/feed.xml`](https://rizer-web-ryushin01.pages.dev/feed.xml)(RSS 2.0, 한국어, 최근 50건)로 냅니다. 사이트 `<head>`에 자동 발견 링크가 있어 피드 리더에 사이트 주소만 넣어도 찾습니다.
-
 > **프로젝트 상태:** 포트폴리오 프로젝트입니다. 전설 속 유물은 실물이 없으므로, 모습이 닮은 실제 소장품의 공개 도메인(CC0) 사진을 빌려 쓰고, 출처는 아래 [출처](#출처)에 밝힙니다. 해설·주석·합성 이미지는 이 프로젝트에서 새로 만들었습니다.
 
 ## 목차
@@ -22,6 +18,7 @@
 - [시작하기](#시작하기)
 - [프로젝트 구조](#프로젝트-구조)
 - [문서](#문서)
+- [웹 폰트](#웹-폰트)
 - [출처](#출처)
 
 ## 핵심 화면
@@ -67,6 +64,12 @@
 | 주석 편집기                                                                                                            |
 | ---------------------------------------------------------------------------------------------------------------------- |
 | ![방패 사진 위에 영역을 그리고 오른쪽 목록에서 제목·설명·좌표를 고치는 주석 편집기](docs/images/admin-annotations.jpg) |
+
+### 공개 데모
+
+**공개 데모(Cloudflare Pages):** 2026-12-06부터 서버 없는 정적 데모로 운영합니다. 전시실은 시드 유물 300점(한국어·영어) 사본으로 모든 화면·검색·딥줌·주석 투어가 되고, 관리 화면은 이 브라우저 안의 게스트 세션으로 대시보드·목록(검색·필터·쪽)·편집·주석 화면을 둘러봅니다. 저장·삭제·업로드·공개 전환은 게스트처럼 거절되고, 큐레이터 로그인·캐시 비우기·초안 미리보기는 서버 모드(`NEXT_PUBLIC_DEMO` 없이 빌드)에서만 됩니다. 로그아웃하면 데모 세션이 지워집니다. 자세히: [배포](docs/DEPLOYMENT.md).
+
+**RSS 피드:** 유물 추가·수정 소식과 변경 기록(릴리스)을 [`/feed.xml`](https://rizer-web-ryushin01.pages.dev/feed.xml)(RSS 2.0, 한국어, 최근 50건)로 냅니다. 사이트 `<head>`에 자동 발견 링크가 있어 피드 리더에 사이트 주소만 넣어도 찾습니다.
 
 ## 주요 기능
 
@@ -173,12 +176,10 @@ packages/
 | [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md) | 마일스톤과 다음 후보 · 취약점 제보와 비밀값·권한 기준                                    |
 | [변경 기록](CHANGELOG.md)                      | 버전별 변경 사항                                                                         |
 
-## 출처
+## 웹 폰트
 
-| 자료 | 저작자 | 사용 허락 | 원본 |
+| 글꼴 | 저작자 | 사용 허락 | 원본 |
 |---|---|---|---|
-| 유물 사진 (전설 속 유물과 모습이 닮은 실제 소장품) | 메트로폴리탄 미술관, 클리블랜드 미술관 | CC0 (Open Access) | [The Met Open Access](https://www.metmuseum.org/hubs/open-access) · [Cleveland Open Access](https://www.clevelandart.org/open-access) |
-| 블랙레터 R 아이콘 (파비콘·홈 화면 아이콘·로고) | arnikahossain | Flaticon 무료 라이선스(저작자 표기 조건) | [Flaticon "Letter r"](https://www.flaticon.com/free-icon/letter-r_9687622) — [Letter r icons created by arnikahossain - Flaticon](https://www.flaticon.com/free-icons/letter-r) |
 | UnifrakturCook 글꼴 (공개 사이트 제목) | j. 'mach' wust, Peter Wiegel | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/UnifrakturCook) |
 | Song Myung(송명) 글꼴 (공개 사이트) | The Song Myung Project Authors | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Song+Myung) |
 | Nanum Myeongjo(나눔명조) 글꼴 (공개 사이트) | NHN(네이버), 디자인 FONTRIX | SIL OFL 1.1 | [Google Fonts](https://fonts.google.com/specimen/Nanum+Myeongjo) |
@@ -190,5 +191,12 @@ packages/
 | Pretendard 글꼴 (공유 이미지) | 길형진(orioncactus) | SIL OFL 1.1 | [orioncactus/pretendard](https://github.com/orioncactus/pretendard) |
 
 글꼴 파일은 Google Fonts에서 받은 것(SIL OFL 1.1)을 저장소 `apps/<앱>/src/_app/fonts/<글꼴>/`에 두고 함께 배포하며, 라이선스 전문은 같은 폴더의 `OFL.txt`에 있습니다(`node scripts/fonts.mts --download`로 다시 받음).
+
+## 출처
+
+| 자료 | 저작자 | 사용 허락 | 원본 |
+|---|---|---|---|
+| 유물 사진 (전설 속 유물과 모습이 닮은 실제 소장품) | 메트로폴리탄 미술관, 클리블랜드 미술관 | CC0 (Open Access) | [The Met Open Access](https://www.metmuseum.org/hubs/open-access) · [Cleveland Open Access](https://www.clevelandart.org/open-access) |
+| 블랙레터 R 아이콘 (파비콘·홈 화면 아이콘·로고) | arnikahossain | Flaticon 무료 라이선스(저작자 표기 조건) | [Flaticon "Letter r"](https://www.flaticon.com/free-icon/letter-r_9687622) — [Letter r icons created by arnikahossain - Flaticon](https://www.flaticon.com/free-icons/letter-r) |
 
 유물마다 사진 속 실제 소장품과 등록 번호는 [이미지 출처](docs/credits.md)에 있습니다. 해설·주석과 합성 이미지는 이 프로젝트에서 만들었고, 사이트 바닥글의 '이미지·글꼴 출처' 링크가 이 표로 옵니다.
