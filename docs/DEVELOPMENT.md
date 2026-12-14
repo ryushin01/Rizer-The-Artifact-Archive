@@ -226,6 +226,6 @@ CI에서 점수가 흔들리면 업로드된 Lighthouse 보고서에서 `environ
 | 패키지 | 이유 |
 | --- | --- |
 | `typescript` | typescript-eslint가 TypeScript 7을 지원하지 않습니다. 도구는 6, 타입 검사는 별칭 패키지 `typescript-7`(tsc7)로 합니다 |
-| `eslint` | `eslint-config-next`(Next.js 16.4)가 ESLint 9를 기준으로 합니다 |
+| `eslint` | `eslint-config-next`(Next.js 16.5)가 ESLint 9를 기준으로 합니다 |
 | `@types/node` | 실행 환경이 Node.js 24(`.node-version`)라 타입도 24에 맞춥니다 |
 | `postgres` | postgres.js 4는 매개변수 타입·트랜잭션 동작이 바뀌었고 Drizzle 지원이 확인되지 않았습니다. CI는 PGlite로 돌아 운영 드라이버를 검증하지 못하므로, 올릴 때는 Neon에 붙여 직접 확인합니다 |
