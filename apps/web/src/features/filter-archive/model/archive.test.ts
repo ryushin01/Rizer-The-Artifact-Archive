@@ -59,15 +59,28 @@ describe("loadArchive", () => {
     expect(result.effects.call?.some((e) => e.payload.args[0] === 300)).toBe(false);
   });
 
-  it("검색어 입력은 잠시 기다린다", () =>
-    expectSaga(loadArchive, queryChanged({ q: "엑" }))
+  it("검색어 입력은 잠시 기다린 뒤에 불러온다", async () => {
+    const result = await expectSaga(loadArchive, queryChanged({ q: "엑" }))
       .withState(state)
       .provide([
+        // delay(ms)는 안에서 call(delayP, ms)가 된다. 실제로 0.3초를 기다리면 테스트 도구의 제한(250ms)에 걸려
+        // 경고와 함께 사가가 중간에 끊기므로, 기다림만 바로 끝난 것으로 흉내 낸다.
+        { call: (effect, next) => (effect.fn.name === "delayP" ? null : next()) },
         [matchers.call.fn(requestArtifacts), { items: [], total: 0 }],
         [matchers.call.fn(syncUrl), undefined],
       ])
       .delay(300)
-      .run());
+      // 기다림이 끝난 뒤 목록을 받아 저장하고 주소를 맞추는 데까지 간다.
+      .put(fetchSucceeded({ items: [], total: 0 }))
+      .call(syncUrl, state.archive.query)
+      .run();
+    // 0.3초 기다림 → 요청 순서인지 확인한다.
+    const calls = result.effects.call ?? [];
+    const waited = calls.findIndex((e) => e.payload.args[0] === 300);
+    const requested = calls.findIndex((e) => e.payload.fn === requestArtifacts);
+    expect(waited).toBeGreaterThanOrEqual(0);
+    expect(requested).toBeGreaterThan(waited);
+  });
 
   it("실패하면 안내 문구를 남긴다", async () => {
     const result = await expectSaga(loadArchive, retried())
