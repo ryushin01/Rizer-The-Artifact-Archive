@@ -5,7 +5,8 @@ import { loginAsCurator, skipGate } from "./helpers";
 
 /**
  * README 화면 촬영 (pnpm --dir apps/web screenshots). 결과: 저장소 루트의 docs/images/*.jpg
- * 먼저 유물 이미지를 받아 둡니다(pnpm seed:images, Open Access CC0 소장품). 어드민은 새 메모리 DB(시드)로 뜹니다.
+ * 유물 이미지는 저장소에 든 시드 타일(apps/web/public/tiles, 목록은 apps/admin/src/db/seed-images.json)을 쓰므로 따로 받지 않습니다.
+ * 단, apps/admin/.data/storage에 `seed:images --synthetic`으로 만든 무늬 이미지가 있으면 그것이 찍히니 지우고 찍습니다. 어드민은 새 메모리 DB(시드)로 뜹니다.
  * 평소 E2E에는 들어가지 않습니다(SCREENSHOTS=1일 때만 프로젝트가 생김).
  */
 const OUT = "../../docs/images";
