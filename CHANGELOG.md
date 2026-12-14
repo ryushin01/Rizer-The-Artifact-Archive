@@ -1,5 +1,18 @@
 # 변경 기록
 
+## 1.12.1 — 2026-12-14
+
+전시실 Storybook의 아카이브 스토리가 검색 API 흉내를 놓쳐 실제 요청을 내지 않게 하고, README 촬영 안내를 실제와 맞췄습니다. 화면 동작은 그대로입니다.
+
+### 수정
+
+- `Pages/Archive/ArchiveGrid` 스토리의 fetch 흉내: 요청 주소를 `instanceof Request` 대신 모양으로 꺼내고, 정리 함수는 자기 흉내가 걸려 있을 때만 되돌립니다(배포 Storybook에서 "더 보기"가 실제 `/api/search`로 나가 404가 되고 6점이 아니라 4점으로 남는다는 검수 보고에 대한 견고화. 로컬·운영에서 재현되지는 않았습니다)
+- `Features/ArchiveFilters`의 `ChooseGallery` 스토리가 흉내 없이 실제 `/api/search?gallery=norse&limit=24`를 불러 배포 Storybook에서 404가 나던 것을 빈 결과 흉내로 막았습니다
+
+### 문서
+
+- README 명령 표와 촬영 스크립트 머리 설명에서 "먼저 `pnpm seed:images`"를 뺐습니다. 촬영은 저장소의 시드 타일과 `seed-images.json`으로 되고, `seed:images --synthetic`으로 만든 로컬 스토리지가 있으면 오히려 무늬 이미지가 찍힙니다
+
 ## 1.12.0 — 2026-12-08
 
 관리 화면의 유물 편집 폼이 고치던 내용을 브라우저에 임시 저장합니다. 저장하지 않고 떠났다가 다시 들어오면 복원하거나 버릴 수 있습니다.
