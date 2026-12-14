@@ -9,6 +9,15 @@ import { ArchiveGrid } from "./archive-grid";
 const first = [0, 1, 2, 3].map((i) => makeArtifactFixture(i));
 const rest = [4, 5].map((i) => makeArtifactFixture(i, { title: `더 불러온 유물 ${i}` }));
 
+/**
+ * fetch가 받은 값(문자열·URL·Request)에서 주소를 꺼낸다. RTK Query(fetchBaseQuery)는 Request 객체로 부른다.
+ * `instanceof Request`는 Request가 다른 창의 것이거나 바꿔 끼워져 있으면 거짓이 되어 실제 요청이 나가므로 모양으로 가린다.
+ */
+function requestUrl(input: RequestInfo | URL): string {
+  if (typeof input === "string") return input;
+  return "url" in input ? input.url : input.href;
+}
+
 const meta = {
   title: "Pages/Archive/ArchiveGrid",
   component: ArchiveGrid,
@@ -18,17 +27,17 @@ const meta = {
   // "더 보기"가 부르는 공개 사이트의 검색 API를 흉내 낸다. 다음 묶음(2점)을 돌려준다.
   beforeEach: () => {
     const original = window.fetch;
-    window.fetch = async (input, init) => {
-      // RTK Query(fetchBaseQuery)는 Request 객체로 부른다.
-      const url = input instanceof Request ? input.url : String(input);
-      if (url.includes("/api/search")) {
+    const mock: typeof window.fetch = async (input, init) => {
+      if (requestUrl(input).includes("/api/search")) {
         const body: ArtifactListResponse = { items: rest, total: 6 };
         return new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
       }
       return original(input, init);
     };
+    window.fetch = mock;
     return () => {
-      window.fetch = original;
+      // 다른 스토리가 그 사이에 자기 흉내를 끼웠으면 건드리지 않는다(늦게 도는 정리가 남의 흉내를 지우면 실제 요청이 나간다).
+      if (window.fetch === mock) window.fetch = original;
     };
   },
 } satisfies Meta<typeof ArchiveGrid>;
