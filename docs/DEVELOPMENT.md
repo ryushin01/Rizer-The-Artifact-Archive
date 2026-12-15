@@ -73,7 +73,7 @@
 
 - **시각 회귀(`e2e/visual.spec.ts`):** 주요 화면(첫 화면·아카이브·유물 상세·영어판·404·관리 화면 로그인·대시보드, 데스크톱·모바일)과 공개 사이트 Storybook의 모든 스토리를 `toHaveScreenshot`으로 기준 이미지(`e2e/__screenshots__`)와 비교합니다.
   - 움직임은 멈추거나 가립니다: 사이트 움직임 끄기 + `prefers-reduced-motion`(화면 전환·첫 화면 슬라이드·스크롤 연출), `animations: "disabled"`, 딥줌 타일과 주석 표시는 `e2e/visual.css`로 숨김, 브라우저 시계 고정(관리 화면 시계·요일), 언어·시간대 고정.
-  - 글꼴 렌더링이 운영체제마다 달라 Linux에서만 비교합니다(macOS에서는 건너뜀). CI는 Playwright 공식 Docker 이미지(`mcr.microsoft.com/playwright:v1.65.1-noble`) 안에서 돌립니다.
+  - 글꼴 렌더링이 운영체제마다 달라 Linux에서만 비교합니다(macOS에서는 건너뜀). CI는 Playwright 공식 Docker 이미지(`mcr.microsoft.com/playwright:v1.66.0-noble`) 안에서 돌립니다.
   - 화면을 일부러 바꿨으면 기준을 새로 찍습니다: GitHub Actions에서 CI를 브랜치로 손으로 실행하며 `update-visual`을 켜고, 결과물 `visual-baseline`을 받아 `apps/web/e2e/__screenshots__`에 덮어써 커밋합니다. 실패했을 때 올라가는 `visual-diff`에는 기준·실제·차이 이미지가 있습니다.
 - **Web Vitals(`e2e/vitals.spec.ts`):** 첫 화면·아카이브·유물 상세·영어판 첫 화면의 LCP(2.5초 이하)와 CLS(0.1 이하)를 프로덕션 빌드에서 잽니다(Lighthouse CI와 같은 기준). 긴 작업 시간은 기록만 합니다. CPU를 나눠 쓰면 흔들려 워커 하나로 돌립니다(`pnpm --filter @rizer/web e2e:vitals`).
 - **관리 화면 API 부하(로컬 전용):** E2E 값으로 관리 화면을 띄운 뒤 `pnpm --filter @rizer/admin load [-- --concurrency 20 --seconds 20]`. 공개 API의 목록·검색·상세를 섞어 부르고 초당 요청 수와 p50·p95·p99를 찍습니다. localhost가 아닌 주소는 거절합니다(운영 DB 부하 금지). 서버끼리 쓰는 Bearer 비밀값으로 IP별 요청 제한을 받지 않고 서버·DB 자체를 잽니다.

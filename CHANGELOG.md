@@ -1,5 +1,18 @@
 # 변경 기록
 
+## 1.12.2 — 2026-12-15
+
+Dependabot이 올린 의존성 PR 10개(19건)를 ryushin01 커밋으로 다시 만들어 넣었습니다. 화면 동작은 그대로입니다.
+
+### 의존성
+
+- 개발 도구 묶음 10건(#96 대체): `@lhci/cli` 0.17.0, `lint-staged` 17.7.0, `turbo` 2.11.14, `@playwright/test` 1.66.0, `@testing-library/user-event` 14.6.15, `@types/node` 24.19.5, `@types/react` 19.3.3, `eslint-config-next` 16.5.1, `jsdom` 31.1.0 이상, `typescript-eslint` 8.75.0
+- 패치·마이너 9건(#97~#105 대체): `@aws-sdk/client-s3`·`s3-request-presigner` 3.1189.0, `ky` 2.3.0, `@sentry/browser` 11.26.0 이상, `lucide-react` 1.89.0 이상, `next` 16.5.1, `@electric-sql/pglite` 0.6.3, `sharp` 0.35.6, `eslint-config-prettier` 10.2.0, `postgres` 3.4.11
+
+### 운영
+
+- CI 시각 회귀(`visual`)의 Playwright 공식 이미지를 `v1.66.0-noble`로 맞췄습니다. #96은 1.65.1 이미지 안에서 1.66.0 브라우저를 찾지 못해 실패했습니다
+
 ## 1.12.1 — 2026-12-14
 
 전시실 Storybook의 아카이브 스토리가 검색 API 흉내를 놓쳐 실제 요청을 내지 않게 하고, README 촬영 안내를 실제와 맞췄습니다. 화면 동작은 그대로입니다.
