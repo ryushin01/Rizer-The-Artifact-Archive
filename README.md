@@ -165,15 +165,15 @@ packages/
 | [개발 가이드](docs/DEVELOPMENT.md)             | 명령, 환경 변수, 시드 이미지, 테스트, CI, 코드 주석·React 문법 규칙, 알려진 함정         |
 | [아키텍처](docs/architecture.md)               | 앱 구성, 데이터 흐름, 딥줌·주석, 상태 관리, 접근성                                       |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md) | 조회와 저장 후 갱신, 아카이브 검색, 업로드와 타일 생성, 초안 미리보기, 오프라인 대체, 딥줌 뷰어와 안내 투어, 정적 데모 빌드와 배포 |
+| [디자인 시스템](docs/DESIGN_SYSTEM.md)         | 전시실의 토큰·공용 부품, 관리 화면의 shadcn/ui 컴포넌트와 데스크톱 모양 테마             |
+| [접근성 점검](docs/accessibility.md)           | KWCAG 2.2 33개 항목별 점검 기록과 한계                                                   |
 | [API](docs/API.md)                             | 공개 API·검색·캐시 비우기·초안 미리보기 라우트와 관리 화면의 서버 액션                   |
 | [외부 연동](docs/INTEGRATION.md)               | DB·스토리지·로그인·배포처 같은 바깥 서비스와, 없을 때의 동작                             |
-| [디자인 시스템](docs/DESIGN_SYSTEM.md)         | 전시실의 토큰·공용 부품, 관리 화면의 shadcn/ui 컴포넌트와 데스크톱 모양 테마             |
 | [배포](docs/DEPLOYMENT.md)                     | Cloudflare Pages 정적 데모(전시실·관리 화면·타일), Vercel 서버 모드로 되돌리는 방법       |
 | [운영 런북](docs/RUNBOOK.md)                   | 확인할 곳, 심각도, 롤백, 자주 겪는 상황                                                  |
 | [기술 결정(ADR-001)](docs/adr/001-admin-owns-data-web-reads-api.md) | 관리 화면이 데이터를 갖고 전시실은 공개 API만 읽는 구성을 고른 까닭 |
-| [접근성 점검](docs/accessibility.md)           | KWCAG 2.2 33개 항목별 점검 기록과 한계                                                   |
-| [이미지 출처](docs/credits.md)                 | 유물별 사진 출처와 라이선스                                                              |
 | [로드맵](ROADMAP.md) · [보안 정책](SECURITY.md) | 마일스톤과 다음 후보 · 취약점 제보와 비밀값·권한 기준                                    |
+| [이미지 출처](docs/credits.md)                 | 유물별 사진 출처와 라이선스                                                              |
 | [변경 기록](CHANGELOG.md)                      | 버전별 변경 사항                                                                         |
 
 ## 웹 폰트
