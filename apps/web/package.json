@@ -30,7 +30,7 @@
     "@reduxjs/toolkit": "^2.16.0",
     "@rizer/config": "workspace:*",
     "@rizer/domain": "workspace:*",
-    "@sentry/browser": "^11.26.0",
+    "@sentry/browser": "^11.28.0",
     "ky": "^2.3.0",
     "next": "16.5.1",
     "openseadragon": "^6.1.1",
