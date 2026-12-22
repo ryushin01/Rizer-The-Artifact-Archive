@@ -1,6 +1,6 @@
 # API
 
-관리 화면(`apps/admin`)이 공개 API를 내보내고, 전시실(`apps/web`)은 서버에서 이를 읽습니다. 계약 타입은 `packages/domain`의 `api.ts`입니다. 구성 배경은 `docs/architecture.md`, 보안은 `SECURITY.md` 참고.
+관리 화면(`apps/admin`)이 공개 API를 내보내고, 전시실(`apps/web`)은 서버에서 이를 읽습니다. 계약 타입은 `packages/domain`의 `api.ts`입니다. 구성 배경은 `docs/ARCHITECTURE.md`, 보안은 `SECURITY.md` 참고.
 
 ## 관리 화면(`apps/admin`)
 

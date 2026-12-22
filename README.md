@@ -134,10 +134,10 @@ pnpm dev           # 관리 화면 http://localhost:3000, 공개 사이트 http:
 
 | 단계 | 검사 | 기준 |
 | --- | --- | --- |
-| `static` | 의존성 취약점, 타입 검사, 린트(FSD 경계·jsx-a11y) | 오류 0 |
+| `static` | 의존성 취약점, 서식(Prettier), 스타일 린트(Stylelint), 타입 검사, 린트(FSD 경계·jsx-a11y, Steiger) | 오류 0 |
 | `unit` | Vitest 단위 + 커버리지(`@vitest/coverage-v8`) | 로직 계층(`shared/lib`·`*/model`·`*/api`·사가) 80% 이상, 전체는 기준을 정한 때의 값 아래로 못 내려감 |
 | `storybook` | 두 앱의 모든 스토리 + axe | 접근성 위반이면 실패 |
-| `offline` | 바깥 연결을 막은 채 두 앱 빌드(`scripts/offline-build.mts`) | 인터넷 없이 빌드 성공 |
+| `seed` · `offline` · `build` | 합성 딥줌 이미지, 바깥 연결을 막은 채 두 앱 빌드(`scripts/offline-build.mts`), 두 앱 빌드(E2E 값) | 인터넷 없이 빌드 성공 |
 | `e2e` | Playwright E2E(오프라인 네 상태 포함), 모든 화면·상태 axe | 실패 0 |
 | `perf` | size-limit, Web Vitals(무거운 화면), Lighthouse CI | JS 480 kB·CSS 96 kB, LCP 2.5초·CLS 0.1, 성능 90·접근성 100·권장 95·SEO 90 |
 | `visual` | 시각 회귀(주요 화면 데스크톱·모바일, Storybook 스토리) | 기준 이미지(Linux, Playwright Docker)와 같음 |
@@ -163,7 +163,7 @@ packages/
 | 문서                                           | 내용                                                                                     |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | [개발 가이드](docs/DEVELOPMENT.md)             | 명령, 환경 변수, 시드 이미지, 테스트, CI, 코드 주석·React 문법 규칙, 알려진 함정         |
-| [아키텍처](docs/architecture.md)               | 앱 구성, 데이터 흐름, 딥줌·주석, 상태 관리, 접근성                                       |
+| [아키텍처](docs/ARCHITECTURE.md)               | 앱 구성, 데이터 흐름, 딥줌·주석, 상태 관리, 접근성                                       |
 | [시퀀스 다이어그램](docs/sequence-diagrams.md) | 조회와 저장 후 갱신, 아카이브 검색, 업로드와 타일 생성, 초안 미리보기, 오프라인 대체, 딥줌 뷰어와 안내 투어, 정적 데모 빌드와 배포 |
 | [디자인 시스템](docs/DESIGN_SYSTEM.md)         | 전시실의 토큰·공용 부품, 관리 화면의 shadcn/ui 컴포넌트와 데스크톱 모양 테마             |
 | [접근성 점검](docs/accessibility.md)           | KWCAG 2.2 33개 항목별 점검 기록과 한계                                                   |
