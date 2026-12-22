@@ -2,11 +2,11 @@
 
 ## 1.12.5 — 2026-12-23
 
-Dependabot이 올린 의존성 PR 6개(19건)를 ryushin01 커밋으로 다시 만들어 넣었습니다. Storybook을 11로 올리며 전시실 Storybook 빌드 설정을 맞췄습니다. 화면 동작은 그대로입니다.
+Dependabot이 올린 의존성 PR 7개(21건)를 ryushin01 커밋으로 다시 만들어 넣었습니다. Storybook을 11로 올리며 전시실 Storybook 빌드 설정을 맞췄습니다. 화면 동작은 그대로입니다.
 
 ### 의존성
 
-- 개발 도구 묶음 13건(#113 대체): Storybook 11.0.3(`storybook`·`addon-a11y`·`addon-docs`·`addon-vitest`·`nextjs-vite`), `@lhci/cli` 0.18.0, `prettier` 3.10.3, `turbo` 2.11.17, `@playwright/test` 1.66.1, `@types/react` 19.3.4, `eslint-config-next` 16.5.3, `tsx` 4.23.16, `typescript-eslint` 8.76.0
+- 개발 도구 묶음 15건(#113·#125 대체): Storybook 11.0.3(`storybook`·`addon-a11y`·`addon-docs`·`addon-vitest`·`nextjs-vite`), `@lhci/cli` 0.18.0, `prettier` 3.10.3, `turbo` 2.11.17, `@playwright/test` 1.66.1, `@types/react` 19.3.4, `eslint-config-next` 16.5.3, `tsx` 4.23.16, `typescript-eslint` 8.76.0, `steiger` 0.11.0, `@feature-sliced/steiger-plugin` 0.9.0
 - 운영 6건(#114~#118 대체): `@aws-sdk/client-s3`·`s3-request-presigner` 3.1193.0, `tw-animate-css` 1.5.0, `next` 16.5.3, `lucide-react` 1.94.0, `@sentry/browser` 11.28.0
 
 ### 운영
