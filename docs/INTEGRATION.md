@@ -17,4 +17,4 @@
 
 ## 이미지·딥줌
 
-딥줌은 OpenSeadragon이 DZI 타일을 읽습니다. 시드 타일은 전시실 `/tiles` 정적 파일(정적 데모는 타일 사이트 `rizer-tiles-ryushin01.pages.dev`), 새 이미지는 스토리지입니다. 이미지는 DB에 스토리지 키로 저장하고 공개 API가 응답할 때 공개 주소로 바꿉니다(`docs/architecture.md`). 사진은 CC0 소장품만 쓰고 출처를 `source`에 밝힙니다(`docs/credits.md`).
+딥줌은 OpenSeadragon이 DZI 타일을 읽습니다. 시드 타일은 전시실 `/tiles` 정적 파일(정적 데모는 타일 사이트 `rizer-tiles-ryushin01.pages.dev`), 새 이미지는 스토리지입니다. 이미지는 DB에 스토리지 키로 저장하고 공개 API가 응답할 때 공개 주소로 바꿉니다(`docs/ARCHITECTURE.md`). 사진은 CC0 소장품만 쓰고 출처를 `source`에 밝힙니다(`docs/credits.md`).

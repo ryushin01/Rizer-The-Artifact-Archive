@@ -9,7 +9,7 @@
 - 화면 축: 전시실(공개 웹) · 큐레이터 어드민
 - RSS: 전시실 `/feed.xml`(RSS 2.0, 한국어, 유물 소식 30건 + 변경 기록, 최대 50건). `<head>`에 자동 발견 링크(`alternates.types`). 변경 기록은 서버리스에 `CHANGELOG.md`가 없어 `apps/web/src/shared/feed/changelog-entries.json` 사본을 쓰므로, **CHANGELOG.md를 고치는 PR(버전 올림)은 `pnpm --filter @rizer/web changelog`를 돌려 사본도 함께 커밋**합니다(안 하면 단위 테스트가 실패).
 - 운영(Cloudflare Pages 정적 데모): 전시실 https://rizer-web-ryushin01.pages.dev · 관리 화면 https://rizer-admin-ryushin01.pages.dev/login (**게스트로 둘러보기**, 브라우저 안 세션·읽기 전용) · Storybook https://rizer-web-ryushin01.pages.dev/storybook/ · 시드 타일 https://rizer-tiles-ryushin01.pages.dev
-- 먼저 `README.md`, `docs/DEVELOPMENT.md`(명령·환경 변수·알려진 함정), `docs/architecture.md`(데이터 흐름·FSD·상태 관리·접근성)를 읽습니다. 그 밖에 `docs/sequence-diagrams.md`(흐름 7개), `docs/DEPLOYMENT.md`, `docs/API.md`, `docs/INTEGRATION.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/accessibility.md`, `docs/credits.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`가 있습니다.
+- 먼저 `README.md`, `docs/DEVELOPMENT.md`(명령·환경 변수·알려진 함정), `docs/ARCHITECTURE.md`(데이터 흐름·FSD·상태 관리·접근성)를 읽습니다. 그 밖에 `docs/sequence-diagrams.md`(흐름 7개), `docs/DEPLOYMENT.md`, `docs/API.md`, `docs/INTEGRATION.md`, `docs/DESIGN_SYSTEM.md`, `docs/RUNBOOK.md`, `docs/accessibility.md`, `docs/credits.md`, `docs/adr/`, `ROADMAP.md`, `SECURITY.md`가 있습니다.
 
 ## 2. 기술 스택과 구조
 
