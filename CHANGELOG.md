@@ -1,5 +1,19 @@
 # 변경 기록
 
+## 1.12.5 — 2026-12-23
+
+Dependabot이 올린 의존성 PR 6개(19건)를 ryushin01 커밋으로 다시 만들어 넣었습니다. Storybook을 11로 올리며 전시실 Storybook 빌드 설정을 맞췄습니다. 화면 동작은 그대로입니다.
+
+### 의존성
+
+- 개발 도구 묶음 13건(#113 대체): Storybook 11.0.3(`storybook`·`addon-a11y`·`addon-docs`·`addon-vitest`·`nextjs-vite`), `@lhci/cli` 0.18.0, `prettier` 3.10.3, `turbo` 2.11.17, `@playwright/test` 1.66.1, `@types/react` 19.3.4, `eslint-config-next` 16.5.3, `tsx` 4.23.16, `typescript-eslint` 8.76.0
+- 운영 6건(#114~#118 대체): `@aws-sdk/client-s3`·`s3-request-presigner` 3.1193.0, `tw-animate-css` 1.5.0, `next` 16.5.3, `lucide-react` 1.94.0, `@sentry/browser` 11.28.0
+
+### 운영
+
+- Storybook 11은 Vite의 `public`을 `staticDirs`로 직접 복사하고 `viteFinal`의 `publicDir: false`를 보지 않아, 전시실 `build-storybook`이 `public`을 그 안의 `public/storybook`으로 복사하려다 `ERR_FS_CP_EINVAL`로 멈췄습니다(#113 CI 실패 원인). `.storybook/main.ts`의 `staticDirs`에서 앱과 함께 배포할 때만 `public`을 빼도록 바꿨습니다(딥줌 타일을 복사하지 않는 동작은 그대로)
+- CI 시각 회귀의 Playwright 공식 이미지를 `v1.66.1-noble`로 맞췄습니다
+
 ## 1.12.4 — 2026-12-23
 
 `pnpm storybook`이 Storybook 대신 없는 명령 `10.6.10`을 실행하던 문제를 고쳤습니다. 화면 동작은 그대로입니다.
