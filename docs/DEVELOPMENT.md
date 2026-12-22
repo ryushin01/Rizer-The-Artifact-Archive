@@ -25,7 +25,7 @@
 | `pnpm test` / `test:coverage` | 단위 테스트(Vitest) |
 | `pnpm test:storybook` | 두 앱의 모든 스토리를 Chromium에서 그리고 axe 접근성 검사 |
 | `pnpm storybook` | 공개 사이트 Storybook 개발 서버(6006). 관리 화면은 `pnpm --filter @rizer/admin storybook`(6007) |
-| `pnpm e2e` | 두 앱을 프로덕션 빌드로 띄워 E2E(관리 3180, 공개 3181, 메모리 DB) |
+| `pnpm e2e` | 두 앱을 프로덕션 빌드로 띄워 E2E(관리 3180, 공개 3181, 관리 화면을 끈 공개 3182, 운영 DB가 끊긴 관리 3183, 메모리 DB) |
 | `pnpm build` | 프로덕션 빌드(서버 모드) |
 | `pnpm --filter @rizer/web build:static` / `pnpm --filter @rizer/admin build:static` | 정적 데모 빌드(`NEXT_PUBLIC_DEMO=1`, 각 앱 `out/`). 배포는 `deploy:static`·`deploy:tiles`([배포](DEPLOYMENT.md)) |
 | `pnpm tiles <원본> <출력 폴더> [이름]` | 큰 원본을 로컬에서 타일로 자른다 |
@@ -209,7 +209,7 @@ CI에서 점수가 흔들리면 업로드된 Lighthouse 보고서에서 `environ
 
 ## 모니터링
 
-공개 사이트(`apps/web`)는 `instrumentation-client.ts`에서 `shared/lib/monitoring`을 켜고, Sentry와 web-vitals는 나중에 따로 받습니다. Sentry는 페이지를 다 받은 뒤(load) 브라우저가 한가할 때 받고, load가 10초 안에 오지 않으면 그때 바로 받습니다.
+공개 사이트(`apps/web`)는 `apps/web/src/instrumentation-client.ts`에서 `shared/lib/monitoring`을 켜고, Sentry와 web-vitals는 나중에 따로 받습니다. Sentry는 페이지를 다 받은 뒤(load) 브라우저가 한가할 때 받고, load가 10초 안에 오지 않으면 그때 바로 받습니다.
 
 | 환경 변수 | 내용 |
 | --- | --- |
@@ -221,7 +221,7 @@ CI에서 점수가 흔들리면 업로드된 Lighthouse 보고서에서 `environ
 
 ## 의존성 갱신 (Dependabot)
 
-`.github/dependabot.yml`이 npm 패키지와 GitHub Actions를 매주 확인하고, 개발용 패키지는 한 PR로 묶습니다. 아래 패키지는 주 버전 갱신을 받지 않습니다.
+`.github/dependabot.yml`이 npm 패키지와 GitHub Actions를 매주(월요일 09:00, 한국 시각) 확인하고, 개발용 패키지(`dev-tools`)와 `@aws-sdk/*`(`aws-sdk`, 한쪽만 올리면 `@smithy/core`가 두 벌이 되어 타입 검사가 깨짐)는 각각 한 PR로 묶습니다. 봇 PR은 그대로 병합하지 않고 같은 변경을 ryushin01 커밋으로 다시 만들어 병합한 뒤 원래 PR은 사유 댓글과 함께 닫습니다. 아래 패키지는 주 버전 갱신을 받지 않습니다.
 
 | 패키지 | 이유 |
 | --- | --- |
