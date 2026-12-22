@@ -253,7 +253,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     container:
-      image: mcr.microsoft.com/playwright:v1.66.0-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
       options: --ipc=host
     steps:
       # 캐시 압축(zstd)이 러너와 같아야 앞 작업의 캐시를 받는다. git은 체크아웃과 Turborepo 해시에 쓴다.
