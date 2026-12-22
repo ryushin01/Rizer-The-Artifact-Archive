@@ -1,6 +1,6 @@
 {
   "name": "rizer",
-  "version": "1.12.3",
+  "version": "1.12.4",
   "private": true,
   "packageManager": "pnpm@12.16.1",
   "scripts": {
@@ -14,7 +14,7 @@
     "test": "turbo run test",
     "test:coverage": "turbo run test:coverage",
     "test:storybook": "turbo run test:storybook",
-    "storybook": "10.6.10",
+    "storybook": "turbo run storybook --filter=@rizer/web",
     "e2e": "turbo run e2e",
     "check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check.mts",
     "seed:images": "pnpm --filter @rizer/admin seed:images",

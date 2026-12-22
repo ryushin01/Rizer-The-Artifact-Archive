@@ -1,6 +1,6 @@
 {
   "name": "@rizer/admin",
-  "version": "1.12.3",
+  "version": "1.12.4",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
@@ -19,7 +19,7 @@
     "load": "node scripts/load-public-api.mts",
     "export:seed-tiles": "tsx scripts/export-seed-tiles.mts",
     "test:storybook": "vitest run --project storybook",
-    "storybook": "10.6.10",
+    "storybook": "storybook dev -p 6007",
     "analyze": "next analyze"
   },
   "dependencies": {
