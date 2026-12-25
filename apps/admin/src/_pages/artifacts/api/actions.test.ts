@@ -54,6 +54,7 @@ beforeEach(() => {
   vi.mocked(getEditor).mockReset();
   vi.mocked(getEditor).mockResolvedValue(curator);
   vi.mocked(notifyWeb).mockReset();
+  vi.mocked(notifyWeb).mockResolvedValue(true);
   vi.mocked(revalidatePath).mockReset();
 });
 

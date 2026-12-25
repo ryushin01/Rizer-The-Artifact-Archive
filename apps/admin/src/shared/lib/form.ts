@@ -16,6 +16,12 @@ export type FormState =
 /** 메뉴 등에서 바로 실행하는 액션의 결과 */
 export type ActionResult = { ok: boolean; message: string };
 
+/** 저장은 됐지만 공개 사이트에 알리지 못했을 때 성공 안내 뒤에 붙이는 말 */
+export const WEB_STALE_NOTICE = "공개 사이트에는 아직 반영되지 않았습니다. 잠시 뒤 다시 저장해 주세요.";
+
+/** 공개 사이트에 알리지 못했으면(notified가 false) 성공 안내 뒤에 그 사실을 덧붙입니다. */
+export const withWebNotice = (message: string, notified: boolean) => (notified ? message : `${message} ${WEB_STALE_NOTICE}`);
+
 /** 낙관적 잠금에 걸렸을 때(화면을 연 뒤 다른 곳에서 먼저 저장함)의 안내 */
 export const CONFLICT_MESSAGE =
   "이 화면을 연 뒤 다른 곳에서 먼저 저장했습니다. 덮어쓰지 않았습니다. 고친 내용을 따로 적어 두고 새로 고친 뒤 다시 저장해 주세요.";

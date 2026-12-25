@@ -21,7 +21,7 @@ Workers 무료 요금제(요청당 CPU 10ms)로는 서버를 옮길 수 없어 �
 
 ## 배포 명령
 
-`main`에 푸시(병합)되면 `.github/workflows/deploy.yml`이 공개 사이트와 관리 화면을 올립니다(아래 `deploy:static` 두 줄). 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Pages 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 건너뜁니다. 타일 사이트와 손 배포는 `main`을 받은 이 Mac에서 올립니다(`wrangler login`된 계정, wrangler 4.161.0).
+`main`에 푸시(병합)되면 `.github/workflows/deploy.yml`이 공개 사이트와 관리 화면을 올립니다(아래 `deploy:static` 두 줄). 저장소 시크릿 `CLOUDFLARE_API_TOKEN`(Pages 편집 권한)·`CLOUDFLARE_ACCOUNT_ID`를 쓰고, 없으면 경고 표시를 남기고 건너뜁니다. 손으로 실행(`workflow_dispatch`)해도 `main`에서만 배포하고(다른 브랜치를 고르면 작업을 건너뜀), 올린 뒤 전시실·관리 화면 주소가 뜨는지 확인해 실패하면 작업이 실패합니다. 타일 사이트와 손 배포는 `main`을 받은 이 Mac에서 올립니다(`wrangler login`된 계정, wrangler 4.161.0).
 
 ```bash
 pnpm --filter @rizer/web deploy:tiles     # 시드 타일이 바뀌었을 때만(약 1만 9천 개, 처음 한 번)

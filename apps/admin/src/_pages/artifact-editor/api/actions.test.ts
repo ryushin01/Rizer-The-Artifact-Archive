@@ -17,7 +17,7 @@ import { createArtifactRepository } from "@/server/artifacts/repository";
 import { getEditor } from "@/server/auth/guard";
 import { notifyWeb } from "@/server/revalidate";
 import { getStorage } from "@/server/storage";
-import { CONFLICT_MESSAGE, type FormState, MISSING_VERSION_MESSAGE } from "@/shared/lib/form";
+import { CONFLICT_MESSAGE, type FormState, MISSING_VERSION_MESSAGE, WEB_STALE_NOTICE } from "@/shared/lib/form";
 
 import { deleteArtifactAction, saveArtifactAction, setStatusAction } from "./actions";
 
@@ -85,6 +85,7 @@ beforeEach(async () => {
   vi.mocked(getEditor).mockReset();
   vi.mocked(getEditor).mockResolvedValue(curator);
   vi.mocked(notifyWeb).mockReset();
+  vi.mocked(notifyWeb).mockResolvedValue(true);
   vi.mocked(revalidatePath).mockReset();
   vi.mocked(redirect).mockClear();
 });
@@ -93,6 +94,16 @@ afterEach(async () => {
 });
 
 describe("saveArtifactAction: 고치기", () => {
+  it("공개 사이트에 알리지 못하면 저장 안내에 아직 반영되지 않았다고 덧붙인다", async () => {
+    await openTestDb();
+    vi.mocked(notifyWeb).mockResolvedValue(false);
+    const form = toFormData({ id: ID, expectedVersion: await contentVersion(), title: "새 이름의 검" });
+    expect(await saveArtifactAction(idle, form)).toEqual({
+      status: "success",
+      message: `「새 이름의 검」을(를) 저장했습니다. ${WEB_STALE_NOTICE}`,
+    });
+  });
+
   it("고친 내용을 저장하고 안내한 뒤 공개 사이트에 알린다", async () => {
     await openTestDb();
     const form = toFormData({ id: ID, expectedVersion: await contentVersion(), title: "새 이름의 검" });
@@ -177,6 +188,12 @@ describe("saveArtifactAction: 새로 만들기", () => {
 });
 
 describe("setStatusAction", () => {
+  it("공개 사이트에 알리지 못하면 성공 안내에 아직 반영되지 않았다고 덧붙인다", async () => {
+    await openTestDb();
+    vi.mocked(notifyWeb).mockResolvedValue(false);
+    expect(await setStatusAction(ID, "draft")).toEqual({ ok: true, message: `비공개로 바꿨습니다. ${WEB_STALE_NOTICE}` });
+  });
+
   it("비공개로 바꾸고 공개 사이트에 알린다", async () => {
     await openTestDb();
     expect(await setStatusAction(ID, "draft")).toEqual({ ok: true, message: "비공개로 바꿨습니다." });

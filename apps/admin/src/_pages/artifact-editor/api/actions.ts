@@ -21,6 +21,7 @@ import {
   formError,
   type FormState,
   MISSING_VERSION_MESSAGE,
+  withWebNotice,
 } from "@/shared/lib/form";
 
 /**
@@ -54,9 +55,9 @@ export async function saveArtifactAction(_prev: FormState, formData: FormData): 
     const saved = await repo.update(id, input, { ...source, parts: before.source.parts ?? [] }, new Date(), expected);
     if (!saved) return formError(values, CONFLICT_MESSAGE);
     // 공개 사이트에 캐시를 비우라고 알립니다. 주소를 바꿨으면 옛 주소와 새 주소를 모두 알립니다(Set으로 겹침 제거).
-    await notifyWeb([...new Set([before.slug, input.slug])]);
+    const notified = await notifyWeb([...new Set([before.slug, input.slug])]);
     revalidatePath("/artifacts");
-    return { status: "success", message: `「${input.title}」을(를) 저장했습니다.` };
+    return { status: "success", message: withWebNotice(`「${input.title}」을(를) 저장했습니다.`, notified) };
   }
 
   const newId = await repo.create(input, source);
@@ -76,10 +77,10 @@ export async function setStatusAction(id: string, status: ArtifactStatus): Promi
     return { ok: false, message: "이미지를 올린 뒤에 공개할 수 있습니다." };
   }
   await repo.setStatus(id, status);
-  await notifyWeb([current.slug]);
+  const notified = await notifyWeb([current.slug]);
   revalidatePath("/artifacts");
   revalidatePath(`/artifacts/${id}`);
-  return { ok: true, message: status === "published" ? "공개했습니다." : "비공개로 바꿨습니다." };
+  return { ok: true, message: withWebNotice(status === "published" ? "공개했습니다." : "비공개로 바꿨습니다.", notified) };
 }
 
 /** 삭제. 원본과 타일도 스토리지에서 지웁니다. */

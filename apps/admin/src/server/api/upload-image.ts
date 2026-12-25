@@ -12,6 +12,7 @@ import { getEditor } from "@/server/auth/guard";
 import { ACCEPTED_TYPES, extensionOf, imageErrorMessage, MAX_UPLOAD_BYTES, originalKey, tileAndUpload } from "@/server/images/process";
 import { notifyWeb } from "@/server/revalidate";
 import { getStorage } from "@/server/storage";
+import { withWebNotice } from "@/shared/lib/form";
 
 /**
  * 로컬 스토리지용 업로드. 원본을 받아 저장하고 바로 타일로 자릅니다.
@@ -42,9 +43,9 @@ export async function uploadImageHandler(request: NextRequest, { params }: { par
     const image = await tileAndUpload(storage, id, { key, body }, artifact.image);
     await repo.setImage(id, image);
     // 공개 사이트의 캐시를 비우고, 관리 화면의 이 유물 화면도 다시 그리게 합니다.
-    await notifyWeb([artifact.slug]);
+    const notified = await notifyWeb([artifact.slug]);
     revalidatePath(`/artifacts/${id}`);
-    return NextResponse.json({ message: `타일 ${image.tileCount.toLocaleString("ko-KR")}개를 만들었습니다.` });
+    return NextResponse.json({ message: withWebNotice(`타일 ${image.tileCount.toLocaleString("ko-KR")}개를 만들었습니다.`, notified) });
   } catch (error) {
     console.error("[upload] 타일링 실패", error);
     const message = imageErrorMessage(error);

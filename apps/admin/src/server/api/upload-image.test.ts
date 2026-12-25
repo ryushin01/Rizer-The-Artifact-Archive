@@ -78,6 +78,7 @@ beforeEach(async () => {
   vi.mocked(tileAndUpload).mockReset();
   vi.mocked(tileAndUpload).mockResolvedValue(tiled);
   vi.mocked(notifyWeb).mockReset();
+  vi.mocked(notifyWeb).mockResolvedValue(true);
   vi.mocked(revalidatePath).mockReset();
 });
 afterEach(async () => {

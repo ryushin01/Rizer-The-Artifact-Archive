@@ -11,7 +11,7 @@ import { READ_ONLY_MESSAGE } from "@/entities/user";
 import { createArtifactRepository } from "@/server/artifacts/repository";
 import { getEditor } from "@/server/auth/guard";
 import { notifyWeb } from "@/server/revalidate";
-import type { ActionResult } from "@/shared/lib/form";
+import { type ActionResult, withWebNotice } from "@/shared/lib/form";
 
 /** 한 번에 바꿀 수 있는 최대 수(목록 한 쪽은 30점). 요청을 지나치게 키우지 못하게 막습니다. */
 const MAX_IDS = 100;
@@ -58,10 +58,10 @@ export async function setStatusesAction(formData: FormData): Promise<ActionResul
     return { ok: false, message: noImage > 0 ? `이미지가 없는 ${noImage}점은 공개할 수 없습니다.` : "고른 유물이 이미 그 상태입니다." };
   }
   // 공개 사이트에 바뀐 유물 화면만 다시 만들라고 알리고, 이 목록 화면도 새로 그립니다.
-  await notifyWeb(changed);
+  const notified = await notifyWeb(changed);
   revalidatePath("/artifacts");
   // 결과 안내: 바뀐 수, 그리고 건너뛴 것이 있으면 그 수를 덧붙입니다.
   const done = status === "published" ? `${changed.length}점을 공개했습니다.` : `${changed.length}점을 비공개로 바꿨습니다.`;
   const skipped = noImage > 0 ? ` 이미지가 없는 ${noImage}점은 건너뛰었습니다.` : "";
-  return { ok: true, message: done + skipped };
+  return { ok: true, message: withWebNotice(done + skipped, notified) };
 }
