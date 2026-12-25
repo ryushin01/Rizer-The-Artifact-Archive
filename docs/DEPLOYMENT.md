@@ -34,6 +34,49 @@ pnpm --filter @rizer/admin deploy:static  # 관리 화면: 정적 내보내기 �
 - Pages 프로젝트는 Cloudflare API로 만들었습니다(`POST /accounts/<계정>/pages/projects`, `production_branch: main`). `wrangler pages project create`는 쓰지 않습니다.
 - 배포 뒤 확인: 세 주소의 첫 화면·`/artifacts`·유물 하나·`/en`·`/storybook/`·관리 화면 `/login`·`/artifacts`가 200이고 `content-security-policy`가 붙는지, 유물 화면의 타일이 `rizer-tiles-ryushin01.pages.dev/tiles/…`에서 오는지 봅니다.
 
+## 이전 배포로 되돌리기
+
+배포 뒤 문제가 생기면 고치기보다 먼저 이전 배포로 돌립니다. 사이트마다 Pages 프로젝트가 따로라 문제가 있는 곳만 돌립니다.
+
+1. Cloudflare 대시보드 **Workers & Pages → 프로젝트(`rizer-web-ryushin01` 등) → Deployments**를 엽니다.
+2. **All deployments** 목록에서 정상이던 운영 배포의 점 세 개 메뉴 → **Rollback to this deployment**를 누르고 확인합니다(미리보기 배포로는 돌아갈 수 없음).
+3. 위 [배포 명령](#배포-명령)의 "배포 뒤 확인"대로 주소를 봅니다.
+4. 바로 이어서 문제 커밋을 `git revert`한 PR을 병합합니다. `main`에 문제 코드가 남아 있으면 다음 병합 때 다시 배포됩니다.
+
+배포 목록은 `pnpm dlx wrangler@4.161.0 pages deployment list --project-name <프로젝트>`로도 봅니다.
+
+## DB 변경 승인과 마이그레이션
+
+### 배포 전 승인
+
+서버·DB(drizzle 스키마 `apps/admin/src/db`, 마이그레이션 `apps/admin/src/db/migrations`)를 바꾸는 PR은 배포 전 대표(유신) 승인 대상입니다. `main`에 병합하면 바로 배포되므로 **승인 전에는 병합하지 않습니다.** PR 본문에 바꾸는 테이블·열, 언제 적용되는지, 되돌리는 방법을 적습니다. 다음 일도 하기 전에 승인을 받습니다.
+
+- 운영 DB(Neon `rizer-db`)에 직접 닿는 일: 운영 `DATABASE_URL`로 관리 화면 띄우기(여는 순간 마이그레이션이 적용됨), Neon 복원·브랜치 바꾸기
+- 테이블·열 삭제, 형식 바꾸기, 기존 값을 고치는 SQL처럼 데이터가 없어질 수 있는 마이그레이션
+
+### 만들기와 적용
+
+| 단계 | 명령·동작 | 자동/손 |
+|---|---|---|
+| 만들기 | `apps/admin/src/db/schema.ts`를 고친 뒤 `pnpm --filter @rizer/admin db:generate`, 결과를 커밋 | 손 |
+| 지금 운영(정적 데모) | 운영 서버 DB가 없음. 빌드할 때 메모리 DB에 적용하고 시드를 넣어 화면을 만듦(`apps/admin/src/db/server.demo.ts`). 방문자 쪽에는 DB가 없음 | 자동(배포 빌드 중) |
+| 서버 모드(되돌렸을 때) | 관리 화면이 DB를 열 때 적용(`apps/admin/src/db/index.ts`). 따로 돌리는 적용 명령은 없음 | 자동(배포 뒤 첫 요청) |
+
+적용 전 확인:
+
+1. 만들어진 SQL을 직접 읽어 `drop`·형식 변경·기존 값 변경이 있는지 봅니다.
+2. `pnpm --filter @rizer/admin test`(새 메모리 DB에 처음부터 모두 적용)와 `pnpm --filter @rizer/admin build:static`(정적 데모 빌드)이 되는지 봅니다.
+3. 이전 코드도 새 스키마에서 도는지 봅니다(열은 먼저 더하고, 안 쓰게 된 열은 다음 판에서 지움). 그래야 이전 배포로 돌릴 수 있습니다.
+4. 서버 모드면 Neon에서 되돌아갈 시점을 정해 둡니다(지금 요금제의 복원 가능 기간은 확인 안 됨).
+
+### 마이그레이션 되돌리기
+
+되돌리는(down) 마이그레이션은 없습니다. **앞으로 고칩니다.**
+
+1. 화면이 깨졌으면 먼저 [이전 배포로 돌립니다](#이전-배포로-되돌리기). 정적 데모는 이것으로 스키마까지 함께 돌아갑니다(빌드 때 만든 화면이라서). 서버 모드의 Neon 스키마는 그대로 남습니다.
+2. 이미 적용된 파일은 고치거나 지우지 않고, 바로잡는 새 마이그레이션을 만들어 승인받고 배포합니다.
+3. 서버 모드에서 데이터가 없어졌으면 Neon의 과거 시점 복원을 씁니다. 대표 승인 뒤에 하고, 이 저장소에는 DB 백업 스크립트가 없습니다.
+
 ## 되돌리는 방법(Vercel 서버 모드)
 
 Vercel 팀이 다시 열리면(2027-01-05 이후) 서버 모드로 되돌릴 수 있습니다. 서버 코드는 그대로 남아 있고, `NEXT_PUBLIC_DEMO`를 넣지 않으면 지금까지처럼 빌드됩니다(CI의 빌드·E2E도 서버 모드로 돕니다).

@@ -99,6 +99,7 @@
 
 ## 오프라인·로컬 실행
 
+- `next dev`가 `AGENTS.md`에 넣던 영어 안내 블록은 각 앱의 `next.config.ts`의 `agentRules: false`로 꺼 두었고, 그 내용은 `AGENTS.md` 맨 위에 한국어로 적었습니다.
 - `.env` 없이 `pnpm install` → `pnpm dev`로 두 앱이 데모 데이터(PGlite 시드)로 돕니다. 프로덕션 빌드로 보려면 E2E 값(`apps/web/e2e/env.ts`의 `E2E_ENV`: 메모리 DB, `SEED_DEMO=1`, 개발용 비밀값)을 넣고 `pnpm build` 뒤 각 앱을 `start`합니다.
 - 공개 사이트가 관리 화면(공개 API)에 8초 안에 닿지 못하면(꺼짐, DB 끊김, 시간 초과) 저장해 둔 사본 `apps/web/src/shared/api/snapshot/archive-snapshot.json`(공개 유물 300점의 목록·상세, 한국어·영어, 약 2.9MB, 서버에서만 읽음)으로 답하고 화면에 `role="status"` 안내를 띄웁니다. 검색·필터·정렬·더 보기도 사본에서 합니다. 사본으로 답한 결과는 몇 초만 캐시해, 관리 화면이 돌아오면 바로 원래 데이터로 돌아갑니다.
 - 사본의 사진은 공개 사이트의 정적 타일(`/tiles/…`)을 가리켜 외부 연결 없이 보입니다. 시드 유물·해설을 바꾸면 시드로 띄운 관리 화면에서 사본을 다시 만듭니다: `PGLITE_DATA_DIR=memory:// pnpm dev:admin` 뒤 `pnpm --filter @rizer/web snapshot`(`ADMIN_URL`, 기본 `http://localhost:3000`).
@@ -229,3 +230,10 @@ CI에서 점수가 흔들리면 업로드된 Lighthouse 보고서에서 `environ
 | `eslint` | `eslint-config-next`(Next.js 16.5)가 ESLint 9를 기준으로 합니다 |
 | `@types/node` | 실행 환경이 Node.js 24(`.node-version`)라 타입도 24에 맞춥니다 |
 | `postgres` | postgres.js 4는 매개변수 타입·트랜잭션 동작이 바뀌었고 Drizzle 지원이 확인되지 않았습니다. CI는 PGlite로 돌아 운영 드라이버를 검증하지 못하므로, 올릴 때는 Neon에 붙여 직접 확인합니다 |
+
+## 커밋 제목의 옛 관례
+
+새 PR은 `AGENTS.md`의 표준 형식(`feat: … (1.3.0)`)으로 씁니다. 지난 기록에는 다른 모양이 섞여 있습니다.
+
+- 기능 PR은 타입 없이 버전을 괄호 없이 붙였습니다. 예: `유물 300점으로 늘리기 1.2.0: 새 유물 100점, …`
+- 타입을 쓴 PR도 버전을 괄호 없이 끝에 붙였습니다. 예: `fix: 딥줌 뷰어를 캔버스로 그려 CI Lighthouse 점수가 러너에 따라 떨어지던 문제 1.0.1`

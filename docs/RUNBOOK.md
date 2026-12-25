@@ -18,8 +18,8 @@
 ## 대응 절차
 
 1. 전시실·관리 화면·Storybook 주소와 타일 파일(위 예)이 200인지, 최근 배포 시각과 발생 시각이 맞는지 확인
-2. 배포 직후 문제면 수정보다 롤백이 먼저입니다: Cloudflare Pages의 배포 목록에서 직전 정상 배포를 **Rollback**합니다(서버 모드는 Vercel Deployments의 **Instant Rollback**). 코드는 `git revert` PR로 되돌립니다(`main`에 직접 푸시하지 않음)
-3. 마이그레이션은 관리 화면이 DB를 열 때 자동 적용되어 운영 Neon에도 바로 반영됩니다. 문제가 되면 적용된 마이그레이션을 고치지 말고 새 마이그레이션으로 바로잡습니다
+2. 배포 직후 문제면 수정보다 롤백이 먼저입니다: Cloudflare Pages의 배포 목록에서 직전 정상 배포로 **Rollback to this deployment**합니다([순서](DEPLOYMENT.md#이전-배포로-되돌리기))(서버 모드는 Vercel Deployments의 **Instant Rollback**). 코드는 `git revert` PR로 되돌립니다(`main`에 직접 푸시하지 않음)
+3. 마이그레이션은 관리 화면이 DB를 열 때 자동 적용되어 운영 Neon에도 바로 반영됩니다. 문제가 되면 적용된 마이그레이션을 고치지 말고 새 마이그레이션으로 바로잡습니다([되돌리기](DEPLOYMENT.md#마이그레이션-되돌리기))
 4. 로컬에서 재현합니다(`.env` 없이 PGlite). 고치기 전에 실패하는 테스트를 넣습니다
 
 ## 자주 겪는 상황
