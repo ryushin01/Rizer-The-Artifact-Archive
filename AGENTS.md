@@ -95,7 +95,7 @@ pnpm --filter @rizer/web changelog        # CHANGELOG.md를 고쳤다면 RSS 피
 - 서버 모드(Vercel `rizer-web`·`rizer-admin`, Neon `rizer-db`, Vercel Blob `rizer-archive`)는 코드·환경 변수를 그대로 두었습니다. 되돌리는 방법(마지막 Vercel 판 `v1.5.8`)과 순서는 `docs/DEPLOYMENT.md`.
 - 공개 데모: 관리 화면의 게스트 계정(`guest@rizer.dev`)은 저장·삭제·업로드가 거절되는 읽기 전용입니다. 운영 DB(Neon)에 3초 안에 닿지 못하면 관리 화면은 시드 데이터(전시실 사본과 같음)를 읽기 전용 데모 모드로 보여 줍니다(`src/db/server.ts`의 `getConsoleDb`, 공개 API는 쓰지 않음).
 - 릴리스: 병합 뒤 `v1.2.0` 태그, 제목 `v1.2.0 — <요약>` 형식의 GitHub 릴리스(대상은 병합 커밋 전체 SHA, 본문은 CHANGELOG 해당 절)를 만들고 `bash ~/Documents/Archive/Backup/backup.sh`로 백업합니다.
-- 진행 기록: Obsidian 보관함 `Rizer-The-Artifact-Archive v1.0.0 고도화 계획.md`. 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.
+- 진행 기록: Obsidian 보관함 `01_Projects/Rizer-The-Artifact-Archive/Rizer-The-Artifact-Archive v1.0.0 고도화 계획.md`. 소개가 크게 바뀌면 프로필 저장소 `ryushin01/ryushin01` README 표를 고칩니다.
 
 ## 8. 보안·주의사항
 
