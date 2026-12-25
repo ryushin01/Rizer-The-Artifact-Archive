@@ -10,12 +10,13 @@ const REPO_URL = "https://github.com/ryushin01/Rizer-The-Artifact-Archive";
 const HEADING = /^##\s+(\d+\.\d+\.\d+)\s+[—-]\s+(\d{4}-\d{2}-\d{2})\s*$/;
 const MAX_SUMMARY = 280;
 
-/** 마크다운 꾸밈(링크·강조·코드·목록 기호)을 벗겨 순수한 글로. 정규식의 `$1`은 첫째 괄호가 잡은 글(링크의 글자)입니다. */
+/** 마크다운 꾸밈(링크·강조·코드·목록 기호·이스케이프 역슬래시)을 벗겨 순수한 글로. 정규식의 `$1`은 첫째 괄호가 잡은 글(링크의 글자)입니다. */
 function plain(line: string): string {
   return line
     .replace(/^[-*]\s+/, "")
     .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
     .replace(/[`*]/g, "")
+    .replace(/\\([~_#])/g, "$1")
     .replace(/\s+/g, " ")
     .trim();
 }

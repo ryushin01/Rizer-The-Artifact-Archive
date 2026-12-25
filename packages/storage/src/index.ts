@@ -4,9 +4,16 @@ import { createReadStream } from "node:fs";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { DeleteObjectsCommand, GetObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectsCommand,
+  GetObjectCommand,
+  HeadObjectCommand,
+  ListObjectsV2Command,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
-import { del as blobDel, issueSignedToken, list as blobList, presignUrl, put as blobPut } from "@vercel/blob";
+import { del as blobDel, head as blobHead, issueSignedToken, list as blobList, presignUrl, put as blobPut } from "@vercel/blob";
 import ky from "ky";
 
 /**
@@ -20,6 +27,8 @@ export interface Storage {
   put(key: string, body: Buffer, contentType: string, cacheControl?: string): Promise<void>;
   /** 로컬 폴더 안의 파일들을 prefix 아래로 올립니다. 타일처럼 파일이 많을 때 씁니다. */
   putFiles(localDir: string, files: string[], prefix: string, contentTypeOf: (file: string) => string): Promise<void>;
+  /** 내용을 받지 않고 크기(바이트)만 봅니다. 파일이 없거나 크기를 알 수 없으면 null. */
+  size(key: string): Promise<number | null>;
   get(key: string): Promise<Buffer | null>;
   removePrefix(prefix: string): Promise<void>;
   /** 공개 주소 */
@@ -73,6 +82,14 @@ export class LocalStorage implements Storage {
 
   async putFiles(localDir: string, files: string[], prefix: string, _contentTypeOf?: (file: string) => string) {
     await mapLimit(files, 32, async (f) => this.put(`${prefix}/${f}`, await readFile(path.join(/*turbopackIgnore: true*/ localDir, f))));
+  }
+
+  async size(key: string) {
+    try {
+      return (await stat(this.file(key))).size;
+    } catch {
+      return null;
+    }
   }
 
   async get(key: string) {
@@ -147,6 +164,15 @@ export class S3Storage implements Storage {
     );
   }
 
+  async size(key: string) {
+    try {
+      const res = await this.client.send(new HeadObjectCommand({ Bucket: this.config.bucket, Key: safeKey(key) }));
+      return res.ContentLength ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   async get(key: string) {
     try {
       const res = await this.client.send(new GetObjectCommand({ Bucket: this.config.bucket, Key: safeKey(key) }));
@@ -214,6 +240,14 @@ export class BlobStorage implements Storage {
     await mapLimit(files, 8, async (f) =>
       this.put(`${prefix}/${f}`, await readFile(path.join(/*turbopackIgnore: true*/ localDir, f)), contentTypeOf(f)),
     );
+  }
+
+  async size(key: string) {
+    try {
+      return (await blobHead(this.publicUrl(key), { token: this.config.token })).size;
+    } catch {
+      return null;
+    }
   }
 
   async get(key: string) {

@@ -61,6 +61,7 @@ describe("filesHandler", () => {
       driver: "s3",
       put: vi.fn(),
       putFiles: vi.fn(),
+      size: vi.fn(),
       get: vi.fn(),
       removePrefix: vi.fn(),
       publicUrl: (key) => `https://tiles.example/${key}`,
