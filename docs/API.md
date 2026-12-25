@@ -37,8 +37,10 @@
 | `setStatusAction`        | 같은 파일                             | 공개·비공개 전환(이미지가 없으면 공개 거절)                                               |
 | `deleteArtifactAction`   | 같은 파일                             | 삭제(원본·타일·주석 포함)                                                                 |
 | `requestUploadAction`    | `artifact-editor/api/upload-actions.ts` | 업로드 방법 정하기: 서명된 주소(R2·Blob) 또는 로컬 업로드 라우트. 형식·크기 확인           |
-| `processUploadAction`    | 같은 파일                             | 서명된 주소로 올린 원본을 타일로 자르기                                                   |
+| `processUploadAction`    | 같은 파일                             | 서명된 주소로 올린 원본을 타일로 자르기(받아 온 실제 크기가 80 MB를 넘으면 거절)                                                |
 | `saveAnnotationsAction`  | `annotation-editor/api/actions.ts`    | 주석 목록 통째로 저장. 편집기가 읽은 주석 버전이 같아야 저장하고 새 버전을 돌려줌         |
+
+저장·공개 전환·주석 저장·업로드는 끝에 전시실 `/api/revalidate`를 부릅니다(`src/server/revalidate.ts`의 `notifyWeb`, 4초·다시 시도 없음). 알리지 못해도 액션은 성공이고, 성공 안내 뒤에 "공개 사이트에는 아직 반영되지 않았습니다."가 붙습니다(만들기·삭제는 바로 화면을 옮겨 로그만).
 
 정적 데모는 같은 이름의 `*.demo.ts`가 게스트와 같은 거절 안내로 답합니다.
 
