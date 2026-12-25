@@ -9,7 +9,7 @@ import styled from "styled-components";
 
 import { media } from "@/shared/config";
 import { useMessages } from "@/shared/i18n";
-import { Button, IconButton, IconHome, IconMinus, IconPlus, MonoLabel } from "@/shared/ui";
+import { Button, IconButton, IconHome, IconMinus, IconPlus, MonoLabel, SelectBox } from "@/shared/ui";
 
 /** 나란히 볼 유물 하나에 필요한 값(관련 유물 요약에도 그대로 들어 있습니다) */
 type CompareItem = { slug: string; title: string; imageAlt: string; image: DeepZoomImage };
@@ -92,13 +92,15 @@ export function CompareView({ current, candidates }: { current: CompareItem; can
               <Controls>
                 <label>
                   <MonoLabel>{t.pick}</MonoLabel>
-                  <select value={other.slug} onChange={(e) => setOtherSlug(e.target.value)}>
-                    {options.map((o) => (
-                      <option key={o.slug} value={o.slug}>
-                        {o.title}
-                      </option>
-                    ))}
-                  </select>
+                  <SelectBox inset={12} height={44}>
+                    <select value={other.slug} onChange={(e) => setOtherSlug(e.target.value)}>
+                      {options.map((o) => (
+                        <option key={o.slug} value={o.slug}>
+                          {o.title}
+                        </option>
+                      ))}
+                    </select>
+                  </SelectBox>
                 </label>
                 <Check>
                   <input type="checkbox" checked={linked} onChange={(e) => setLinked(e.target.checked)} />
@@ -272,15 +274,6 @@ const Controls = styled.div`
     display: inline-flex;
     align-items: center;
     gap: 8px;
-  }
-  select {
-    min-height: 44px;
-    padding: 0 12px;
-    border: 1px solid ${({ theme }) => theme.color.lineStrong};
-    border-radius: ${({ theme }) => theme.radius.sm};
-    background: ${({ theme }) => theme.color.surface};
-    color: inherit;
-    font: inherit;
   }
   [role="group"] {
     display: inline-flex;
