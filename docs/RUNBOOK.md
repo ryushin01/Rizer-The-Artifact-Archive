@@ -3,7 +3,7 @@
 ## 확인할 곳
 
 - 전시실 https://rizer-web-ryushin01.pages.dev · 관리 화면 https://rizer-admin-ryushin01.pages.dev/login (**게스트로 둘러보기**) · Storybook https://rizer-web-ryushin01.pages.dev/storybook/ · 시드 타일 https://rizer-tiles-ryushin01.pages.dev (루트는 404가 정상, 타일 파일로 확인: 예 `/tiles/art_excalibur/v20261107100227/image.dzi`)
-- 배포: Cloudflare Pages `rizer-web-ryushin01`·`rizer-admin-ryushin01`·`rizer-tiles-ryushin01`(정적 데모, 서버 함수 없음). 자동 배포는 `gh run list -w deploy.yml`(시크릿이 없으면 경고와 함께 건너뜀, 올린 뒤 주소 확인이 실패하면 작업 실패), 배포 목록은 Cloudflare 대시보드 또는 `wrangler pages deployment list --project-name <이름>`
+- 배포: Cloudflare Pages `rizer-web-ryushin01`·`rizer-admin-ryushin01`·`rizer-tiles-ryushin01`(정적 데모, 서버 함수 없음). 자동 배포는 `gh run list -w deploy.yml`(시크릿이 없으면 실패, 올린 뒤 주소 확인이 실패하면 작업 실패), 배포 목록은 Cloudflare 대시보드 또는 `wrangler pages deployment list --project-name <이름>`
 - 서버 모드(2026-12-05까지, Vercel 팀 일시 중지로 쉬는 중): Vercel `rizer-web`·`rizer-admin`, DB Neon `rizer-db`, 업로드 이미지 Vercel Blob `rizer-archive`
 - 오류 수집: `docs/DEVELOPMENT.md`의 모니터링 설정이 있는 배포만
 
