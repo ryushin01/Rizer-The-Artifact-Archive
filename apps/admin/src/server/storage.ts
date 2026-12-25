@@ -41,6 +41,7 @@ export function getStorage(): Storage {
     driver: base.driver,
     put: (...args) => base.put(...args),
     putFiles: (...args) => base.putFiles(...args),
+    size: (key) => base.size(key),
     get: (key) => base.get(key),
     removePrefix: (prefix) => base.removePrefix(prefix),
     presignUpload: (key, contentType) => base.presignUpload(key, contentType),

@@ -50,9 +50,11 @@ export async function processUploadAction(id: string, key: string): Promise<Acti
   if (!key.startsWith(`artifacts/${id}/original.`)) return { ok: false, message: "잘못된 업로드입니다." };
 
   const storage = getStorage();
+  // 서명된 주소로는 신청한 크기와 다른 파일도 올릴 수 있어, 원본을 메모리로 받기 전에 실제 크기부터 봅니다.
+  if (((await storage.size(key)) ?? 0) > MAX_UPLOAD_BYTES) return { ok: false, message: TOO_LARGE_MESSAGE };
   const body = await storage.get(key);
   if (!body) return { ok: false, message: "올린 원본을 찾지 못했습니다. 다시 올려 주세요." };
-  // 서명된 주소로는 신청한 크기와 다른 파일도 올릴 수 있어, 받아 온 실제 크기를 다시 봅니다(한도를 넘으면 자르지 않음).
+  // 크기를 본 뒤 파일이 바뀌었거나 크기를 알 수 없었을 때를 위해 받아 온 크기도 봅니다(한도를 넘으면 자르지 않음).
   if (body.length > MAX_UPLOAD_BYTES) return { ok: false, message: TOO_LARGE_MESSAGE };
   let image;
   try {

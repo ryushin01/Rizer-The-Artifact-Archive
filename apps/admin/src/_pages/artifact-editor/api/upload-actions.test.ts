@@ -53,6 +53,7 @@ const remote = (): Storage => ({
   driver: "s3",
   put: (key, body, contentType) => local.put(key, body, contentType),
   putFiles: (...args) => local.putFiles(...args),
+  size: (key) => local.size(key),
   get: (key) => local.get(key),
   removePrefix: (prefix) => local.removePrefix(prefix),
   publicUrl: (key) => `https://tiles.example/${key}`,
@@ -149,7 +150,10 @@ describe("processUploadAction", () => {
     // 서명된 주소로는 신청한 크기와 다른 파일을 올릴 수 있으므로, 받아 온 실제 크기를 다시 봅니다.
     await local.put(KEY, Buffer.alloc(MAX_UPLOAD_BYTES + 1));
     const before = await savedImage();
+    const get = vi.spyOn(local, "get");
     expect(await processUploadAction(ID, KEY)).toEqual({ ok: false, message: "80MB보다 큰 원본은 pnpm tiles 명령으로 잘라 올려 주세요." });
+    // 큰 원본은 메모리로 받기 전에 거절합니다.
+    expect(get).not.toHaveBeenCalled();
     expect(tileAndUpload).not.toHaveBeenCalled();
     expect(await savedImage()).toEqual(before);
     expect(notifyWeb).not.toHaveBeenCalled();

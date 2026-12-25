@@ -32,6 +32,11 @@ describe("변경 기록(CHANGELOG) 읽기", () => {
     ]);
   });
 
+  it("마크다운 이스케이프(0.81\\~0.99)는 역슬래시를 뗀다", () => {
+    const [entry] = parseChangelog("## 1.0.0 — 2026-11-20\n\n- 0.81\\~0.99로 갈림\n");
+    expect(entry?.summary).toBe("0.81~0.99로 갈림");
+  });
+
   it("긴 요약은 280자에서 줄임표로 자른다", () => {
     const long = `## 1.0.0 — 2026-11-20\n\n${"가".repeat(400)}\n`;
     const [entry] = parseChangelog(long);

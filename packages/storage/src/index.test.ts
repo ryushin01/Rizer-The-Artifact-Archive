@@ -2,9 +2,14 @@ import { mkdtemp, rm, writeFile, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
+import { HeadObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { head as blobHead } from "@vercel/blob";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { BlobStorage, blobPublicUrlFromToken, LocalStorage, S3Storage, safeKey, storageFromEnv } from "./index";
+
+// Blob 서버에 묻는 head만 흉내 냅니다.
+vi.mock(import("@vercel/blob"), async (importOriginal) => ({ ...(await importOriginal()), head: vi.fn() }));
 
 let root: string;
 beforeAll(async () => {
@@ -29,10 +34,12 @@ describe("LocalStorage", () => {
     const storage = new LocalStorage(path.join(root, "store"), "/files/");
     await storage.put("art/a/x.txt", Buffer.from("hi"), "text/plain");
     expect((await storage.get("art/a/x.txt"))?.toString()).toBe("hi");
+    expect(await storage.size("art/a/x.txt")).toBe(2);
     expect(storage.publicUrl("art/a/x.txt")).toBe("/files/art/a/x.txt");
 
     await storage.removePrefix("art/a");
     expect(await storage.get("art/a/x.txt")).toBeNull();
+    expect(await storage.size("art/a/x.txt")).toBeNull();
     expect(await storage.presignUpload()).toBeNull();
   });
 
@@ -107,5 +114,44 @@ describe("BlobStorage.get", () => {
     fetchMock.mockResolvedValue(new Response("", { status: 503 }));
     await expect(storage.get("seed/manifest.json")).resolves.toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("내용을 받지 않고 크기만 보기", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("S3는 HeadObject로 묻고, 없는 파일은 null", async () => {
+    const send = vi.spyOn(S3Client.prototype, "send").mockImplementation(async () => ({ ContentLength: 123 }));
+    const storage = new S3Storage({
+      endpoint: "https://r2.example",
+      bucket: "b",
+      accessKeyId: "id",
+      secretAccessKey: "key",
+      publicUrl: "https://tiles.example",
+    });
+    expect(await storage.size("a/original.jpg")).toBe(123);
+    expect(send.mock.calls[0]?.[0]).toBeInstanceOf(HeadObjectCommand);
+    send.mockImplementation(async () => {
+      throw new Error("NotFound");
+    });
+    expect(await storage.size("a/original.jpg")).toBeNull();
+  });
+
+  it("Blob은 head로 묻고, 없는 파일은 null", async () => {
+    const storage = new BlobStorage({ token: "t", publicUrl: "https://store.public.blob.vercel-storage.com" });
+    vi.mocked(blobHead).mockResolvedValueOnce({
+      size: 456,
+      uploadedAt: new Date(0),
+      pathname: "a/original.jpg",
+      contentType: "image/jpeg",
+      contentDisposition: "",
+      url: "",
+      downloadUrl: "",
+      cacheControl: "",
+      etag: "",
+    });
+    expect(await storage.size("a/original.jpg")).toBe(456);
+    vi.mocked(blobHead).mockRejectedValueOnce(new Error("NotFound"));
+    expect(await storage.size("a/original.jpg")).toBeNull();
   });
 });
