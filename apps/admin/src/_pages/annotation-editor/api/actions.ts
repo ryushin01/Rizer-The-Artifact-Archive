@@ -10,7 +10,7 @@ import { READ_ONLY_MESSAGE } from "@/entities/user";
 import { createArtifactRepository } from "@/server/artifacts/repository";
 import { getEditor } from "@/server/auth/guard";
 import { notifyWeb } from "@/server/revalidate";
-import { type ActionResult, CONFLICT_MESSAGE, expectedVersion, MISSING_VERSION_MESSAGE } from "@/shared/lib/form";
+import { type ActionResult, CONFLICT_MESSAGE, expectedVersion, MISSING_VERSION_MESSAGE, withWebNotice } from "@/shared/lib/form";
 
 /**
  * 주석 목록 저장. 편집기의 전체 목록으로 바꿉니다.
@@ -41,7 +41,7 @@ export async function saveAnnotationsAction(id: string, list: unknown, version: 
   });
   const saved = await repo.replaceAnnotations(id, clamped, new Date(), expected);
   if (saved === null) return { ok: false, message: CONFLICT_MESSAGE };
-  await notifyWeb([artifact.slug]);
+  const notified = await notifyWeb([artifact.slug]);
   revalidatePath(`/artifacts/${id}/annotations`);
-  return { ok: true, message: `주석 ${clamped.length}개를 저장했습니다.`, version: saved };
+  return { ok: true, message: withWebNotice(`주석 ${clamped.length}개를 저장했습니다.`, notified), version: saved };
 }

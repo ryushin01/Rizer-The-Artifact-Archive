@@ -16,6 +16,7 @@ import { getEditor } from "@/server/auth/guard";
 import { MAX_UPLOAD_BYTES, tileAndUpload, UnreadableImageError } from "@/server/images/process";
 import { notifyWeb } from "@/server/revalidate";
 import { getStorage } from "@/server/storage";
+import { WEB_STALE_NOTICE } from "@/shared/lib/form";
 
 import { processUploadAction, requestUploadAction } from "./upload-actions";
 
@@ -76,6 +77,7 @@ beforeEach(async () => {
   vi.mocked(tileAndUpload).mockReset();
   vi.mocked(tileAndUpload).mockResolvedValue(tiled);
   vi.mocked(notifyWeb).mockReset();
+  vi.mocked(notifyWeb).mockResolvedValue(true);
   vi.mocked(revalidatePath).mockReset();
 });
 afterEach(async () => {
@@ -133,6 +135,24 @@ describe("processUploadAction", () => {
     expect(await savedImage()).toEqual(tiled);
     expect(notifyWeb).toHaveBeenCalledWith(["excalibur"]);
     expect(revalidatePath).toHaveBeenCalledWith(`/artifacts/${ID}`);
+  });
+
+  it("공개 사이트에 알리지 못하면 성공 안내에 아직 반영되지 않았다고 덧붙인다", async () => {
+    await openTestDb();
+    await local.put(KEY, Buffer.from("jpeg-bytes"));
+    vi.mocked(notifyWeb).mockResolvedValue(false);
+    expect(await processUploadAction(ID, KEY)).toEqual({ ok: true, message: `타일 2,048개를 만들었습니다. ${WEB_STALE_NOTICE}` });
+  });
+
+  it("신청한 크기와 달리 실제로 올라온 원본이 한도보다 크면 자르지 않는다", async () => {
+    await openTestDb();
+    // 서명된 주소로는 신청한 크기와 다른 파일을 올릴 수 있으므로, 받아 온 실제 크기를 다시 봅니다.
+    await local.put(KEY, Buffer.alloc(MAX_UPLOAD_BYTES + 1));
+    const before = await savedImage();
+    expect(await processUploadAction(ID, KEY)).toEqual({ ok: false, message: "80MB보다 큰 원본은 pnpm tiles 명령으로 잘라 올려 주세요." });
+    expect(tileAndUpload).not.toHaveBeenCalled();
+    expect(await savedImage()).toEqual(before);
+    expect(notifyWeb).not.toHaveBeenCalled();
   });
 
   it("게스트는 처리할 수 없다", async () => {
