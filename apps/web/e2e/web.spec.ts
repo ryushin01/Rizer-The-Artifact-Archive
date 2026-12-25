@@ -171,6 +171,19 @@ test.describe("유물 화면", () => {
     // 함께 볼 유물을 바꾸면 오른쪽 칸이 그 유물로 바뀐다.
     const pick = dialog.getByRole("combobox", { name: "함께 볼 유물" });
     const second = (await pick.locator("option").nth(1).textContent())!;
+    // 화살표는 직접 그려, 오른쪽 끝과의 간격을 글자와 왼쪽 끝의 간격과 같게 둡니다.
+    const gap = await pick.evaluate((select) => {
+      const box = select.getBoundingClientRect();
+      const icon = select.parentElement?.querySelector("svg")?.getBoundingClientRect();
+      const style = getComputedStyle(select);
+      return {
+        appearance: style.appearance,
+        left: parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft),
+        right: box.right - (icon?.right ?? box.right),
+      };
+    });
+    expect(gap.appearance).toBe("none");
+    expect(Math.abs(gap.right - gap.left)).toBeLessThan(0.5);
     await pick.selectOption({ index: 1 });
     await expect(dialog.getByRole("group", { name: `${second} 딥줌 뷰어` })).toBeVisible();
     await expect(dialog.getByRole("checkbox", { name: "확대·이동 맞추기" })).toBeChecked();

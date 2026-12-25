@@ -9,7 +9,7 @@ import styled from "styled-components";
 
 import { useLocale, useMessages } from "@/shared/i18n";
 import { media } from "@/shared/config";
-import { IconChevronDown, IconSearch, MonoLabel } from "@/shared/ui";
+import { IconSearch, MonoLabel, SelectBox } from "@/shared/ui";
 
 import { cleared, hasActiveFilters, queryChanged, selectArchive } from "../model/slice";
 
@@ -78,7 +78,6 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
                 </option>
               ))}
             </select>
-            <IconChevronDown />
           </SelectBox>
         </SelectField>
         <SelectField>
@@ -99,7 +98,6 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
                 </option>
               ))}
             </select>
-            <IconChevronDown />
           </SelectBox>
         </SelectField>
         <SelectField>
@@ -120,7 +118,6 @@ export function ArchiveFilters({ initialQ }: { initialQ?: string } = {}) {
                 </option>
               ))}
             </select>
-            <IconChevronDown />
           </SelectBox>
         </SelectField>
       </Row>
@@ -226,39 +223,6 @@ const SearchBox = styled.div`
 const SelectField = styled.div`
   display: grid;
   gap: 8px;
-`;
-/** 셀렉트 안쪽 여백(테두리 안쪽). 화살표도 오른쪽 끝에서 같은 거리에 둡니다. */
-const SELECT_INSET = 14;
-/** 화살표 그림의 너비(IconChevronDown은 상자 끝이 곧 그림 끝입니다) */
-const SELECT_ICON = 14;
-/**
- * 셀렉트와 직접 그린 화살표. 브라우저 기본 화살표는 위치를 맞출 수 없어 appearance: none으로 지우고,
- * 화살표를 칸 오른쪽 끝에서 왼쪽 글자와 같은 거리(테두리 + 안쪽 여백)에 둡니다. 화살표는 꾸밈이라 누르기·낭독에서 뺍니다.
- */
-const SelectBox = styled.div`
-  position: relative;
-  select {
-    width: 100%;
-    min-height: 52px;
-    padding: 0 ${SELECT_INSET + SELECT_ICON + 8}px 0 ${SELECT_INSET}px;
-    border: 1px solid ${({ theme }) => theme.color.lineStrong};
-    border-radius: ${({ theme }) => theme.radius.sm};
-    background: ${({ theme }) => theme.color.surface};
-    color: inherit;
-    font: inherit;
-    appearance: none;
-    cursor: pointer;
-  }
-  svg {
-    position: absolute;
-    top: 50%;
-    right: ${SELECT_INSET + 1}px;
-    width: ${SELECT_ICON}px;
-    height: ${(SELECT_ICON * 9) / 14}px;
-    transform: translateY(-50%);
-    color: ${({ theme }) => theme.color.muted};
-    pointer-events: none;
-  }
 `;
 const Chips = styled.fieldset`
   border: 0;
