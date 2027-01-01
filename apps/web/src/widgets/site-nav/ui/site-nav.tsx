@@ -96,6 +96,11 @@ export function SiteNav() {
             </Link>
           </li>
           <li>
+            <Link href={path("/lost")} aria-current={stripLocale(pathname).startsWith("/lost") ? "page" : undefined}>
+              {t.lost}
+            </Link>
+          </li>
+          <li>
             {/* 언어판은 루트 레이아웃이 달라 전체 페이지로 옮겨 갑니다(그래서 Link가 아니라 a). */}
             <a href={otherLocalePath(locale, pathname)} lang={locale === "en" ? "ko" : "en"} className="lang">
               {t.switchTo}

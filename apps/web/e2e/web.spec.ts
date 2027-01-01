@@ -340,6 +340,37 @@ test.describe("유물 화면", () => {
   });
 });
 
+test.describe("사라진 유물 연재", () => {
+  test("목록에서 한 회를 읽고, 다음 회와 유물로 이어지고, 유물에서 다시 돌아온다", async ({ page }) => {
+    await page.goto("/lost");
+    await expect(page.getByRole("heading", { level: 1, name: "사라진 유물" })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.getByRole("link", { name: /불길 속의 옥새/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "불길 속의 옥새" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "마지막으로 본 기록" }).getByRole("listitem")).toHaveCount(4);
+    // 대신 찍은 사진이라는 안내가 늘 함께 나온다.
+    await expect(page.getByRole("figure")).toContainText("사라진 물건이라 사진이 없어");
+    await expectNoA11yViolations(page);
+
+    await page
+      .getByRole("navigation", { name: "앞뒤 회" })
+      .getByRole("link", { name: /바다에 가라앉은 검/ })
+      .click();
+    await expect(page).toHaveURL(/\/lost\/kusanagi$/);
+    await page.getByRole("link", { name: "유물 보기: 쿠사나기노츠루기" }).click();
+    await expect(page).toHaveURL(/\/artifacts\/kusanagi$/);
+    await page.getByRole("link", { name: "사라진 유물 연재에서 읽기: 바다에 가라앉은 검" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "바다에 가라앉은 검" })).toBeVisible();
+  });
+
+  test("영어판은 영어 글로 나온다", async ({ page }) => {
+    await page.goto("/en/lost/holy-ampulla");
+    await expect(page.getByRole("heading", { level: 1, name: "The vial broken with a hammer" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Last seen" })).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+});
+
 test.describe("유물 감정", () => {
   test.beforeEach(async ({ page }) => skipGate(page));
 

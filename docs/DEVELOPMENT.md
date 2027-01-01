@@ -164,6 +164,14 @@
 - 변경 기록 사본: 서버리스 함수에는 앱 폴더 밖 `CHANGELOG.md`가 없어 `changelog-entries.json`을 커밋해 둡니다. **CHANGELOG.md를 고치면 `pnpm --filter @rizer/web changelog`를 돌려 사본도 커밋**합니다. `changelog.test.ts`가 둘이 같은지 봅니다.
 - 검증: 단위 테스트(XML 이스케이프·필수 요소·날짜·변경 기록 읽기·사본 일치), E2E(`feed.spec.ts`: 200·`application/rss+xml`·항목 20~50건·절대 주소·최신 순·자동 발견 링크·홈 `h1` 하나). 외부 피드 검증기(W3C Feed Validation Service)로 운영 주소를 한 번 확인할 수 있습니다.
 
+## 사라진 유물 연재
+
+화면은 `apps/web/src/_pages/lost`, 글은 `entities/lost/model/stories.ts`입니다. 유물 상세도 같은 글 목록을 보고 그 회로 잇습니다.
+
+- 회 하나가 유물 하나를 다루고, 유물의 slug를 주소로 씁니다. 사진은 그 유물의 것을 빌리며 대신 쓴 소장품임을 늘 밝힙니다.
+- 확인된 기록과 전하는 이야기를 문장에서 나눠 적고, 기댄 문헌을 `sources`에 남깁니다. 한국어와 영어를 함께 씁니다(단위 테스트가 확인).
+- 글이 길어 서버 컴포넌트에서만 가져오고, 화면에는 그 언어의 글만 넘깁니다.
+
 ## 유물 감정 미션
 
 `apps/web/src/_pages/appraisal`. 자료는 `model/missions.ts`, 확대 판정과 기록은 `model/inspect.ts`입니다.

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
 
+import { lostStoryOf } from "@/entities/lost";
 import { TourSync } from "@/features/annotation-tour";
 import { RememberVisit } from "@/features/recently-viewed";
 import { getArtifact, getArtifacts } from "@/shared/api/index.server";
@@ -100,6 +101,8 @@ async function Content({ params, locale = "ko" }: LocaleProps) {
         artifact={artifact}
         annotations={annotations}
         related={related}
+        // 연재에서 다룬 유물이면 해설 아래에서 그 회로 잇습니다.
+        lostStory={lostStoryOf(slug)?.title[locale]}
         // 해설 패널 맨 위의 안내: 초안 미리보기 안내가 먼저이고, 아니면 사본 안내
         banner={
           detail.preview ? (
