@@ -87,6 +87,8 @@ test.describe("공개 사이트", () => {
 
   test("감정 미션", async ({ page }) => {
     await page.goto("/appraisals/holy-grail");
+    // 사진이 열리기 전에 누르면 확대되지 않는다.
+    await expect(page.getByRole("button", { name: "확대", exact: true })).toBeEnabled();
     await page.getByRole("button", { name: /포도|덩굴 사이/ }).click();
     await shoot(page, "web-appraisal", 4000);
   });
