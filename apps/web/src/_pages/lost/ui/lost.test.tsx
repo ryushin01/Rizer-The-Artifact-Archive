@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { ThemeProvider } from "styled-components";
 import { describe, expect, it } from "vitest";
 
-import { makeArtifactFixture } from "@/entities/artifact";
+import { makeArtifactDetailFixture, makeArtifactFixture } from "@/entities/artifact";
 import { theme } from "@/shared/config";
 
 import { LostList } from "./lost-list";
@@ -38,15 +38,7 @@ describe("사라진 유물 연재", () => {
   });
 
   it("한 회는 기록을 차례로 보여 주고, 사진이 대신 쓴 소장품임을 밝힌다", () => {
-    const source = {
-      institution: "메트로폴리탄 미술관",
-      objectTitle: "고분 시대의 칼",
-      objectDate: "",
-      objectCulture: "",
-      objectUrl: "https://example.com",
-      license: "CC0-1.0" as const,
-    };
-    render(<LostStoryView {...story} artifact={{ ...makeArtifactFixture(0), story: "", source }} />);
+    render(<LostStoryView {...story} artifact={makeArtifactDetailFixture()} />);
     const trail = within(screen.getByRole("region", { name: "마지막으로 본 기록" })).getAllByRole("listitem");
     expect(trail.map((item) => item.textContent)).toEqual(["686년검을 보낸다.", "1185년검이 가라앉는다."]);
     expect(screen.getByRole("figure")).toHaveTextContent("사라진 물건이라 사진이 없어");
