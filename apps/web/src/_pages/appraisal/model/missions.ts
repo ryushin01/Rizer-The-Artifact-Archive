@@ -50,7 +50,7 @@ export const MISSIONS: Mission[] = [
         },
       },
       {
-        region: { x: 42, y: 40, w: 16, h: 20 },
+        region: { x: 36, y: 56, w: 28, h: 13 },
         hint: { ko: "날 한가운데에 무언가 새겨져 있습니다.", en: "Something is worked into the middle of the blade." },
         finding: {
           ko: "은으로 새긴 소용돌이 무늬입니다. 싸움에만 쓸 창이라면 들이지 않을 공입니다.",
@@ -58,7 +58,7 @@ export const MISSIONS: Mission[] = [
         },
       },
       {
-        region: { x: 44, y: 66, w: 12, h: 8 },
+        region: { x: 40, y: 67, w: 20, h: 9 },
         hint: { ko: "자루를 끼우는 곳을 보세요.", en: "Look where the shaft went in." },
         finding: {
           ko: "소켓에도 은 띠를 둘렀습니다. 은을 이만큼 쓸 수 있던 사람은 지배층이었습니다.",
@@ -179,7 +179,7 @@ export const MISSIONS: Mission[] = [
         },
       },
       {
-        region: { x: 25, y: 11, w: 50, h: 12 },
+        region: { x: 28, y: 11, w: 44, h: 17 },
         hint: { ko: "바깥 띠의 무늬는 얼마나 또렷한가요?", en: "How clear is the pattern of the outer band?" },
         finding: {
           ko: "톱니와 물결 띠가 군데군데 뭉개져 있습니다. 본을 보고 다시 만든 거울은 원래의 거울보다 무늬가 무르고 간단해지는 일이 많습니다.",
@@ -222,7 +222,7 @@ export const MISSIONS: Mission[] = [
         },
       },
       {
-        region: { x: 39, y: 42, w: 22, h: 15 },
+        region: { x: 36, y: 57, w: 28, h: 20 },
         hint: { ko: "날 아래쪽 양옆에 뚫린 구멍은 왜 있을까요?", en: "Why are there openings on both sides of the blade?" },
         finding: {
           ko: "청동기 시대 창날에서 볼 수 있는 장식이자 무게를 줄이는 장치입니다. 로마 군대의 창에는 없는 모양입니다.",
@@ -230,7 +230,7 @@ export const MISSIONS: Mission[] = [
         },
       },
       {
-        region: { x: 43, y: 60, w: 14, h: 34 },
+        region: { x: 40, y: 76, w: 20, h: 21 },
         hint: { ko: "자루를 끼우던 소켓 속을 보세요.", en: "Look inside the socket." },
         finding: {
           ko: "소장처는 이 속에 나무 자루의 조각이 남아 있다고 적었습니다. 나무가 남은 유물은 그 나무로 연대를 재 볼 수도 있습니다.",
@@ -343,7 +343,7 @@ export const MISSIONS: Mission[] = [
     },
     clues: [
       {
-        region: { x: 43, y: 32, w: 14, h: 42 },
+        region: { x: 40, y: 60, w: 18, h: 34 },
         hint: { ko: "칼날의 폭이 끝까지 같은가요?", en: "Is the blade the same width all the way down?" },
         finding: {
           ko: "끝으로 갈수록 좁아져 뾰족하게 모입니다. 베기와 함께 갑옷의 틈을 찌르는 일까지 노린, 중세 뒤쪽의 모양입니다. 6세기의 칼은 폭이 거의 고르고 끝이 무딘 베는 칼이었습니다.",
@@ -359,7 +359,7 @@ export const MISSIONS: Mission[] = [
         },
       },
       {
-        region: { x: 42, y: 5, w: 16, h: 8 },
+        region: { x: 40, y: 5, w: 20, h: 20 },
         hint: { ko: "자루는 몇 손으로 쥘 만한가요?", en: "How many hands would fit the grip?" },
         finding: {
           ko: '둥근 추로 무게를 맞춘, 한 손으로도 두 손으로도 쥐는 긴 자루입니다. "한 손 반 검"이라 부르는 중세 끝 무렵의 칼입니다.',
