@@ -375,11 +375,13 @@ test.describe("유물 감정", () => {
     await expect(zoomIn).toBeEnabled();
     // 거울의 꼭지는 사진 한가운데라 확대만 거듭하면 화면을 채운다.
     const clues = page.getByRole("region", { name: "살펴볼 곳" });
-    for (let i = 0; i < 6 && !(await clues.getByText(/끈을 꿰어 걸거나 쥐던 꼭지/).isVisible()); i += 1) {
+    // 같은 글이 화면 낭독기용 알림에도 있어 눈에 보이는 목록에서 찾는다.
+    const finding = clues.getByRole("listitem").getByText(/끈을 꿰어 걸거나 쥐던 꼭지/);
+    for (let i = 0; i < 6 && !(await finding.isVisible()); i += 1) {
       await zoomIn.click();
       await page.waitForTimeout(1500);
     }
-    await expect(clues.getByText(/끈을 꿰어 걸거나 쥐던 꼭지/)).toBeVisible();
+    await expect(finding).toBeVisible();
   });
 });
 

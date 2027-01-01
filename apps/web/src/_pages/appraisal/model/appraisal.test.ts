@@ -4,6 +4,8 @@ import { regionSchema } from "@rizer/domain";
 import { SEED_ARTIFACTS } from "@rizer/domain/seed";
 import { describe, expect, it } from "vitest";
 
+import { imageRectToViewport, padRect, regionToImageRect } from "@/entities/artifact";
+
 import { formatRecord, inspects, parseRecord } from "./inspect";
 import { MISSIONS } from "./missions";
 
@@ -20,8 +22,9 @@ describe("inspects", () => {
     expect(inspects({ x: 52, y: 35, w: 30, h: 30 }, region)).toBe(false);
   });
 
-  it("영역이 커도 사진 전체를 보는 상태에서는 찾은 것이 아니다", () => {
-    expect(inspects({ x: 0, y: 0, w: 100, h: 100 }, { x: 10, y: 10, w: 70, h: 70 })).toBe(false);
+  it("가로로 길거나 세로로 긴 영역도 그 방향으로 화면을 채우면 들여다본 것이다", () => {
+    expect(inspects({ x: 20, y: 0, w: 60, h: 90 }, { x: 30, y: 40, w: 40, h: 6 })).toBe(true);
+    expect(inspects({ x: 0, y: 20, w: 90, h: 60 }, { x: 40, y: 30, w: 6, h: 40 })).toBe(true);
   });
 });
 
@@ -43,6 +46,30 @@ describe("미션 자료", () => {
     for (const mission of MISSIONS) {
       expect(published, mission.slug).toContain(mission.slug);
       for (const clue of mission.clues) expect(regionSchema.safeParse(clue.region).success, mission.slug).toBe(true);
+    }
+  });
+
+  /** 사각형(뷰포트 좌표)을 담는 가장 작은 화면. 뷰어가 그 사각형에 맞출 때와 같은 계산입니다. */
+  const contain = (r: { x: number; y: number; width: number; height: number }, screen: number, tall: number) => {
+    const width = Math.max(r.width, r.height * screen);
+    const height = width / screen;
+    const x = r.x + (r.width - width) / 2;
+    const y = r.y + (r.height - height) / 2;
+    return { x: x * 100, y: (y / tall) * 100, w: width * 100, h: (height / tall) * 100 };
+  };
+
+  // 사진과 화면의 비율이 달라도(세로 휴대폰, 넓은 창, 대체 그림) 모든 단서를 찾을 수 있어야 합니다.
+  it.each([0.6, 1, 1.8])("단서마다 그곳으로 확대하면 드러나고, 사진 전체로는 드러나지 않는다(화면 비율 %s)", (screen) => {
+    for (const tall of [0.66, 1, 1.5]) {
+      const size = { width: 1000, height: 1000 * tall };
+      for (const { slug, clues } of MISSIONS) {
+        for (const { region, hint } of clues) {
+          const target = imageRectToViewport(padRect(regionToImageRect(region, size), size), size);
+          const name = `${slug} ${hint.ko} 사진 ${tall}`;
+          expect(inspects(contain(target, screen, tall), region), name).toBe(true);
+          expect(inspects(contain({ x: 0, y: 0, width: 1, height: tall }, screen, tall), region), name).toBe(false);
+        }
+      }
     }
   });
 

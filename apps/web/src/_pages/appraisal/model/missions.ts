@@ -1,5 +1,5 @@
 // 감정 미션의 자료입니다. 사진은 모두 이 아카이브가 이미 쓰는 실제 소장품이고, 연대와 쓰임은 소장처의 목록을 따랐습니다.
-// 의뢰인의 말은 지어낸 것입니다. 단서의 영역은 시드 주석과 같은 자리(이미지 크기에 대한 백분율)입니다.
+// 의뢰인의 말은 지어낸 것입니다. 단서의 영역은 이미지 크기에 대한 백분율이고, 가로세로가 50보다 작아야 합니다(inspect.ts).
 
 import type { Locale, Region } from "@rizer/domain";
 
@@ -85,7 +85,7 @@ export const MISSIONS: Mission[] = [
     },
     clues: [
       {
-        region: { x: 14, y: 19, w: 73, h: 9 },
+        region: { x: 45, y: 19, w: 42, h: 9 },
         hint: { ko: "잔의 테두리를 가까이 보세요. 몇 겹인가요?", en: "Look closely at the rim. How many layers are there?" },
         finding: {
           ko: '매끈한 은잔을 화려한 겉잔이 감싸는 두 겹입니다. 이 구조 때문에 "귀한 잔을 감싼 것"이라는 말이 나왔습니다. 여기까지는 의뢰인의 편입니다.',
@@ -93,7 +93,7 @@ export const MISSIONS: Mission[] = [
         },
       },
       {
-        region: { x: 24, y: 33, w: 48, h: 30 },
+        region: { x: 26, y: 33, w: 44, h: 30 },
         hint: { ko: "덩굴 사이에 앉은 사람들은 누구일까요?", en: "Who is sitting among the vines?" },
         finding: {
           ko: "그리스도와 사도로 풀이되는 인물들입니다. 만찬에서 쓴 잔이라면 그 자리에 있던 사람들을 이미 성인처럼 새겨 놓았을 리가 없습니다. 뒷날의 신자가 만든 그릇입니다.",
@@ -136,7 +136,7 @@ export const MISSIONS: Mission[] = [
         },
       },
       {
-        region: { x: 24, y: 17, w: 55, h: 10 },
+        region: { x: 36, y: 17, w: 43, h: 10 },
         hint: { ko: "눈썹과 그 아래 하늘빛 표면을 보세요.", en: "Look at the brow and the sky-blue surface below it." },
         finding: {
           ko: "돌가루를 구워 유리처럼 만든 파이앙스입니다. 색이 유리질 속에 있어 삼천 년이 지나도 바래지 않습니다.",
@@ -144,7 +144,7 @@ export const MISSIONS: Mission[] = [
         },
       },
       {
-        region: { x: 28, y: 48, w: 50, h: 32 },
+        region: { x: 32, y: 48, w: 44, h: 32 },
         hint: { ko: "눈 아래의 무늬는 무엇을 닮았나요?", en: "What does the pattern below the eye resemble?" },
         finding: {
           ko: "매의 뺨 무늬입니다. 매의 모습을 한 호루스의 눈, 우제트라는 표시입니다. 미라의 천 사이에 넣어 죽은 이를 지켰습니다.",
@@ -171,7 +171,7 @@ export const MISSIONS: Mission[] = [
     },
     clues: [
       {
-        region: { x: 32, y: 27, w: 37, h: 53 },
+        region: { x: 32, y: 30, w: 37, h: 44 },
         hint: { ko: "가운데의 네모와 작은 돌기를 보세요.", en: "Look at the central square and the small bosses." },
         finding: {
           ko: "네모난 땅과 둥근 하늘을 나타낸 무늬입니다. 정말로 한나라 거울에서 온 도안이라, 의뢰인이 그렇게 믿을 만합니다.",
