@@ -1,5 +1,13 @@
 # 변경 기록
 
+## 1.12.10 — 2027-01-01
+
+의존성 묶음을 올렸습니다(Dependabot #137~#146을 ryushin01 커밋으로 다시 만듦). 화면과 기능은 그대로입니다.
+
+- 의존성: Storybook 11.1.0, `@vitejs/plugin-react` 6.4.0, lint-staged 17.7.1, Stylelint 18.3.0, typescript-eslint 8.77.0, AWS SDK(S3) 3.1197.0, react-redux 9.3.3, `@annotorious/openseadragon` 3.10.1, `@base-ui/react` 1.10.0, Redux Toolkit 2.17.0, lucide-react 1.96.0, PGlite 0.6.4
+- 보안: `minimatch` 11.0.31, `glob` 14.0.9로 덮어쓰기 하한을 올리고, 새로 알려진 `js-yaml` 취약점(GHSA-2xrw-5p2q-h55j)은 4.3.3 이상으로 덮어씀
+- 보안: 새로 알려진 경고에 맞춰 `glob` 15.0.14 이상, `ws` 8.23.4 이상으로 덮어씀
+
 ## 1.12.9 — 2026-12-25
 
 배포 시크릿이 없으면 배포 작업이 실패하게 했습니다. 화면과 기능은 그대로입니다.
