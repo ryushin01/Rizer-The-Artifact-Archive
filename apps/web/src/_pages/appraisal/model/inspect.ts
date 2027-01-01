@@ -5,7 +5,7 @@ import type { Region } from "@rizer/domain";
 /** 단서 영역이 화면의 가로나 세로에서 차지해야 하는 비율 */
 const MIN_SPAN = 0.5;
 /** 단서 영역 가운데 화면에 들어와야 하는 비율 */
-const MIN_VISIBLE = 0.6;
+const MIN_VISIBLE = 0.8;
 
 /**
  * 지금 보이는 부분(view)이 단서 영역을 들여다보고 있는지. 둘 다 이미지 크기에 대한 백분율입니다.

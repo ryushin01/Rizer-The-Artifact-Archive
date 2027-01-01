@@ -73,6 +73,14 @@ describe("미션 자료", () => {
     }
   });
 
+  it("잔의 받침을 확대해도 위쪽 단서가 덤으로 드러나지 않는다(가로로 넓은 사진)", () => {
+    const size = { width: 3000, height: 2250 };
+    const [, figures, foot] = MISSIONS.find(({ slug }) => slug === "holy-grail")!.clues;
+    const view = contain(imageRectToViewport(padRect(regionToImageRect(foot!.region, size), size), size), 1.04, 0.75);
+    expect(inspects(view, foot!.region)).toBe(true);
+    expect(inspects(view, figures!.region)).toBe(false);
+  });
+
   it("맞는 의뢰와 틀린 의뢰가 섞여 있다", () => {
     const genuine = MISSIONS.filter((mission) => mission.genuine).length;
     expect(genuine).toBeGreaterThan(1);
