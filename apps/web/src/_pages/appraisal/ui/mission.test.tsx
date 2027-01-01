@@ -1,12 +1,12 @@
 // 감정 미션의 목록과 한 편을 사용자가 보는 글과 버튼으로 확인합니다. 딥줌 사진은 jsdom에서 그릴 수 없어 가짜로 바꿉니다.
 
-import type { Artifact, Region } from "@rizer/domain";
+import type { Region } from "@rizer/domain";
 import { act, render as baseRender, screen, waitFor, within } from "@testing-library/react";
 import { type ReactNode, type Ref, useImperativeHandle } from "react";
 import { ThemeProvider } from "styled-components";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { makeArtifactFixture } from "@/entities/artifact";
+import { makeArtifactDetailFixture, makeArtifactFixture } from "@/entities/artifact";
 import { theme } from "@/shared/config";
 
 import { missionOf, MISSIONS } from "../model/missions";
@@ -24,18 +24,7 @@ vi.mock("./clue-viewer", () => ({
 
 const render = (ui: ReactNode) => baseRender(<ThemeProvider theme={theme}>{ui}</ThemeProvider>);
 const mission = missionOf("holy-grail")!;
-const artifact: Artifact = {
-  ...makeArtifactFixture(0, { slug: "holy-grail", title: "성배" }),
-  story: "",
-  source: {
-    institution: "메트로폴리탄 미술관",
-    objectTitle: 'The Antioch "Chalice"',
-    objectDate: "500–550",
-    objectCulture: "Byzantine",
-    objectUrl: "https://example.com",
-    license: "CC0-1.0",
-  },
-};
+const artifact = makeArtifactDetailFixture({ slug: "holy-grail", title: "성배" });
 
 afterEach(() => localStorage.clear());
 
@@ -51,7 +40,7 @@ describe("감정 미션 한 편", () => {
     act(() => screen.getByRole("button", { name: "말과 다르다" }).click());
     const result = screen.getByRole("heading", { name: "맞혔습니다" });
     await waitFor(() => expect(result).toHaveFocus());
-    expect(screen.getByText(/The Antioch "Chalice"/)).toBeVisible();
+    expect(screen.getByText(/가상의 소장품/)).toBeVisible();
     expect(screen.getByRole("link", { name: "다음 의뢰" })).toHaveAttribute("href", "/appraisals/excalibur");
 
     act(() => screen.getByRole("button", { name: "다시 감정하기" }).click());
