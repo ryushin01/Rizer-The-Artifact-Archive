@@ -1,6 +1,6 @@
 // 스토리와 테스트에서 쓰는 가상 유물입니다(실제 데이터와 네트워크 없이 화면을 그리려고).
 
-import type { ArtifactSummary } from "@rizer/domain";
+import type { Artifact, ArtifactSummary } from "@rizer/domain";
 
 /** 색만 다른 간단한 그림을 data URL로 만듭니다. 이미지는 네트워크 없이 그리는 SVG입니다. */
 const svg = (hue: number) =>
@@ -43,3 +43,23 @@ export function makeArtifactFixture(i: number, patch: Partial<ArtifactSummary> =
 
 /** 자주 쓰는 네 점 */
 export const ARTIFACT_FIXTURES = [0, 1, 2, 3].map((i) => makeArtifactFixture(i));
+
+/** 상세 화면에 쓰는 가상 유물(해설과 소장품 정보까지 있는 것) */
+export const makeArtifactDetailFixture = (patch: Partial<Artifact> = {}): Artifact => ({
+  ...makeArtifactFixture(0),
+  story: "가상의 해설입니다.",
+  source: {
+    institution: "가상 박물관",
+    objectId: "1",
+    objectTitle: "가상의 소장품",
+    objectDate: "500–550",
+    objectCulture: "",
+    url: "https://example.com",
+    imageUrl: "https://example.com/image.jpg",
+    license: "CC0-1.0",
+    creditLine: "",
+    accessionNumber: "1",
+    parts: [],
+  },
+  ...patch,
+});

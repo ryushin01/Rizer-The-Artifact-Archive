@@ -8,14 +8,19 @@ import { useEffect, useEffectEvent, useId, useRef, useState, useSyncExternalStor
 import { useDispatch, useSelector } from "react-redux";
 import styled from "styled-components";
 
-import { ARTIFACT_MORPH_CLASS, artifactMorphName } from "@/entities/artifact";
+import {
+  ARTIFACT_MORPH_CLASS,
+  artifactMorphName,
+  boxesOverlap,
+  imageRectToViewport,
+  padRect,
+  regionToImageRect,
+} from "@/entities/artifact";
 import { selected, selectTour, TourControls } from "@/features/annotation-tour";
 import { selectReducedMotion } from "@/features/motion-preference";
 import { media, theme } from "@/shared/config";
 import { useMessages } from "@/shared/i18n";
 import { IconArrowLeft, IconArrowRight, IconButton, IconExpand, IconHome, IconMinus, IconPlus, MonoLabel } from "@/shared/ui";
-
-import { boxesOverlap, imageRectToViewport, padRect, regionToImageRect } from "../model/geometry";
 
 // 뷰어가 받는 값
 type Props = {

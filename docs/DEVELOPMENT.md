@@ -164,6 +164,15 @@
 - 변경 기록 사본: 서버리스 함수에는 앱 폴더 밖 `CHANGELOG.md`가 없어 `changelog-entries.json`을 커밋해 둡니다. **CHANGELOG.md를 고치면 `pnpm --filter @rizer/web changelog`를 돌려 사본도 커밋**합니다. `changelog.test.ts`가 둘이 같은지 봅니다.
 - 검증: 단위 테스트(XML 이스케이프·필수 요소·날짜·변경 기록 읽기·사본 일치), E2E(`feed.spec.ts`: 200·`application/rss+xml`·항목 20~50건·절대 주소·최신 순·자동 발견 링크·홈 `h1` 하나). 외부 피드 검증기(W3C Feed Validation Service)로 운영 주소를 한 번 확인할 수 있습니다.
 
+## 유물 감정 미션
+
+`apps/web/src/_pages/appraisal`. 자료는 `model/missions.ts`, 확대 판정과 기록은 `model/inspect.ts`입니다.
+
+- 미션은 이미 있는 유물의 사진을 빌려 씁니다(`slug`가 유물의 slug). 타일이나 DB를 더하지 않습니다.
+- 단서는 영역이 80% 넘게 보이고 화면의 가로나 세로를 절반 넘게 채울 만큼 확대한 채 멈췄을 때 드러납니다(`inspects`). 사진 전체를 볼 때 드러나지 않도록 영역의 가로세로는 50보다 작게 잡습니다.
+- 새 미션을 넣을 때는 연대와 쓰임을 소장처의 목록에서 확인하고, 사진에서 보이지 않는 것은 단서로 쓰지 않습니다. 대체 텍스트(`look`)에는 생김새만 적어 답을 미리 알려 주지 않습니다. 단서 영역은 미리보기 사진에 겹쳐 그려 자리를 확인합니다.
+- 감정 결과는 `localStorage`의 `rizer.appraisals`에만 남습니다.
+
 ## 알려진 함정
 
 | 증상 | 원인 | 해결 |

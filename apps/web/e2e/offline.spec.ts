@@ -75,6 +75,23 @@ const WEB_SCREENS: Screen[] = [
     },
   },
   {
+    name: "감정 의뢰 목록",
+    path: "/appraisals",
+    snapshot: false,
+    ready: async (page) => {
+      await expect(page.getByRole("list", { name: "감정 의뢰 목록" }).getByRole("listitem")).toHaveCount(8);
+    },
+  },
+  {
+    name: "감정 미션",
+    path: "/appraisals/holy-grail",
+    snapshot: false,
+    ready: async (page) => {
+      await expect(page.getByRole("heading", { level: 1, name: "최후의 만찬의 잔" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "확대", exact: true })).toBeEnabled();
+    },
+  },
+  {
     name: "이름 검색",
     path: "/artifacts?q=%EC%97%91%EC%8A%A4%EC%B9%BC%EB%A6%AC%EB%B2%84",
     snapshot: true,

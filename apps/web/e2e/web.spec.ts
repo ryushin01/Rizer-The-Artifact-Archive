@@ -340,6 +340,51 @@ test.describe("유물 화면", () => {
   });
 });
 
+test.describe("유물 감정", () => {
+  test.beforeEach(async ({ page }) => skipGate(page));
+
+  test("확대하면 단서가 드러나고, 감정한 결과가 목록에 남는다", async ({ page }) => {
+    await page.goto("/appraisals");
+    await expect(page.getByRole("heading", { level: 1, name: "유물 감정" })).toBeVisible();
+    await expect(page.getByText("8건 가운데 0건을 감정했습니다.")).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.getByRole("link", { name: /최후의 만찬의 잔/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "최후의 만찬의 잔" })).toBeVisible();
+
+    // 사진 전체를 보는 동안에는 단서가 나오지 않고, 그곳을 크게 보면 나온다.
+    const clues = page.getByRole("region", { name: "살펴볼 곳" });
+    await expect(page.getByRole("button", { name: "확대", exact: true })).toBeEnabled();
+    await expect(clues.getByText("단서 3개 가운데 0개를 찾았습니다.")).toBeVisible();
+    await clues.getByRole("button", { name: /아래쪽 받침은 잔의 것일까요/ }).click();
+    await expect(clues.getByText("단서 3개 가운데 1개를 찾았습니다.")).toBeVisible();
+    await expect(clues.getByRole("status")).toContainText("단서를 찾았습니다. 짧은 굽 위에");
+    await expectNoA11yViolations(page);
+
+    await page.getByRole("button", { name: "말과 다르다" }).click();
+    await expect(page.getByRole("heading", { name: "맞혔습니다" })).toBeFocused();
+    await expect(page.getByText(/The Antioch "Chalice"/)).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.getByRole("link", { name: "의뢰 목록" }).click();
+    await expect(page.getByText("8건 가운데 1건을 감정했습니다.")).toBeVisible();
+    await expect(page.getByRole("link", { name: /최후의 만찬의 잔/ })).toContainText("바르게 감정함");
+  });
+
+  test("버튼으로만 확대하고 옮겨도 단서를 찾는다", async ({ page }) => {
+    await page.goto("/appraisals/yata-no-kagami");
+    const zoomIn = page.getByRole("button", { name: "확대", exact: true });
+    await expect(zoomIn).toBeEnabled();
+    // 거울의 꼭지는 사진 한가운데라 확대만 거듭하면 화면을 채운다.
+    const clues = page.getByRole("region", { name: "살펴볼 곳" });
+    // 같은 글이 화면 낭독기용 알림에도 있어 눈에 보이는 목록에서 찾는다.
+    const finding = clues.getByRole("listitem").getByText(/끈을 꿰어 걸거나 쥐던 꼭지/);
+    for (let i = 0; i < 6 && !(await finding.isVisible()); i += 1) {
+      await zoomIn.click();
+      await page.waitForTimeout(1500);
+    }
+    await expect(finding).toBeVisible();
+  });
+});
+
 test.describe("영어판", () => {
   test.beforeEach(async ({ page }) => skipGate(page));
 

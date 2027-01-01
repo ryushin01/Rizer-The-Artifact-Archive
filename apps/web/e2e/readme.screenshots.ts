@@ -85,6 +85,12 @@ test.describe("공개 사이트", () => {
     await shoot(page, "web-archive");
   });
 
+  test("감정 미션", async ({ page }) => {
+    await page.goto("/appraisals/holy-grail");
+    await page.getByRole("button", { name: /포도|덩굴 사이/ }).click();
+    await shoot(page, "web-appraisal", 4000);
+  });
+
   test("주석까지 찾는 검색", async ({ page }) => {
     await skipGate(page);
     await page.goto("/artifacts");
