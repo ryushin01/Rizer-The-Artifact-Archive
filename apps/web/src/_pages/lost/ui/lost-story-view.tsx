@@ -100,13 +100,13 @@ export function LostStoryView({
         {previous && (
           <Link href={path(`/lost/${previous.slug}`)}>
             <small>{t.previous}</small>
-            {previous.title}
+            <span>{previous.title}</span>
           </Link>
         )}
         {next && (
           <Link href={path(`/lost/${next.slug}`)} className="next">
             <small>{t.next}</small>
-            {next.title}
+            <span>{next.title}</span>
           </Link>
         )}
       </Nearby>
@@ -142,6 +142,10 @@ const Grid = styled.div`
     gap: 48px;
     align-content: start;
     max-width: 44em;
+    /* 영어는 글자 폭이 좁아 같은 너비에 글자가 너무 많이 들어갑니다. */
+    &:lang(en) {
+      max-width: 36em;
+    }
   }
   h1 {
     margin: 14px 0 20px;
@@ -149,6 +153,7 @@ const Grid = styled.div`
     font-size: clamp(36px, 5.5vw, 72px);
     font-weight: 400;
     line-height: 1.12;
+    text-wrap: balance;
   }
   h2 {
     margin-bottom: 14px;
@@ -165,10 +170,12 @@ const Grid = styled.div`
     gap: 1.4em;
     font-size: 17px;
     line-height: 1.95;
+    text-wrap: pretty;
   }
   .question p {
     font-size: clamp(20px, 2.4vw, 27px);
     line-height: 1.6;
+    text-wrap: balance;
   }
   .sources {
     font-size: 15px;
@@ -228,6 +235,11 @@ const Nearby = styled.nav`
     display: grid;
     gap: 6px;
     min-height: 44px;
+    text-decoration: none;
+  }
+  /* 밑줄은 작은 이름표를 빼고 제목에만 긋습니다. */
+  span {
+    text-decoration: underline;
     text-underline-offset: 5px;
   }
   small {
