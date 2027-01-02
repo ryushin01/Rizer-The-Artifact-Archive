@@ -468,6 +468,20 @@ test.describe("영어판", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 
+  test("휴대폰의 아래 메뉴에서 마지막 글자까지 잘리지 않는다", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const [address, menu, last] of [
+      ["/lost", "주 메뉴", "English"],
+      ["/en/lost", "Main menu", "한국어"],
+    ] as const) {
+      await page.goto(address);
+      const nav = page.getByRole("navigation", { name: menu });
+      await expect(nav.getByRole("link", { name: last })).toBeVisible();
+      // 메뉴 목록은 넘치면 옆으로 밀리므로, 넘친 길이가 0이어야 모두 보입니다.
+      expect(await nav.getByRole("list").evaluate((list) => list.scrollWidth - list.clientWidth)).toBe(0);
+    }
+  });
+
   test("영어로 검색하고, 더 보기로 이어 붙인 카드도 영어다", async ({ page }) => {
     await page.goto("/en/artifacts");
     const cards = page.getByRole("list", { name: "Search results" }).getByRole("listitem");

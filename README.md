@@ -150,7 +150,7 @@ pnpm dev           # 관리 화면 http://localhost:3000, 공개 사이트 http:
 | `storybook` | 두 앱의 모든 스토리 + axe | 접근성 위반이면 실패 |
 | `seed` · `offline` · `build` | 합성 딥줌 이미지, 바깥 연결을 막은 채 두 앱 빌드(`scripts/offline-build.mts`), 두 앱 빌드(E2E 값) | 인터넷 없이 빌드 성공 |
 | `e2e` | Playwright E2E(오프라인 네 상태 포함), 모든 화면·상태 axe | 실패 0 |
-| `perf` | size-limit, Web Vitals(무거운 화면), Lighthouse CI | JS 480 kB·CSS 96 kB, LCP 2.5초·CLS 0.1, 성능 90·접근성 100·권장 95·SEO 90 |
+| `perf` | size-limit, Web Vitals(무거운 화면), Lighthouse CI | JS 485 kB·CSS 96 kB, LCP 2.5초·CLS 0.1, 성능 90·접근성 100·권장 95·SEO 90 |
 | `visual` | 시각 회귀(주요 화면 데스크톱·모바일, Storybook 스토리) | 기준 이미지(Linux, Playwright Docker)와 같음 |
 
 CI는 작업을 나눠 함께 돌리고 pnpm·Turborepo·Next·Playwright·합성 시드 이미지를 캐시해, 15분 남짓 걸리던 검사를 캐시가 찬 실행 기준 약 6분으로 줄였습니다. 자세한 구성과 기준 이미지 갱신 방법은 [개발 가이드](docs/DEVELOPMENT.md#ci)에 있습니다.

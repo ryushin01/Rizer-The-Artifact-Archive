@@ -161,7 +161,7 @@ const Logo = styled(Link)`
   font-family: ${({ theme }) => theme.font.display};
   font-weight: 800;
 `;
-// 좁은 화면에서는 앞의 네 개(섹션 메뉴)를 숨기고 아카이브·언어만 보입니다.
+// 좁은 화면에서는 앞의 네 개(섹션 메뉴)를 숨기고 아카이브·감정·연재·언어만 보입니다.
 const Links = styled.ul`
   display: flex;
   list-style: none;
@@ -171,13 +171,18 @@ const Links = styled.ul`
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0 12px;
+    /* 휴대폰(360px)의 영어 메뉴도 잘리지 않고 한 줄에 들어가는 간격입니다. */
+    padding: 0 6px;
     border-radius: 10px;
     text-decoration: none;
     white-space: nowrap;
     font-family: ${({ theme }) => theme.font.mono};
     font-size: 12px;
-    letter-spacing: 0.08em;
+    letter-spacing: 0;
+    ${media.md} {
+      padding: 0 12px;
+      letter-spacing: 0.08em;
+    }
     color: ${({ theme }) => theme.color.muted};
     transition:
       background 0.2s,
