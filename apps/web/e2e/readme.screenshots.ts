@@ -93,6 +93,11 @@ test.describe("공개 사이트", () => {
     await shoot(page, "web-appraisal", 4000);
   });
 
+  test("사라진 유물 연재", async ({ page }) => {
+    await page.goto("/lost/true-cross");
+    await shoot(page, "web-lost", 2500);
+  });
+
   test("주석까지 찾는 검색", async ({ page }) => {
     await skipGate(page);
     await page.goto("/artifacts");

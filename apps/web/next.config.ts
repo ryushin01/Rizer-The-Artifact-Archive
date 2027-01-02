@@ -77,8 +77,8 @@ const nextConfig: NextConfig = {
   // Partial Prefetching(링크가 화면의 공통 껍데기만 미리 받음)을 켜면 카드 → 유물 화면 전환에서 불러오는 화면이 먼저 보입니다.
   // 지금처럼 캐시된 화면 전체를 미리 받습니다. Next 17에서 기본값이 되면 전환을 확인하며 옮깁니다.
   partialPrefetching: false,
-  // styled-components용 컴파일러 변환을 켭니다(서버에서 그린 클래스 이름과 브라우저의 이름을 맞추고, 디버깅용 이름을 붙여 줍니다).
-  compiler: { styledComponents: true },
+  // styled-components용 컴파일러 변환을 켭니다(서버에서 그린 클래스 이름과 브라우저의 이름을 맞추고, 개발할 때만 디버깅용 이름을 붙입니다 — 운영 묶음에서는 용량만 차지합니다).
+  compiler: { styledComponents: { displayName: process.env.NODE_ENV !== "production" } },
   // 경로 패턴마다 응답 헤더를 정합니다. 정적 데모는 서버가 없어 undefined로 두고 _headers 파일을 씁니다.
   headers: isDemo
     ? undefined

@@ -340,6 +340,37 @@ test.describe("유물 화면", () => {
   });
 });
 
+test.describe("사라진 유물 연재", () => {
+  test("목록에서 한 회를 읽고, 다음 회와 유물로 이어지고, 유물에서 다시 돌아온다", async ({ page }) => {
+    await page.goto("/lost");
+    await expect(page.getByRole("heading", { level: 1, name: "사라진 유물" })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.getByRole("link", { name: /불길 속의 옥새/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "불길 속의 옥새" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "마지막으로 본 기록" }).getByRole("listitem")).toHaveCount(4);
+    // 대신 찍은 사진이라는 안내가 늘 함께 나온다.
+    await expect(page.getByRole("figure")).toContainText("사라진 물건이라 사진이 없어");
+    await expectNoA11yViolations(page);
+
+    await page
+      .getByRole("navigation", { name: "앞뒤 회" })
+      .getByRole("link", { name: /바다에 가라앉은 검/ })
+      .click();
+    await expect(page).toHaveURL(/\/lost\/kusanagi$/);
+    await page.getByRole("link", { name: "유물 보기: 쿠사나기노츠루기" }).click();
+    await expect(page).toHaveURL(/\/artifacts\/kusanagi$/);
+    await page.getByRole("link", { name: "사라진 유물 연재에서 읽기: 바다에 가라앉은 검" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "바다에 가라앉은 검" })).toBeVisible();
+  });
+
+  test("영어판은 영어 글로 나온다", async ({ page }) => {
+    await page.goto("/en/lost/holy-ampulla");
+    await expect(page.getByRole("heading", { level: 1, name: "The vial broken with a hammer" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Last seen" })).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+});
+
 test.describe("유물 감정", () => {
   test.beforeEach(async ({ page }) => skipGate(page));
 
@@ -367,6 +398,23 @@ test.describe("유물 감정", () => {
     await page.getByRole("link", { name: "의뢰 목록" }).click();
     await expect(page.getByText("8건 가운데 1건을 감정했습니다.")).toBeVisible();
     await expect(page.getByRole("link", { name: /최후의 만찬의 잔/ })).toContainText("바르게 감정함");
+  });
+
+  test("사진이 열리기 전에 누른 그곳으로 확대도 열린 뒤에 이루어진다", async ({ page }) => {
+    // 사진 정보를 늦게 주어, 뷰어가 열리기 전에 누른 상황을 만든다.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\.dzi(\?|$)/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/appraisals/holy-grail");
+    const clues = page.getByRole("region", { name: "살펴볼 곳" });
+    await expect(page.getByRole("button", { name: "확대", exact: true })).toBeDisabled();
+    await clues.getByRole("button", { name: /아래쪽 받침은 잔의 것일까요/ }).click();
+    await expect(clues.getByText("단서 3개 가운데 0개를 찾았습니다.")).toBeVisible();
+    release();
+    await expect(clues.getByText("단서 3개 가운데 1개를 찾았습니다.")).toBeVisible();
   });
 
   test("버튼으로만 확대하고 옮겨도 단서를 찾는다", async ({ page }) => {
@@ -418,6 +466,20 @@ test.describe("영어판", () => {
     await page.getByRole("navigation", { name: "주 메뉴" }).getByRole("link", { name: "English" }).click();
     await expect(page).toHaveURL(/\/en\/artifacts\/excalibur$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+
+  test("휴대폰의 아래 메뉴에서 마지막 글자까지 잘리지 않는다", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const [address, menu, last] of [
+      ["/lost", "주 메뉴", "English"],
+      ["/en/lost", "Main menu", "한국어"],
+    ] as const) {
+      await page.goto(address);
+      const nav = page.getByRole("navigation", { name: menu });
+      await expect(nav.getByRole("link", { name: last })).toBeVisible();
+      // 메뉴 목록은 넘치면 옆으로 밀리므로, 넘친 길이가 0이어야 모두 보입니다.
+      expect(await nav.getByRole("list").evaluate((list) => list.scrollWidth - list.clientWidth)).toBe(0);
+    }
   });
 
   test("영어로 검색하고, 더 보기로 이어 붙인 카드도 영어다", async ({ page }) => {

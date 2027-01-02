@@ -164,6 +164,14 @@
 - 변경 기록 사본: 서버리스 함수에는 앱 폴더 밖 `CHANGELOG.md`가 없어 `changelog-entries.json`을 커밋해 둡니다. **CHANGELOG.md를 고치면 `pnpm --filter @rizer/web changelog`를 돌려 사본도 커밋**합니다. `changelog.test.ts`가 둘이 같은지 봅니다.
 - 검증: 단위 테스트(XML 이스케이프·필수 요소·날짜·변경 기록 읽기·사본 일치), E2E(`feed.spec.ts`: 200·`application/rss+xml`·항목 20~50건·절대 주소·최신 순·자동 발견 링크·홈 `h1` 하나). 외부 피드 검증기(W3C Feed Validation Service)로 운영 주소를 한 번 확인할 수 있습니다.
 
+## 사라진 유물 연재
+
+화면은 `apps/web/src/_pages/lost`, 글은 `entities/lost/model/stories.ts`입니다. 유물 상세도 같은 글 목록을 보고 그 회로 잇습니다.
+
+- 회 하나가 유물 하나를 다루고, 유물의 slug를 주소로 씁니다. 사진은 그 유물의 것을 빌리며 대신 쓴 소장품임을 늘 밝힙니다.
+- 확인된 기록과 전하는 이야기를 문장에서 나눠 적고, 기댄 문헌을 `sources`에 남깁니다. 한국어와 영어를 함께 씁니다(단위 테스트가 확인).
+- 글이 길어 서버 컴포넌트에서만 가져오고, 화면에는 그 언어의 글만 넘깁니다.
+
 ## 유물 감정 미션
 
 `apps/web/src/_pages/appraisal`. 자료는 `model/missions.ts`, 확대 판정과 기록은 `model/inspect.ts`입니다.
@@ -204,7 +212,7 @@
 
 ## 품질 예산
 
-- **번들 크기:** `pnpm --filter @rizer/web size`가 공개 사이트 전체 JS 480 kB, CSS 96 kB(gzip)를 넘으면 실패합니다. 기준은 `.size-limit.json`에 있습니다. 0.6.0에서 화면 전환(SSGOI, 약 32 kB)을 넣으며 440 kB에서 470 kB로, 1.5.1에서 RTK Query(약 15.5 kB)를 넣으며 480 kB로 올렸습니다. 1.7.0에서 SSGOI를 React `<ViewTransition>`으로 바꿔 그만큼 줄었습니다. 첫 화면 속도는 Lighthouse CI 기준을 그대로 지킵니다.
+- **번들 크기:** `pnpm --filter @rizer/web size`가 공개 사이트 전체 JS 485 kB, CSS 96 kB(gzip)를 넘으면 실패합니다. 기준은 `.size-limit.json`에 있습니다. 0.6.0에서 화면 전환(SSGOI, 약 32 kB)을 넣으며 440 kB에서 470 kB로, 1.5.1에서 RTK Query(약 15.5 kB)를 넣으며 480 kB로 올렸습니다. 1.14.0에서 연재 화면을 더하며 485 kB로 올렸습니다. 1.7.0에서 SSGOI를 React `<ViewTransition>`으로 바꿔 그만큼 줄었습니다. 첫 화면 속도는 Lighthouse CI 기준을 그대로 지킵니다.
 - **번들 분석:** `pnpm --filter @rizer/web analyze`·`pnpm --filter @rizer/admin analyze`가 어떤 모듈이 어느 경로의 번들에 실리는지 보여 주는 화면을 띄웁니다. Turbopack 빌드라 webpack용 `@next/bundle-analyzer`는 쓰지 않고 Next.js 내장 `next analyze`를 씁니다(결과만 저장하려면 `--output`).
 - **Lighthouse:** `pnpm --filter @rizer/web lhci`가 공개 사이트의 첫 화면·유물 목록·엑스칼리버 상세·영문 첫 화면이 데스크톱 기준 성능 90·접근성 100·권장 사항 95·SEO 90점, LCP 2.5초·TBT 200ms·CLS 0.1 이하인지 3번씩 재서 확인합니다. 기준은 `lighthouserc.json`에 있습니다.
 - **접근성 린트:** `eslint-config-next`는 jsx-a11y 규칙을 몇 개만 켭니다. 플러그인은 이미 등록되어 있어 `eslint.config`에서 recommended 규칙만 더해 모두 켭니다.

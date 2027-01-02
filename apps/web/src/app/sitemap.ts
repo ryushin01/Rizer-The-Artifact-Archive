@@ -3,6 +3,7 @@
 import type { MetadataRoute } from "next";
 
 import { MISSION_SLUGS } from "@/_pages/appraisal";
+import { LOST_SLUGS } from "@/_pages/lost";
 import { atRequestTime, getArtifacts } from "@/shared/api/index.server";
 import { siteUrl } from "@/shared/config";
 import { localePath } from "@/shared/i18n";
@@ -22,7 +23,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   });
   // 한국어 화면들 다음에 영어 화면들을 나열합니다. `...items.map(…)`은 유물마다 만든 항목을 배열에 펼쳐 넣습니다.
   // priority는 화면끼리의 상대적인 중요도(0~1), changeFrequency는 바뀌는 주기의 귀띔입니다.
-  const appraisals = ["/appraisals", ...MISSION_SLUGS.map((slug) => `/appraisals/${slug}`)];
+  const features = [
+    "/appraisals",
+    ...MISSION_SLUGS.map((slug) => `/appraisals/${slug}`),
+    "/lost",
+    ...LOST_SLUGS.map((slug) => `/lost/${slug}`),
+  ];
   return [
     { url: `${base}/`, changeFrequency: "monthly", priority: 1, ...languages("/") },
     { url: `${base}/artifacts`, changeFrequency: "weekly", priority: 0.8, ...languages("/artifacts") },
@@ -32,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
       ...languages(`/artifacts/${a.slug}`),
     })),
-    ...appraisals.map((path) => ({ url: `${base}${path}`, changeFrequency: "monthly" as const, priority: 0.6, ...languages(path) })),
+    ...features.map((path) => ({ url: `${base}${path}`, changeFrequency: "monthly" as const, priority: 0.6, ...languages(path) })),
     { url: `${base}/en`, changeFrequency: "monthly", priority: 0.9, ...languages("/") },
     { url: `${base}/en/artifacts`, changeFrequency: "weekly", priority: 0.7, ...languages("/artifacts") },
     ...items.map((a) => ({
@@ -41,6 +47,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.5,
       ...languages(`/artifacts/${a.slug}`),
     })),
-    ...appraisals.map((path) => ({ url: `${base}/en${path}`, changeFrequency: "monthly" as const, priority: 0.5, ...languages(path) })),
+    ...features.map((path) => ({ url: `${base}/en${path}`, changeFrequency: "monthly" as const, priority: 0.5, ...languages(path) })),
   ];
 }

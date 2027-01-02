@@ -24,11 +24,14 @@ export function ArtifactDossier({
   artifact,
   annotations,
   related,
+  lostStory,
   banner,
 }: {
   artifact: Artifact;
   annotations: Annotation[];
   related: ArtifactSummary[];
+  /** 사라진 유물 연재에서 이 유물을 다룬 회의 제목 */
+  lostStory?: string;
   /** 맨 위에 둘 안내(초안 미리보기, 사본 안내) */
   banner?: ReactNode;
 }) {
@@ -39,7 +42,7 @@ export function ArtifactDossier({
   const gallery = galleryOf(artifact.gallery);
   const { source } = artifact;
   const locale = useLocale();
-  const { artifact: t } = useMessages();
+  const { artifact: t, lost } = useMessages();
   const path = useLocalePath();
   const galleryLabel = galleryName(artifact.gallery, locale);
   // 영어판인데 이 유물의 내용이 아직 한국어인지. 그러면 해당 글에 lang="ko"를 답니다.
@@ -136,6 +139,7 @@ export function ArtifactDossier({
             <p key={i}>{p}</p>
           ))}
         </Story>
+        {lostStory && <StoryLink href={path(`/lost/${artifact.slug}`)}>{lost.story(lostStory)}</StoryLink>}
       </Section>
 
       <Credit aria-labelledby="credit-title">
@@ -207,6 +211,13 @@ const Wrap = styled.div`
   ${media.md} {
     padding: 40px 40px 160px 8px;
   }
+`;
+const StoryLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  text-underline-offset: 5px;
 `;
 const Back = styled(Link)`
   display: inline-flex;

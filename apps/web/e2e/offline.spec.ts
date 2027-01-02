@@ -75,6 +75,23 @@ const WEB_SCREENS: Screen[] = [
     },
   },
   {
+    name: "사라진 유물 연재",
+    path: "/lost",
+    snapshot: false,
+    ready: async (page) => {
+      await expect(page.getByRole("list", { name: "연재 목록" }).getByRole("listitem")).toHaveCount(8);
+    },
+  },
+  {
+    name: "사라진 유물 한 회",
+    path: "/lost/kusanagi",
+    snapshot: false,
+    ready: async (page) => {
+      await expect(page.getByRole("heading", { level: 1, name: "바다에 가라앉은 검" })).toBeVisible();
+      await expect(page.getByRole("figure").getByRole("img")).toBeVisible();
+    },
+  },
+  {
     name: "감정 의뢰 목록",
     path: "/appraisals",
     snapshot: false,
