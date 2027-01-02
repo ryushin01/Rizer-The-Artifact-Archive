@@ -400,6 +400,23 @@ test.describe("유물 감정", () => {
     await expect(page.getByRole("link", { name: /최후의 만찬의 잔/ })).toContainText("바르게 감정함");
   });
 
+  test("사진이 열리기 전에 누른 그곳으로 확대도 열린 뒤에 이루어진다", async ({ page }) => {
+    // 사진 정보를 늦게 주어, 뷰어가 열리기 전에 누른 상황을 만든다.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\.dzi(\?|$)/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto("/appraisals/holy-grail");
+    const clues = page.getByRole("region", { name: "살펴볼 곳" });
+    await expect(page.getByRole("button", { name: "확대", exact: true })).toBeDisabled();
+    await clues.getByRole("button", { name: /아래쪽 받침은 잔의 것일까요/ }).click();
+    await expect(clues.getByText("단서 3개 가운데 0개를 찾았습니다.")).toBeVisible();
+    release();
+    await expect(clues.getByText("단서 3개 가운데 1개를 찾았습니다.")).toBeVisible();
+  });
+
   test("버튼으로만 확대하고 옮겨도 단서를 찾는다", async ({ page }) => {
     await page.goto("/appraisals/yata-no-kagami");
     const zoomIn = page.getByRole("button", { name: "확대", exact: true });

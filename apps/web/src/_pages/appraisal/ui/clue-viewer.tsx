@@ -36,6 +36,8 @@ export function ClueViewer({ image, alt, onLook, ref }: Props) {
   const viewerRef = useRef<OpenSeadragon.Viewer | null>(null);
   const osdRef = useRef<typeof OpenSeadragon | null>(null);
   const [ready, setReady] = useState(false);
+  // 사진이 열리기 전에 "그곳으로 확대"를 누르면 여기 적어 두었다가 열린 뒤에 확대합니다.
+  const waitingRef = useRef<Region | null>(null);
   const { dziUrl, dominantColor, width, height } = image;
   const fallbackSources = useEffectEvent(() => imageSources(image, "preview"));
 
@@ -50,6 +52,16 @@ export function ClueViewer({ image, alt, onLook, ref }: Props) {
       h: (bounds.height / tall) * 100,
     });
   });
+
+  const fitRegion = (region: Region) => {
+    const viewer = viewerRef.current;
+    const OSD = osdRef.current;
+    if (!viewer || !OSD) return;
+    const size = { width, height };
+    const r = imageRectToViewport(padRect(regionToImageRect(region, size), size), size);
+    viewer.viewport.fitBounds(new OSD.Rect(r.x, r.y, r.width, r.height), reduced);
+  };
+  const focusRegion = useEffectEvent(fitRegion);
 
   useEffect(() => {
     let disposed = false;
@@ -83,7 +95,12 @@ export function ClueViewer({ image, alt, onLook, ref }: Props) {
       viewer.addHandler("tile-load-failed", () => {
         if (stage === -1) degrade();
       });
-      viewer.addHandler("open", () => setReady(true));
+      viewer.addHandler("open", () => {
+        setReady(true);
+        const region = waitingRef.current;
+        waitingRef.current = null;
+        if (region) focusRegion(region);
+      });
       // 움직이는 동안 스쳐 지나간 곳은 세지 않고, 멈춘 자리만 봅니다.
       viewer.addHandler("animation-finish", () => report(viewer));
       viewerRef.current = viewer;
@@ -98,12 +115,8 @@ export function ClueViewer({ image, alt, onLook, ref }: Props) {
 
   useImperativeHandle(ref, () => ({
     zoomTo(region) {
-      const viewer = viewerRef.current;
-      const OSD = osdRef.current;
-      if (!viewer || !OSD) return;
-      const size = { width, height };
-      const r = imageRectToViewport(padRect(regionToImageRect(region, size), size), size);
-      viewer.viewport.fitBounds(new OSD.Rect(r.x, r.y, r.width, r.height), reduced);
+      if (ready) fitRegion(region);
+      else waitingRef.current = region;
     },
   }));
 
